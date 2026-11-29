@@ -1,1 +1,140 @@
 <!-- an index page for the various widgets so they can be accessed as a github page -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027 MHS Widgets</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --border: #e2e8f0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.875rem;
+    }
+
+    p.subtitle {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .widget-list {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .widget-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .widget-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      border-color: var(--accent);
+    }
+
+    .widget-card a {
+      display: block;
+      padding: 1.25rem;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .widget-title {
+      font-weight: 600;
+      font-size: 1.125rem;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .widget-desc {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 3rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>2027 MHS Widgets</h1>
+      <p class="subtitle">Select an interactive widget below to launch it.</p>
+    </header>
+
+    <main>
+      <ul class="widget-list">
+        <!-- Update the href attributes below to match the exact HTML filenames in your repo -->
+        <li class="widget-card">
+          <a href="./widget-1.html">
+            <span class="widget-title">Widget 1 Title</span>
+            <span class="widget-desc">Short description of what this widget does.</span>
+          </a>
+        </li>
+
+        <li class="widget-card">
+          <a href="./widget-2.html">
+            <span class="widget-title">Widget 2 Title</span>
+            <span class="widget-desc">Short description of what this widget does.</span>
+          </a>
+        </li>
+
+        <li class="widget-card">
+          <a href="./widget-3.html">
+            <span class="widget-title">Widget 3 Title</span>
+            <span class="widget-desc">Short description of what this widget does.</span>
+          </a>
+        </li>
+      </ul>
+    </main>
+
+    <footer>
+      <p>View source on <a href="https://github.com/J-Gottschalk-NZ/2027_MHS_Widgets" target="_blank" rel="noopener">GitHub</a></p>
+    </footer>
+  </div>
+</body>
+</html>
