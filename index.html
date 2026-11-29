@@ -76,12 +76,18 @@
       font-size: 1.125rem;
       color: var(--accent);
       display: block;
-      margin-bottom: 0.25rem;
     }
 
     .widget-desc {
       font-size: 0.95rem;
       color: var(--muted);
+      margin-top: 0.25rem;
+      display: block;
+    }
+
+    .status {
+      color: var(--muted);
+      font-style: italic;
     }
 
     footer {
@@ -101,51 +107,99 @@
   <div class="container">
     <header>
       <h1>2027 MHS Widgets</h1>
-      <p class="subtitle">Select an interactive widget below to launch it.  The widgets are in no particular order.  If you want a better option, please visit the <a href="https://sites.google.com/masseyhigh.school.nz/mhsdigitalwidgets/">MHS Widgets Website</a></p>
+      <p class="subtitle">Select an interactive widget below to launch it.</p>
     </header>
 
     <main>
-      <ul class="widget-list">
-        <li class="widget-card">
-          <a href="./binary_cards_interactive.html">
-            <span class="widget-title">Binary Cards Interactive</span>
-            <span class="widget-desc">Helps students understand how to convert integers between binary and decimal.</span>
-          </a>
-        </li>
-
-        <li class="widget-card">
-          <a href="./binary_letters_interactive.html">
-            <span class="widget-title">Binary Letters Interactive</span>
-            <span class="widget-desc">Cards to convert letters to binary (5-bit example).</span>
-          </a>
-        </li>
-
-        <li class="widget-card">
-          <a href="./binary_colours_interactive_3_bit_rgb.html">
-            <span class="widget-title">Binary Colours Interactive (3-Bit RGB)</span>
-            <span class="widget-desc">Cards for three-bit colour representation (RGB to Binary).</span>
-          </a>
-        </li>
-
-        <li class="widget-card">
-          <a href="./960x960_png_color_extractor_widget.html">
-            <span class="widget-title">960×960 PNG Colour Extractor</span>
-            <span class="widget-desc">Extracts a maximum of 6 colours from a 960 × 960 .png file.</span>
-          </a>
-        </li>
-
-        <li class="widget-card">
-          <a href="./python_code_trace_table_widget.html">
-            <span class="widget-title">Python Code Trace Table</span>
-            <span class="widget-desc">Interactive trace table worksheet for stepping through Python code.</span>
-          </a>
-        </li>
-      </ul>
+      <p id="status" class="status">Loading widgets...</p>
+      <ul id="widget-list" class="widget-list"></ul>
     </main>
 
     <footer>
       <p>View source on <a href="https://github.com/J-Gottschalk-NZ/2027_MHS_Widgets" target="_blank" rel="noopener">GitHub</a></p>
     </footer>
   </div>
+
+  <script>
+    const OWNER = 'J-Gottschalk-NZ';
+    const REPO = '2027_MHS_Widgets';
+    const API_URL = `https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
+
+    function formatTitle(filename) {
+      return filename
+        .replace(/\.html$/i, '')
+        .replace(/[_-]+/g, ' ')
+        .replace(/\b\w/g, char => char.toUpperCase());
+    }
+
+    async function fetchMetaDescription(fileUrl) {
+      try {
+        const res = await fetch(fileUrl);
+        if (!res.ok) return '';
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const meta = doc.querySelector('meta[name="description"]');
+        return meta ? meta.getAttribute('content').trim() : '';
+      } catch {
+        return '';
+      }
+    }
+
+    async function loadWidgets() {
+      const listEl = document.getElementById('widget-list');
+      const statusEl = document.getElementById('status');
+
+      try {
+        const response = await fetch(API_URL);
+        if (!response.ok) throw new Error(`GitHub API error: ${response.status}`);
+
+        const files = await response.json();
+        const htmlFiles = files
+          .filter(file =>
+            file.type === 'file' &&
+            file.name.toLowerCase().endsWith('.html') &&
+            file.name.toLowerCase() !== 'index.html'
+          )
+          .sort((a, b) => a.name.localeCompare(b.name));
+
+        if (htmlFiles.length === 0) {
+          statusEl.textContent = 'No widgets found in this repository yet.';
+          return;
+        }
+
+        statusEl.remove();
+
+        for (const file of htmlFiles) {
+          const li = document.createElement('li');
+          li.className = 'widget-card';
+
+          const link = document.createElement('a');
+          link.href = `./${encodeURIComponent(file.name)}`;
+
+          const titleSpan = document.createElement('span');
+          titleSpan.className = 'widget-title';
+          titleSpan.textContent = formatTitle(file.name);
+          link.appendChild(titleSpan);
+
+          // Check if the widget HTML has a <meta name="description"> tag
+          const description = await fetchMetaDescription(`./${encodeURIComponent(file.name)}`);
+          if (description) {
+            const descSpan = document.createElement('span');
+            descSpan.className = 'widget-desc';
+            descSpan.textContent = description;
+            link.appendChild(descSpan);
+          }
+
+          li.appendChild(link);
+          listEl.appendChild(li);
+        }
+      } catch (err) {
+        statusEl.textContent = 'Could not load widgets automatically. Please refresh or check the GitHub repository.';
+        console.error(err);
+      }
+    }
+
+    loadWidgets();
+  </script>
 </body>
 </html>
