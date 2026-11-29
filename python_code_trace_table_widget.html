@@ -110,6 +110,7 @@
       background: #1e293b;
       color: #f8fafc;
       border: 1px solid #475569;
+      max-width: 340px;
     }
 
     .btn {
@@ -164,10 +165,18 @@
       font-size: 0.9rem;
       color: #1e3a8a;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .exercise-task {
+      font-size: 0.92rem;
+      color: #0f172a;
+    }
+
+    .table-rules {
+      font-size: 0.84rem;
+      color: #1e40af;
     }
 
     /* Error / Diagnostic Banner */
@@ -478,11 +487,27 @@
         <span class="badge">Interactive Worksheet</span>
       </div>
       <div class="topbar-actions">
-        <select id="presetSelect" class="preset-select" aria-label="Load example exercise">
-          <option value="ex1">Exercise 1: Variable Updates (Fruit)</option>
-          <option value="ex2">Exercise 2: Lists &amp; For Loop</option>
-          <option value="ex3">Exercise 3: Conditionals (If / Else)</option>
-          <option value="ex4">Exercise 4: While Loop &amp; Condition</option>
+        <select id="presetSelect" class="preset-select" aria-label="Select tracing exercise">
+          <optgroup label="Set 1 (Exercises 1–10)">
+            <option value="ex1">Exercise 1: The Basics (Variable Updates)</option>
+            <option value="ex2">Exercise 2: Basic if Statement</option>
+            <option value="ex3">Exercise 3: The while Loop</option>
+            <option value="ex4">Exercise 4: Conditional Logic (if-else)</option>
+            <option value="ex5">Exercise 5: Variable Updates (Pets)</option>
+            <option value="ex6">Exercise 6: Basic for Loop</option>
+            <option value="ex7">Exercise 7: The for Loop with range</option>
+            <option value="ex8">Exercise 8: Conditional Logic (Weather)</option>
+            <option value="ex9">Exercise 9: Accumulator Pattern</option>
+            <option value="ex10">Exercise 10: Variable Swapping</option>
+          </optgroup>
+          <optgroup label="Set 2 (Exercises 11–15)">
+            <option value="ex11">Exercise 11: Updating a Single Variable</option>
+            <option value="ex12">Exercise 12: Basic if Statement (Condition True)</option>
+            <option value="ex13">Exercise 13: Simple if-else Statement</option>
+            <option value="ex14">Exercise 14: Simple while Loop</option>
+            <option value="ex15">Exercise 15: Loop Accumulator</option>
+          </optgroup>
+          <option value="custom">-- Custom Code --</option>
         </select>
         <button type="button" class="btn btn-dark" id="copyEmbedBtn" title="Copy standalone HTML for Google Sites">
           Copy Embed HTML
@@ -491,8 +516,11 @@
     </div>
 
     <div class="instructions">
-      <div>
-        <strong>Instructions:</strong> Trace the code line by line. Before a variable is created, it is <code>undefined</code>. Whenever a variable changes, enter its new value. Once a variable exists, if it does <strong>not</strong> change on a later line, either <strong>repeat its current value</strong> or <strong>leave the cell blank</strong> (never leave an existing variable as <code>undefined</code>). For decision columns (e.g., <code>count &lt;= 4</code>), enter <code>True</code> or <code>False</code> whenever that condition is checked.
+      <div class="exercise-task" id="exerciseTaskBanner">
+        <strong>Exercise 1: The Basics (Variable Updates)</strong> — Read the code line by line. Every time a variable changes, write its new value in the next row of the table. If a variable doesn’t change on that line, you can leave the box blank or rewrite the current number.
+      </div>
+      <div class="table-rules">
+        <strong>Table Rules:</strong> Before a variable is created, leave it as <code>undefined</code>. Once a variable exists, never leave it as <code>undefined</code>—either repeat its current value or leave the cell blank. For decision columns, enter <code>True</code> or <code>False</code> when checked.
       </div>
     </div>
 
@@ -549,14 +577,87 @@ bananas = bananas - 1</textarea>
 
   <script>
     (function () {
-      const PRESETS = {
-        ex1: `apples = 5\nbananas = 2\napples = apples + 3\ntotal_fruit = apples + bananas\nbananas = bananas - 1`,
-        ex2: `scores = [1, 3, 12]\ntotal = 0\nfor score in scores:\n    total = total + score`,
-        ex3: `temp = 24\nstatus = "mild"\nif temp > 20:\n    status = "warm"\n    temp = temp - 5\nelse:\n    status = "cool"`,
-        ex4: `count = 1\nproduct = 1\nwhile count <= 4:\n    product = product * count\n    count = count + 1`
+      const EXERCISES = {
+        ex1: {
+          title: "Exercise 1: The Basics (Variable Updates)",
+          instructions: "Read the code line by line. Every time a variable changes, write its new value in the next row of the table. If a variable doesn’t change on that line, you can leave the box blank or rewrite the current number.",
+          code: `apples = 5\nbananas = 2\napples = apples + 3\ntotal_fruit = apples + bananas\nbananas = bananas - 1`
+        },
+        ex2: {
+          title: "Exercise 2: Basic if Statement",
+          instructions: "Read the code line by line. Trace the values of the variables and evaluate whether the condition is true or false.",
+          code: `num = 10\nif num > 5:\n    result = "Greater"`
+        },
+        ex3: {
+          title: "Exercise 3: The while Loop",
+          instructions: "Loops repeat code! Make sure you trace the variables every single time the loop runs. Note: Line 3 is the check condition, so you evaluate it multiple times.",
+          code: `score = 0\npoints = 10\nwhile score < 30:\n    score = score + points`
+        },
+        ex4: {
+          title: "Exercise 4: Conditional Logic (if-else)",
+          instructions: "Read the code line by line. Pay close attention to which branch of the if-else statement executes based on the condition.",
+          code: `age = 16\nticket_price = 20\nif age < 18:\n    discount = 5\nelse:\n    discount = 0\nfinal_price = ticket_price - discount`
+        },
+        ex5: {
+          title: "Exercise 5: Variable Updates (Pets)",
+          instructions: "Read the code line by line. Every time a variable changes, write its new value in the next row of the table. If a variable doesn’t change on that line, you can leave the box blank or rewrite the current number.",
+          code: `cats = 3\ndogs = 4\ncats = cats + 2\ntotal_pets = cats + dogs\ndogs = dogs - 1`
+        },
+        ex6: {
+          title: "Exercise 6: Basic for Loop",
+          instructions: "Read the code line by line. Trace the values of the variables every time the loop iterates through the list.",
+          code: `scores = [1, 3, 12]\nfor score in scores:\n    total = score * 2`
+        },
+        ex7: {
+          title: "Exercise 7: The for Loop with range",
+          instructions: "Loops repeat code! Make sure you trace the variables every single time the loop runs. Note: range(3) produces the numbers [0, 1, 2], storing each value temporarily in i.",
+          code: `energy = 10\nfor i in range(3):\n    energy = energy + i`
+        },
+        ex8: {
+          title: "Exercise 8: Conditional Logic (Weather)",
+          instructions: "Read the code line by line. Pay close attention to which branch of the if-else statement executes based on the condition.",
+          code: `temp = 22\nif temp >= 20:\n    weather = "Warm"\nelse:\n    weather = "Cold"`
+        },
+        ex9: {
+          title: "Exercise 9: Accumulator Pattern",
+          instructions: "Trace how the counter and accumulator variables update in each step of the loop.",
+          code: `count = 1\nproduct = 1\nwhile count <= 4:\n    product = product * count\n    count = count + 1`
+        },
+        ex10: {
+          title: "Exercise 10: Variable Swapping",
+          instructions: "Trace how the temporary variable temp helps swap the values of two variables.",
+          code: `x = 12\ny = 25\ntemp = x\nx = y\ny = temp`
+        },
+        ex11: {
+          title: "Exercise 11: Updating a Single Variable",
+          instructions: "Read the code line by line. Every time the score variable updates, record its new value.",
+          code: `score = 10\nscore = score + 5\nscore = score + 2`
+        },
+        ex12: {
+          title: "Exercise 12: Basic if Statement (Condition True)",
+          instructions: "Read the code line by line. Trace the values of the variables and evaluate whether the condition is true or false.",
+          code: `x = 8\nif x > 4:\n    y = 10`
+        },
+        ex13: {
+          title: "Exercise 13: Simple if-else Statement",
+          instructions: "Read the code line by line. Pay close attention to which branch of the if-else statement executes based on the condition.",
+          code: `coins = 3\nif coins >= 5:\n    can_buy = "Yes"\nelse:\n    can_buy = "No"`
+        },
+        ex14: {
+          title: "Exercise 14: Simple while Loop",
+          instructions: "Loops repeat code! Make sure you trace the variables every single time the loop runs. Note: Line 2 is the check condition, so you evaluate it multiple times.",
+          code: `count = 1\nwhile count <= 3:\n    count = count + 1`
+        },
+        ex15: {
+          title: "Exercise 15: Loop Accumulator",
+          instructions: "Trace how total updates in each step of the loop until the condition becomes false.",
+          code: `total = 0\nstep = 2\nwhile total < 6:\n    total = total + step`
+        }
       };
 
       const codeInput = document.getElementById("codeInput");
+      const presetSelect = document.getElementById("presetSelect");
+      const exerciseTaskBanner = document.getElementById("exerciseTaskBanner");
       const lineGutter = document.getElementById("lineGutter");
       const highlightOverlay = document.getElementById("highlightOverlay");
       const tableContainer = document.getElementById("tableContainer");
@@ -572,6 +673,15 @@ bananas = bananas - 1</textarea>
         toastEl.classList.add("show");
         clearTimeout(showToast._t);
         showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      function updateExerciseBanner(key) {
+        const ex = EXERCISES[key];
+        if (ex) {
+          exerciseTaskBanner.innerHTML = `<strong>${ex.title}</strong> — ${ex.instructions}`;
+        } else {
+          exerciseTaskBanner.innerHTML = `<strong>Custom Code</strong> — Paste or write Python code on the left, click <strong>Generate Trace Table</strong>, and trace each line of execution.`;
+        }
       }
 
       /* ---------------------------------------------------------
@@ -1116,7 +1226,6 @@ bananas = bananas - 1</textarea>
         });
 
         input.addEventListener("input", () => {
-          // If a cell was revealed via hint, keep blue styling; otherwise clear grading color
           if (input.dataset.hinted !== "true") {
             input.classList.remove("cell-correct", "cell-incorrect");
           }
@@ -1363,7 +1472,6 @@ bananas = bananas - 1</textarea>
             rowInputs.forEach((inp) => {
               const alreadyRight = evaluateSingleCell(inp);
               if (alreadyRight && inp.dataset.hinted !== "true") {
-                // Keep student's own correct work green
                 inp.classList.remove("cell-incorrect", "cell-hinted");
                 inp.classList.add("cell-correct");
                 return;
@@ -1426,6 +1534,8 @@ bananas = bananas - 1</textarea>
 
       document.getElementById("clearCodeBtn").addEventListener("click", () => {
         codeInput.value = "";
+        presetSelect.value = "custom";
+        updateExerciseBanner("custom");
         buildTraceTable();
         codeInput.focus();
       });
@@ -1436,17 +1546,34 @@ bananas = bananas - 1</textarea>
       document.getElementById("copyTableBtn").addEventListener("click", copyTableForClassroom);
       document.getElementById("copyEmbedBtn").addEventListener("click", copyStandaloneHtml);
 
-      document.getElementById("presetSelect").addEventListener("change", (e) => {
+      presetSelect.addEventListener("change", (e) => {
         const key = e.target.value;
-        if (PRESETS[key]) {
-          codeInput.value = PRESETS[key];
+        updateExerciseBanner(key);
+        if (EXERCISES[key]) {
+          codeInput.value = EXERCISES[key].code;
           buildTraceTable();
         }
       });
 
-      codeInput.addEventListener("input", renderEditorChrome);
+      codeInput.addEventListener("input", () => {
+        renderEditorChrome();
+        // Switch selector to Custom if user edits away from the selected exercise
+        const selectedEx = EXERCISES[presetSelect.value];
+        if (selectedEx && codeInput.value.trim() !== selectedEx.code.trim()) {
+          presetSelect.value = "custom";
+          updateExerciseBanner("custom");
+        }
+      });
+
       codeInput.addEventListener("paste", () => {
-        setTimeout(buildTraceTable, 20);
+        setTimeout(() => {
+          const selectedEx = EXERCISES[presetSelect.value];
+          if (selectedEx && codeInput.value.trim() !== selectedEx.code.trim()) {
+            presetSelect.value = "custom";
+            updateExerciseBanner("custom");
+          }
+          buildTraceTable();
+        }, 20);
       });
 
       codeInput.addEventListener("keydown", (e) => {
@@ -1461,6 +1588,7 @@ bananas = bananas - 1</textarea>
       });
 
       // Initialize on load
+      updateExerciseBanner("ex1");
       buildTraceTable();
     })();
   </script>
