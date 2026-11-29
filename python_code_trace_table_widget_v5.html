@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Code Trace Table Widget</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --success-border: #86efac;
+      --error: #b91c1c;
+      --error-bg: #fee2e2;
+      --error-border: #fca5a5;
+      --warn-bg: #fefce8;
+      --warn-border: #fde047;
+      --warn-text: #854d0e;
+      --code-bg: #1e293b;
+      --code-text: #f8fafc;
+      --code-highlight: rgba(56, 189, 248, 0.22);
+      --radius: 10px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .widget-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+
+    /* Header Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    .topbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, button {
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-select {
+      padding: 6px 10px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+    }
+
+    .btn {
+      padding: 7px 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover {
+      background: #f1f5f9;
+      border-color: var(--border-strong);
+    }
+
+    .btn-dark {
+      background: #1e293b;
+      color: #f8fafc;
+      border-color: #475569;
+    }
+    .btn-dark:hover {
+      background: #334155;
+    }
+
+    .btn-success {
+      background: #16a34a;
+      color: #ffffff;
+    }
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    /* Instructions Banner */
+    .instructions {
+      padding: 12px 20px;
+      background: var(--primary-soft);
+      border-bottom: 1px solid #bfdbfe;
+      font-size: 0.9rem;
+      color: #1e3a8a;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Error / Diagnostic Banner */
+    .diagnostic-banner {
+      display: none;
+      margin: 14px 20px 0;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 0.9rem;
+    }
+    .diagnostic-banner.visible {
+      display: block;
+    }
+
+    /* Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(310px, 410px) 1fr;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 10px 14px;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Code Editor with Line Numbers & Active Highlight */
+    .editor-wrapper {
+      position: relative;
+      display: flex;
+      background: var(--code-bg);
+      min-height: 260px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .line-gutter {
+      padding: 12px 0;
+      min-width: 42px;
+      background: #0f172a;
+      color: #64748b;
+      text-align: right;
+      user-select: none;
+      border-right: 1px solid #334155;
+    }
+
+    .line-num {
+      padding: 0 10px;
+      height: 1.6em;
+    }
+
+    .line-num.active-line {
+      background: #0284c7;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .editor-stack {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .highlight-overlay {
+      position: absolute;
+      inset: 0;
+      padding: 12px 0;
+      pointer-events: none;
+    }
+
+    .highlight-row {
+      height: 1.6em;
+      width: 100%;
+    }
+
+    .highlight-row.active-line {
+      background: var(--code-highlight);
+      border-left: 3px solid #38bdf8;
+    }
+
+    textarea#codeInput {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 260px;
+      margin: 0;
+      padding: 12px 14px;
+      border: none;
+      outline: none;
+      resize: vertical;
+      background: transparent;
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      white-space: pre;
+      overflow-x: auto;
+      tab-size: 4;
+    }
+
+    .panel-footer {
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Trace Table Area */
+    .table-scroll {
+      overflow-x: auto;
+      padding: 14px;
+      flex: 1;
+    }
+
+    table.trace-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    table.trace-table th {
+      background: #f1f5f9;
+      color: var(--text);
+      font-weight: 700;
+      font-family: var(--font-mono);
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    table.trace-table th.col-line {
+      width: 68px;
+      background: #e2e8f0;
+    }
+
+    table.trace-table th.col-cond {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    table.trace-table td {
+      border: 1px solid var(--border);
+      padding: 4px;
+      text-align: center;
+      background: #ffffff;
+    }
+
+    table.trace-table tr.active-row td {
+      background: #f0f9ff;
+    }
+
+    td.line-cell {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--muted);
+      background: #f8fafc !important;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    td.line-cell:hover {
+      color: var(--primary);
+      background: #eff6ff !important;
+    }
+
+    input.trace-input {
+      width: 100%;
+      min-width: 84px;
+      padding: 7px 8px;
+      border: 2px solid transparent;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      text-align: center;
+      color: var(--text);
+      background: transparent;
+      outline: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    input.trace-input.is-undefined {
+      color: #64748b;
+      font-style: italic;
+    }
+
+    input.trace-input:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+      font-style: normal;
+      color: var(--text);
+    }
+
+    input.trace-input.cell-correct {
+      background: var(--success-bg) !important;
+      border-color: var(--success-border) !important;
+      color: var(--success) !important;
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    input.trace-input.cell-incorrect {
+      background: var(--error-bg) !important;
+      border-color: var(--error-border) !important;
+      color: var(--error) !important;
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    .score-pill {
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .score-pill.perfect {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="widget-shell">
+    <div class="topbar">
+      <div class="topbar-title">
+        <span>Python Trace Table Studio</span>
+        <span class="badge">Interactive Worksheet</span>
+      </div>
+      <div class="topbar-actions">
+        <select id="presetSelect" class="preset-select" aria-label="Load example exercise">
+          <option value="ex1">Exercise 1: Variable Updates (Fruit)</option>
+          <option value="ex2">Exercise 2: Lists &amp; For Loop</option>
+          <option value="ex3">Exercise 3: Conditionals (If / Else)</option>
+          <option value="ex4">Exercise 4: While Loop &amp; Condition</option>
+        </select>
+        <button type="button" class="btn btn-dark" id="copyEmbedBtn" title="Copy standalone HTML for Google Sites">
+          Copy Embed HTML
+        </button>
+      </div>
+    </div>
+
+    <div class="instructions">
+      <div>
+        <strong>Instructions:</strong> Trace the code line by line. Before a variable is created, it is <code>undefined</code>. Whenever a variable changes, enter its new value. Once a variable exists, if it does <strong>not</strong> change on a later line, either <strong>repeat its current value</strong> or <strong>leave the cell blank</strong> (never leave an existing variable as <code>undefined</code>). For decision columns (e.g., <code>count &lt;= 4</code>), enter <code>True</code> or <code>False</code> whenever that condition is checked.
+      </div>
+    </div>
+
+    <div id="diagnosticBanner" class="diagnostic-banner" role="alert"></div>
+
+    <div class="workspace">
+      <!-- Left: Python Code Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>Python Code</span>
+          <span style="font-weight: 500; font-size: 0.78rem;">Click any table row to highlight line</span>
+        </div>
+
+        <div class="editor-wrapper">
+          <div class="line-gutter" id="lineGutter" aria-hidden="true"></div>
+          <div class="editor-stack">
+            <div class="highlight-overlay" id="highlightOverlay" aria-hidden="true"></div>
+            <textarea id="codeInput" spellcheck="false" aria-label="Python code input">apples = 5
+bananas = 2
+apples = apples + 3
+total_fruit = apples + bananas
+bananas = bananas - 1</textarea>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <button type="button" class="btn btn-primary" id="runCodeBtn">Generate Trace Table</button>
+          <button type="button" class="btn btn-secondary" id="clearCodeBtn">Clear Code</button>
+        </div>
+      </div>
+
+      <!-- Right: Trace Table Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>Trace Table</span>
+          <span id="scoreBadge" class="score-pill">Ready</span>
+        </div>
+
+        <div class="table-scroll" id="tableContainer"></div>
+
+        <div class="panel-footer">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" class="btn btn-success" id="checkBtn">Check Answers</button>
+            <button type="button" class="btn btn-secondary" id="hintBtn">Reveal Next Row</button>
+            <button type="button" class="btn btn-secondary" id="resetTableBtn">Reset Table</button>
+          </div>
+          <button type="button" class="btn btn-secondary" id="copyTableBtn">Copy Table</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const PRESETS = {
+        ex1: `apples = 5\nbananas = 2\napples = apples + 3\ntotal_fruit = apples + bananas\nbananas = bananas - 1`,
+        ex2: `scores = [1, 3, 12]\ntotal = 0\nfor score in scores:\n    total = total + score`,
+        ex3: `temp = 24\nstatus = "mild"\nif temp > 20:\n    status = "warm"\n    temp = temp - 5\nelse:\n    status = "cool"`,
+        ex4: `count = 1\nproduct = 1\nwhile count <= 4:\n    product = product * count\n    count = count + 1`
+      };
+
+      const codeInput = document.getElementById("codeInput");
+      const lineGutter = document.getElementById("lineGutter");
+      const highlightOverlay = document.getElementById("highlightOverlay");
+      const tableContainer = document.getElementById("tableContainer");
+      const diagnosticBanner = document.getElementById("diagnosticBanner");
+      const scoreBadge = document.getElementById("scoreBadge");
+      const toastEl = document.getElementById("toast");
+
+      let currentTrace = null;
+      let activeLineNumber = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2400);
+      }
+
+      /* ---------------------------------------------------------
+       * 1. Normalization for Student Answers
+       * --------------------------------------------------------- */
+      function normalizeAnswer(raw) {
+        if (raw === null || raw === undefined) return "";
+        const s = String(raw).trim();
+        if (s === "") return "";
+        if (s.toLowerCase() === "undefined") return "undefined";
+
+        if (s.toLowerCase() === "true") return "True";
+        if (s.toLowerCase() === "false") return "False";
+        if (s.toLowerCase() === "none") return "None";
+
+        let out = "";
+        let inQuote = null;
+        let escaped = false;
+
+        for (let i = 0; i < s.length; i++) {
+          const ch = s[i];
+          if (inQuote) {
+            out += ch;
+            if (escaped) {
+              escaped = false;
+            } else if (ch === "\\") {
+              escaped = true;
+            } else if (ch === inQuote) {
+              inQuote = null;
+            }
+          } else {
+            if (ch === '"' || ch === "'") {
+              inQuote = ch;
+              out += "'";
+            } else if (!/\s/.test(ch)) {
+              out += ch;
+            }
+          }
+        }
+        return out;
+      }
+
+      function formatPythonValue(val) {
+        if (val === undefined) return "undefined";
+        if (val === null) return "None";
+        if (typeof val === "boolean") return val ? "True" : "False";
+        if (typeof val === "string") return `'${val}'`;
+        if (Array.isArray(val)) {
+          return "[" + val.map(formatPythonValue).join(", ") + "]";
+        }
+        return String(val);
+      }
+
+      /* ---------------------------------------------------------
+       * 2. Safe Subset Python Parser & Step-by-Step Tracer
+       * --------------------------------------------------------- */
+      function preprocessCode(rawCode) {
+        const rawLines = rawCode.replace(/\r\n/g, "\n").split("\n");
+        const nonEmpty = rawLines.filter((l) => l.trim() !== "");
+        const hasLineNums =
+          nonEmpty.length > 0 && nonEmpty.every((l) => /^\s*\d+\s+/.test(l));
+
+        const cleaned = rawLines.map((line) => {
+          let l = hasLineNums ? line.replace(/^\s*\d+\s+/, "") : line;
+          let inQ = null;
+          let res = "";
+          for (let i = 0; i < l.length; i++) {
+            const c = l[i];
+            if (inQ) {
+              res += c;
+              if (c === inQ && l[i - 1] !== "\\") inQ = null;
+            } else if (c === '"' || c === "'") {
+              inQ = c;
+              res += c;
+            } else if (c === "#") {
+              break;
+            } else {
+              res += c;
+            }
+          }
+          return res.replace(/\s+$/, "");
+        });
+
+        const firstCodeIdx = cleaned.findIndex((l) => l.trim() !== "");
+        if (firstCodeIdx !== -1) {
+          const baseIndent = cleaned[firstCodeIdx].match(/^(\s*)/)[1].length;
+          if (baseIndent > 0) {
+            for (let i = firstCodeIdx; i < cleaned.length; i++) {
+              if (cleaned[i].trim() === "") continue;
+              const curIndent = cleaned[i].match(/^(\s*)/)[1].length;
+              if (curIndent >= baseIndent) {
+                cleaned[i] = cleaned[i].slice(baseIndent);
+              }
+            }
+          }
+        }
+
+        return cleaned;
+      }
+
+      function validateSyntax(lines) {
+        for (let i = 0; i < lines.length; i++) {
+          const lineNo = i + 1;
+          const trimmed = lines[i].trim();
+          if (!trimmed) continue;
+
+          if (/(\+|\-|\*|\/|%|=|<|>|and|or|in)\s*$/.test(trimmed)) {
+            return `Line ${lineNo}: Incomplete expression ("${trimmed}"). It looks like a value or variable is missing after the operator.`;
+          }
+
+          let parens = 0, brackets = 0, inQ = null;
+          for (let c = 0; c < trimmed.length; c++) {
+            const ch = trimmed[c];
+            if (inQ) {
+              if (ch === inQ && trimmed[c - 1] !== "\\") inQ = null;
+            } else {
+              if (ch === '"' || ch === "'") inQ = ch;
+              else if (ch === "(") parens++;
+              else if (ch === ")") parens--;
+              else if (ch === "[") brackets++;
+              else if (ch === "]") brackets--;
+            }
+          }
+          if (inQ) return `Line ${lineNo}: Unclosed string quote in "${trimmed}".`;
+          if (parens !== 0) return `Line ${lineNo}: Unmatched parentheses in "${trimmed}".`;
+          if (brackets !== 0) return `Line ${lineNo}: Unmatched square brackets in "${trimmed}".`;
+
+          if (/^(if|elif|else|for|while)\b/.test(trimmed) && !trimmed.endsWith(":")) {
+            return `Line ${lineNo}: Missing colon ":" at the end of "${trimmed}".`;
+          }
+        }
+        return null;
+      }
+
+      function evalPyExpr(expr, env, lineNo) {
+        const trimmed = expr.trim();
+        if (!trimmed) {
+          throw new Error(`Line ${lineNo}: Missing expression.`);
+        }
+
+        let jsExpr = "";
+        let i = 0;
+        while (i < trimmed.length) {
+          const ch = trimmed[i];
+          if (ch === '"' || ch === "'") {
+            const q = ch;
+            let str = q;
+            i++;
+            while (i < trimmed.length) {
+              str += trimmed[i];
+              if (trimmed[i] === q && trimmed[i - 1] !== "\\") {
+                i++;
+                break;
+              }
+              i++;
+            }
+            jsExpr += str;
+          } else if (/[A-Za-z_]/.test(ch)) {
+            let ident = "";
+            while (i < trimmed.length && /[A-Za-z0-9_]/.test(trimmed[i])) {
+              ident += trimmed[i++];
+            }
+            if (ident === "True") jsExpr += "true";
+            else if (ident === "False") jsExpr += "false";
+            else if (ident === "None") jsExpr += "null";
+            else if (ident === "and") jsExpr += "&&";
+            else if (ident === "or") jsExpr += "||";
+            else if (ident === "not") jsExpr += "!";
+            else if (ident === "len") jsExpr += "__pyLen";
+            else if (ident === "range") jsExpr += "__pyRange";
+            else if (ident === "int") jsExpr += "__pyInt";
+            else if (ident === "float") jsExpr += "Number";
+            else if (ident === "str") jsExpr += "__pyStr";
+            else {
+              if (!(ident in env)) {
+                throw new Error(`Line ${lineNo}: Variable "${ident}" is used before being defined.`);
+              }
+              jsExpr += `__env["${ident}"]`;
+            }
+          } else if (trimmed.slice(i, i + 2) === "//") {
+            throw new Error(`Line ${lineNo}: Floor division (//) is not supported in this simple tracer.`);
+          } else {
+            jsExpr += ch;
+            i++;
+          }
+        }
+
+        const helpers = {
+          __pyLen: (x) => {
+            if (x == null || typeof x.length !== "number") {
+              throw new Error(`Line ${lineNo}: len() requires a list or string.`);
+            }
+            return x.length;
+          },
+          __pyRange: (...args) => {
+            let start = 0, stop = 0, step = 1;
+            if (args.length === 1) stop = args[0];
+            else if (args.length === 2) [start, stop] = args;
+            else if (args.length === 3) [start, stop, step] = args;
+            const arr = [];
+            if (step > 0) for (let v = start; v < stop; v += step) arr.push(v);
+            else if (step < 0) for (let v = start; v > stop; v += step) arr.push(v);
+            return arr;
+          },
+          __pyInt: (v) => parseInt(v, 10),
+          __pyStr: (v) => (v === null ? "None" : typeof v === "boolean" ? (v ? "True" : "False") : String(v))
+        };
+
+        try {
+          const fn = new Function(
+            "__env",
+            "__pyLen",
+            "__pyRange",
+            "__pyInt",
+            "__pyStr",
+            `"use strict"; return (${jsExpr});`
+          );
+          const result = fn(env, helpers.__pyLen, helpers.__pyRange, helpers.__pyInt, helpers.__pyStr);
+          return Array.isArray(result) ? [...result] : result;
+        } catch (err) {
+          throw new Error(`Line ${lineNo}: Could not evaluate "${trimmed}".`);
+        }
+      }
+
+      function buildAst(lines) {
+        let idx = 0;
+
+        function getIndent(line) {
+          return line.match(/^(\s*)/)[1].length;
+        }
+
+        function getNextIndent(startIdx, arr) {
+          for (let j = startIdx; j < arr.length; j++) {
+            if (arr[j].trim() !== "") return getIndent(arr[j]);
+          }
+          return 0;
+        }
+
+        function parseBlock(expectedIndent) {
+          const stmts = [];
+          while (idx < lines.length) {
+            const raw = lines[idx];
+            if (raw.trim() === "") {
+              idx++;
+              continue;
+            }
+            const indent = getIndent(raw);
+            if (indent < expectedIndent) break;
+            if (indent > expectedIndent) {
+              throw new Error(`Line ${idx + 1}: Unexpected indentation.`);
+            }
+
+            const lineNo = idx + 1;
+            const text = raw.trim();
+            idx++;
+
+            if (text.startsWith("if ")) {
+              const cond = text.slice(3, -1).trim();
+              const body = parseBlock(getNextIndent(idx, lines));
+              const branches = [{ cond, body, lineNo }];
+
+              while (idx < lines.length) {
+                while (idx < lines.length && lines[idx].trim() === "") idx++;
+                if (idx >= lines.length) break;
+                const nextInd = getIndent(lines[idx]);
+                const nextTxt = lines[idx].trim();
+                if (nextInd === expectedIndent && nextTxt.startsWith("elif ")) {
+                  const eLine = idx + 1;
+                  const eCond = nextTxt.slice(5, -1).trim();
+                  idx++;
+                  const eBody = parseBlock(getNextIndent(idx, lines));
+                  branches.push({ cond: eCond, body: eBody, lineNo: eLine });
+                } else if (nextInd === expectedIndent && nextTxt === "else:") {
+                  const elseLine = idx + 1;
+                  idx++;
+                  const elseBody = parseBlock(getNextIndent(idx, lines));
+                  branches.push({ cond: null, body: elseBody, lineNo: elseLine });
+                  break;
+                } else {
+                  break;
+                }
+              }
+              stmts.push({ type: "if", branches });
+            } else if (text.startsWith("for ")) {
+              const m = text.match(/^for\s+([A-Za-z_][A-Za-z0-9_]*)\s+in\s+(.+):$/);
+              if (!m) throw new Error(`Line ${lineNo}: Invalid for-loop syntax.`);
+              const body = parseBlock(getNextIndent(idx, lines));
+              stmts.push({ type: "for", target: m[1], iterExpr: m[2], body, lineNo });
+            } else if (text.startsWith("while ")) {
+              const cond = text.slice(6, -1).trim();
+              const body = parseBlock(getNextIndent(idx, lines));
+              stmts.push({ type: "while", cond, body, lineNo });
+            } else if (/^print\s*\(/.test(text)) {
+              const inner = text.replace(/^print\s*\(/, "").replace(/\)$/, "");
+              stmts.push({ type: "print", expr: inner, lineNo });
+            } else {
+              stmts.push({ type: "assign", text, lineNo });
+            }
+          }
+          return stmts;
+        }
+
+        return parseBlock(0);
+      }
+
+      function runPythonTrace(rawCode) {
+        const lines = preprocessCode(rawCode);
+        const syntaxErr = validateSyntax(lines);
+        if (syntaxErr) throw new Error(syntaxErr);
+
+        const ast = buildAst(lines);
+        const env = {};
+        const varOrder = [];
+        const condOrder = [];
+        const steps = [];
+        let hasOutput = false;
+        let guard = 0;
+        const MAX_STEPS = 300;
+
+        function trackVar(name) {
+          if (!varOrder.includes(name)) varOrder.push(name);
+        }
+
+        function trackCond(condExpr) {
+          const clean = condExpr.trim().replace(/\s+/g, " ");
+          if (!condOrder.includes(clean)) condOrder.push(clean);
+          return clean;
+        }
+
+        function snapshot(lineNo, changedVars, condEval, outputVal) {
+          const state = {};
+          for (const v of varOrder) {
+            state[v] = v in env ? formatPythonValue(env[v]) : "undefined";
+          }
+          steps.push({
+            lineNo,
+            state,
+            changedVars: new Set(changedVars),
+            condEval: condEval || null, // { expr: string, value: "True" | "False" }
+            output: outputVal !== undefined ? outputVal : null
+          });
+        }
+
+        function execStmts(stmts) {
+          for (const stmt of stmts) {
+            if (++guard > MAX_STEPS) {
+              throw new Error("Execution stopped after 300 steps (possible infinite loop).");
+            }
+
+            if (stmt.type === "assign") {
+              const augMatch = stmt.text.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*(\+=|-=|\*=|\/=|%=)\s*(.+)$/);
+              if (augMatch) {
+                const [, varName, op, rhs] = augMatch;
+                if (!(varName in env)) {
+                  throw new Error(`Line ${stmt.lineNo}: Variable "${varName}" used before assignment.`);
+                }
+                const val = evalPyExpr(rhs, env, stmt.lineNo);
+                if (op === "+=") env[varName] = env[varName] + val;
+                else if (op === "-=") env[varName] = env[varName] - val;
+                else if (op === "*=") env[varName] = env[varName] * val;
+                else if (op === "/=") env[varName] = env[varName] / val;
+                else if (op === "%=") env[varName] = env[varName] % val;
+                trackVar(varName);
+                snapshot(stmt.lineNo, [varName]);
+                continue;
+              }
+
+              const eqIdx = stmt.text.indexOf("=");
+              if (eqIdx === -1) {
+                throw new Error(`Line ${stmt.lineNo}: Unsupported statement "${stmt.text}".`);
+              }
+              const lhs = stmt.text.slice(0, eqIdx).trim();
+              const rhs = stmt.text.slice(eqIdx + 1).trim();
+
+              if (lhs.includes(",")) {
+                const targets = lhs.split(",").map((t) => t.trim());
+                const vals = evalPyExpr(`[${rhs}]`, env, stmt.lineNo);
+                if (!Array.isArray(vals) || vals.length !== targets.length) {
+                  throw new Error(`Line ${stmt.lineNo}: Unpacking mismatch.`);
+                }
+                targets.forEach((t, i) => {
+                  env[t] = vals[i];
+                  trackVar(t);
+                });
+                snapshot(stmt.lineNo, targets);
+              } else {
+                if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(lhs)) {
+                  throw new Error(`Line ${stmt.lineNo}: Invalid variable name "${lhs}".`);
+                }
+                const val = evalPyExpr(rhs, env, stmt.lineNo);
+                env[lhs] = val;
+                trackVar(lhs);
+                snapshot(stmt.lineNo, [lhs]);
+              }
+            } else if (stmt.type === "print") {
+              hasOutput = true;
+              const val = stmt.expr.trim() === "" ? "" : evalPyExpr(stmt.expr, env, stmt.lineNo);
+              const formatted = typeof val === "string" ? val : formatPythonValue(val);
+              snapshot(stmt.lineNo, [], null, formatted);
+            } else if (stmt.type === "if") {
+              for (const br of stmt.branches) {
+                if (br.cond === null) {
+                  execStmts(br.body);
+                  break;
+                } else {
+                  const condKey = trackCond(br.cond);
+                  const isTrue = Boolean(evalPyExpr(br.cond, env, br.lineNo));
+                  snapshot(br.lineNo, [], { expr: condKey, value: isTrue ? "True" : "False" });
+                  if (isTrue) {
+                    execStmts(br.body);
+                    break;
+                  }
+                }
+              }
+            } else if (stmt.type === "for") {
+              const iterable = evalPyExpr(stmt.iterExpr, env, stmt.lineNo);
+              if (!Array.isArray(iterable) && typeof iterable !== "string") {
+                throw new Error(`Line ${stmt.lineNo}: "${stmt.iterExpr}" is not iterable.`);
+              }
+              trackVar(stmt.target);
+              for (const item of iterable) {
+                if (++guard > MAX_STEPS) {
+                  throw new Error("Execution stopped after 300 steps (possible infinite loop).");
+                }
+                env[stmt.target] = item;
+                snapshot(stmt.lineNo, [stmt.target]);
+                execStmts(stmt.body);
+              }
+            } else if (stmt.type === "while") {
+              const condKey = trackCond(stmt.cond);
+              while (true) {
+                if (++guard > MAX_STEPS) {
+                  throw new Error("Execution stopped after 300 steps (possible infinite loop).");
+                }
+                const isTrue = Boolean(evalPyExpr(stmt.cond, env, stmt.lineNo));
+                snapshot(stmt.lineNo, [], { expr: condKey, value: isTrue ? "True" : "False" });
+                if (!isTrue) break;
+                execStmts(stmt.body);
+              }
+            }
+          }
+        }
+
+        execStmts(ast);
+
+        for (const step of steps) {
+          for (const v of varOrder) {
+            if (!(v in step.state)) {
+              step.state[v] = "undefined";
+            }
+          }
+        }
+
+        return { lines, varOrder, condOrder, steps, hasOutput };
+      }
+
+      /* ---------------------------------------------------------
+       * 3. Render Line Numbers, Highlighting & Trace Table
+       * --------------------------------------------------------- */
+      function renderEditorChrome() {
+        const lines = codeInput.value.replace(/\r\n/g, "\n").split("\n");
+        lineGutter.innerHTML = "";
+        highlightOverlay.innerHTML = "";
+
+        lines.forEach((_, idx) => {
+          const lineNo = idx + 1;
+          const numDiv = document.createElement("div");
+          numDiv.className = "line-num" + (activeLineNumber === lineNo ? " active-line" : "");
+          numDiv.textContent = lineNo;
+          lineGutter.appendChild(numDiv);
+
+          const hlDiv = document.createElement("div");
+          hlDiv.className = "highlight-row" + (activeLineNumber === lineNo ? " active-line" : "");
+          highlightOverlay.appendChild(hlDiv);
+        });
+      }
+
+      function setActiveLine(lineNo, rowIndex) {
+        activeLineNumber = lineNo;
+        renderEditorChrome();
+        const rows = tableContainer.querySelectorAll("tbody tr");
+        rows.forEach((tr, idx) => {
+          tr.classList.toggle("active-row", idx === rowIndex);
+        });
+      }
+
+      function createTraceCellInput(rowIdx, colType, colKey, ariaLabel, stepLineNo) {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "trace-input is-undefined";
+        input.value = "undefined";
+        input.dataset.row = String(rowIdx);
+        input.dataset.colType = colType; // "var" | "cond" | "output"
+        input.dataset.colKey = colKey;
+        input.setAttribute("aria-label", ariaLabel);
+
+        input.addEventListener("focus", () => {
+          setActiveLine(stepLineNo, rowIdx);
+          if (input.value.trim().toLowerCase() === "undefined") {
+            input.select();
+          }
+        });
+
+        input.addEventListener("input", () => {
+          input.classList.remove("cell-correct", "cell-incorrect");
+          const isUndef = input.value.trim().toLowerCase() === "undefined";
+          input.classList.toggle("is-undefined", isUndef);
+        });
+
+        return input;
+      }
+
+      function buildTraceTable() {
+        diagnosticBanner.classList.remove("visible");
+        diagnosticBanner.textContent = "";
+        activeLineNumber = null;
+        renderEditorChrome();
+
+        const raw = codeInput.value;
+        if (!raw.trim()) {
+          currentTrace = null;
+          scoreBadge.textContent = "No code";
+          scoreBadge.classList.remove("perfect");
+          tableContainer.innerHTML = `<div class="empty-state">Paste or type Python code on the left, then click <strong>Generate Trace Table</strong>.</div>`;
+          return;
+        }
+
+        try {
+          currentTrace = runPythonTrace(raw);
+        } catch (err) {
+          currentTrace = null;
+          scoreBadge.textContent = "Syntax Hint";
+          scoreBadge.classList.remove("perfect");
+          diagnosticBanner.textContent = err.message;
+          diagnosticBanner.classList.add("visible");
+          tableContainer.innerHTML = `<div class="empty-state">Fix the syntax issue highlighted above to generate the trace table.</div>`;
+          return;
+        }
+
+        const { varOrder, condOrder, steps, hasOutput } = currentTrace;
+        if (steps.length === 0 || (varOrder.length === 0 && condOrder.length === 0 && !hasOutput)) {
+          scoreBadge.textContent = "0 steps";
+          tableContainer.innerHTML = `<div class="empty-state">No variable updates, decision checks, or print statements were executed.</div>`;
+          return;
+        }
+
+        const table = document.createElement("table");
+        table.className = "trace-table";
+
+        // Table Header
+        const thead = document.createElement("thead");
+        const headRow = document.createElement("tr");
+
+        const thLine = document.createElement("th");
+        thLine.className = "col-line";
+        thLine.textContent = "Line #";
+        headRow.appendChild(thLine);
+
+        varOrder.forEach((varName) => {
+          const th = document.createElement("th");
+          th.textContent = varName;
+          headRow.appendChild(th);
+        });
+
+        condOrder.forEach((condExpr) => {
+          const th = document.createElement("th");
+          th.className = "col-cond";
+          th.textContent = condExpr;
+          th.title = "Decision condition (True / False)";
+          headRow.appendChild(th);
+        });
+
+        if (hasOutput) {
+          const thOut = document.createElement("th");
+          thOut.textContent = "Output";
+          headRow.appendChild(thOut);
+        }
+
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+
+        // Table Body
+        const tbody = document.createElement("tbody");
+
+        steps.forEach((step, rowIdx) => {
+          const tr = document.createElement("tr");
+
+          const tdLine = document.createElement("td");
+          tdLine.className = "line-cell";
+          tdLine.textContent = step.lineNo;
+          tdLine.title = `Highlight line ${step.lineNo}`;
+          tdLine.addEventListener("click", () => setActiveLine(step.lineNo, rowIdx));
+          tr.appendChild(tdLine);
+
+          varOrder.forEach((varName) => {
+            const td = document.createElement("td");
+            const inp = createTraceCellInput(
+              rowIdx,
+              "var",
+              varName,
+              `Row ${rowIdx + 1}, Line ${step.lineNo}, ${varName}`,
+              step.lineNo
+            );
+            td.appendChild(inp);
+            tr.appendChild(td);
+          });
+
+          condOrder.forEach((condExpr) => {
+            const td = document.createElement("td");
+            const inp = createTraceCellInput(
+              rowIdx,
+              "cond",
+              condExpr,
+              `Row ${rowIdx + 1}, Line ${step.lineNo}, Condition ${condExpr}`,
+              step.lineNo
+            );
+            td.appendChild(inp);
+            tr.appendChild(td);
+          });
+
+          if (hasOutput) {
+            const td = document.createElement("td");
+            const inp = createTraceCellInput(
+              rowIdx,
+              "output",
+              "__output__",
+              `Row ${rowIdx + 1}, Line ${step.lineNo}, Output`,
+              step.lineNo
+            );
+            td.appendChild(inp);
+            tr.appendChild(td);
+          }
+
+          tbody.appendChild(tr);
+        });
+
+        table.appendChild(tbody);
+        tableContainer.innerHTML = "";
+        tableContainer.appendChild(table);
+
+        const totalInputs = table.querySelectorAll("input.trace-input").length;
+        scoreBadge.textContent = `0 / ${totalInputs} checked`;
+        scoreBadge.classList.remove("perfect");
+      }
+
+      /* ---------------------------------------------------------
+       * 4. Concept-Accurate Full-Table Grading Logic
+       * --------------------------------------------------------- */
+      function checkAllAnswers() {
+        if (!currentTrace) return;
+        const inputs = Array.from(tableContainer.querySelectorAll("input.trace-input"));
+        if (inputs.length === 0) return;
+
+        let correctCount = 0;
+
+        inputs.forEach((input) => {
+          const rowIdx = Number(input.dataset.row);
+          const colType = input.dataset.colType;
+          const colKey = input.dataset.colKey;
+          const step = currentTrace.steps[rowIdx];
+          const studentNorm = normalizeAnswer(input.value);
+
+          let isCorrect = false;
+
+          if (colType === "output") {
+            if (step.output === null) {
+              isCorrect = studentNorm === "undefined" || studentNorm === "";
+            } else {
+              const expectedNorm = normalizeAnswer(step.output);
+              const unquotedExpected = expectedNorm.replace(/^'(.*)'$/, "$1");
+              const unquotedStudent = studentNorm.replace(/^'(.*)'$/, "$1");
+              isCorrect = studentNorm === expectedNorm || unquotedStudent === unquotedExpected;
+            }
+          } else if (colType === "cond") {
+            if (step.condEval && step.condEval.expr === colKey) {
+              // This condition was evaluated on this step: must be True or False
+              isCorrect = studentNorm === step.condEval.value;
+            } else {
+              // Condition was NOT evaluated on this line: accept blank or undefined
+              isCorrect = studentNorm === "" || studentNorm === "undefined";
+            }
+          } else {
+            // Variable column
+            const actualVal = step.state[colKey];
+            const actualNorm = normalizeAnswer(actualVal);
+            const changedHere = step.changedVars.has(colKey);
+
+            if (actualNorm === "undefined") {
+              // Variable has not yet been created in memory
+              isCorrect = studentNorm === "undefined";
+            } else if (changedHere) {
+              // Variable was created or updated on this line: must match its new value
+              isCorrect = studentNorm === actualNorm;
+            } else {
+              // Variable already exists in memory and did NOT change on this line:
+              // Accept repeating current value OR leaving cell genuinely blank ("")
+              isCorrect = studentNorm === actualNorm || studentNorm === "";
+            }
+          }
+
+          input.classList.remove("cell-correct", "cell-incorrect");
+          if (isCorrect) {
+            input.classList.add("cell-correct");
+            correctCount++;
+          } else {
+            input.classList.add("cell-incorrect");
+          }
+        });
+
+        scoreBadge.textContent = `${correctCount} / ${inputs.length} cells correct`;
+        scoreBadge.classList.toggle("perfect", correctCount === inputs.length);
+
+        if (correctCount === inputs.length) {
+          showToast("Great job! Every cell in the trace table is correct.");
+        }
+      }
+
+      function revealNextRow() {
+        if (!currentTrace) return;
+        const rows = Array.from(tableContainer.querySelectorAll("tbody tr"));
+        for (let r = 0; r < rows.length; r++) {
+          const rowInputs = Array.from(rows[r].querySelectorAll("input.trace-input"));
+          const needsFill = rowInputs.some((inp) => !inp.classList.contains("cell-correct"));
+          if (needsFill) {
+            const step = currentTrace.steps[r];
+            rowInputs.forEach((inp) => {
+              const colType = inp.dataset.colType;
+              const colKey = inp.dataset.colKey;
+              let val = "";
+
+              if (colType === "output") {
+                val = step.output !== null ? step.output : "";
+              } else if (colType === "cond") {
+                val = step.condEval && step.condEval.expr === colKey ? step.condEval.value : "";
+              } else {
+                val = step.state[colKey];
+              }
+
+              inp.value = val;
+              inp.classList.remove("cell-incorrect");
+              inp.classList.add("cell-correct");
+              inp.classList.toggle("is-undefined", val === "undefined");
+            });
+            setActiveLine(step.lineNo, r);
+            checkAllAnswers();
+            return;
+          }
+        }
+        showToast("All rows are already complete!");
+      }
+
+      function copyTableForClassroom() {
+        if (!currentTrace) return;
+        const headers = ["Line #", ...currentTrace.varOrder, ...currentTrace.condOrder];
+        if (currentTrace.hasOutput) headers.push("Output");
+
+        const rows = Array.from(tableContainer.querySelectorAll("tbody tr")).map((tr, rIdx) => {
+          const lineNo = currentTrace.steps[rIdx].lineNo;
+          const vals = Array.from(tr.querySelectorAll("input.trace-input")).map((i) => i.value.trim());
+          return [lineNo, ...vals].join("\t");
+        });
+
+        const tsv = [headers.join("\t"), ...rows].join("\n");
+        navigator.clipboard.writeText(tsv).then(() => {
+          showToast("Trace table copied! Ready to paste into Docs or Sheets.");
+        });
+      }
+
+      function copyStandaloneHtml() {
+        const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        navigator.clipboard.writeText(html).then(() => {
+          showToast("Full standalone HTML copied! Paste into Google Sites Embed.");
+        });
+      }
+
+      /* ---------------------------------------------------------
+       * 5. Event Bindings
+       * --------------------------------------------------------- */
+      document.getElementById("runCodeBtn").addEventListener("click", buildTraceTable);
+
+      document.getElementById("clearCodeBtn").addEventListener("click", () => {
+        codeInput.value = "";
+        buildTraceTable();
+        codeInput.focus();
+      });
+
+      document.getElementById("checkBtn").addEventListener("click", checkAllAnswers);
+      document.getElementById("hintBtn").addEventListener("click", revealNextRow);
+      document.getElementById("resetTableBtn").addEventListener("click", buildTraceTable);
+      document.getElementById("copyTableBtn").addEventListener("click", copyTableForClassroom);
+      document.getElementById("copyEmbedBtn").addEventListener("click", copyStandaloneHtml);
+
+      document.getElementById("presetSelect").addEventListener("change", (e) => {
+        const key = e.target.value;
+        if (PRESETS[key]) {
+          codeInput.value = PRESETS[key];
+          buildTraceTable();
+        }
+      });
+
+      codeInput.addEventListener("input", renderEditorChrome);
+      codeInput.addEventListener("paste", () => {
+        setTimeout(buildTraceTable, 20);
+      });
+
+      codeInput.addEventListener("keydown", (e) => {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const start = codeInput.selectionStart;
+          const end = codeInput.selectionEnd;
+          codeInput.value = codeInput.value.substring(0, start) + "    " + codeInput.value.substring(end);
+          codeInput.selectionStart = codeInput.selectionEnd = start + 4;
+          renderEditorChrome();
+        }
+      });
+
+      // Initialize on load
+      buildTraceTable();
+    })();
+  </script>
+</body>
+</html>
