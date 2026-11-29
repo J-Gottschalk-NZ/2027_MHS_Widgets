@@ -18,6 +18,9 @@
       --success: #15803d;
       --success-bg: #dcfce7;
       --success-border: #86efac;
+      --hint: #1d4ed8;
+      --hint-bg: #dbeafe;
+      --hint-border: #93c5fd;
       --error: #b91c1c;
       --error-bg: #fee2e2;
       --error-border: #fca5a5;
@@ -335,6 +338,11 @@
       background: #e2e8f0;
     }
 
+    table.trace-table th.col-cond {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
     table.trace-table td {
       border: 1px solid var(--border);
       padding: 4px;
@@ -395,6 +403,14 @@
       font-style: normal;
     }
 
+    input.trace-input.cell-hinted {
+      background: var(--hint-bg) !important;
+      border-color: var(--hint-border) !important;
+      color: var(--hint) !important;
+      font-weight: 700;
+      font-style: normal;
+    }
+
     input.trace-input.cell-incorrect {
       background: var(--error-bg) !important;
       border-color: var(--error-border) !important;
@@ -416,6 +432,12 @@
       background: var(--success-bg);
       color: var(--success);
       border: 1px solid var(--success-border);
+    }
+
+    .score-pill.assisted {
+      background: var(--hint-bg);
+      color: var(--hint);
+      border: 1px solid var(--hint-border);
     }
 
     .empty-state {
@@ -460,7 +482,7 @@
           <option value="ex1">Exercise 1: Variable Updates (Fruit)</option>
           <option value="ex2">Exercise 2: Lists &amp; For Loop</option>
           <option value="ex3">Exercise 3: Conditionals (If / Else)</option>
-          <option value="ex4">Exercise 4: While Loop Counter</option>
+          <option value="ex4">Exercise 4: While Loop &amp; Condition</option>
         </select>
         <button type="button" class="btn btn-dark" id="copyEmbedBtn" title="Copy standalone HTML for Google Sites">
           Copy Embed HTML
@@ -470,7 +492,7 @@
 
     <div class="instructions">
       <div>
-        <strong>Instructions:</strong> Trace the code line by line. Before a variable is created, it is <code>undefined</code>. Whenever a variable changes, enter its new value. Once a variable exists, if it does <strong>not</strong> change on a later line, either <strong>repeat its current value</strong> or <strong>clear the cell (leave it blank)</strong>—never leave an existing variable as <code>undefined</code>.
+        <strong>Instructions:</strong> Trace the code line by line. Before a variable is created, it is <code>undefined</code>. Whenever a variable changes, enter its new value. Once a variable exists, if it does <strong>not</strong> change on a later line, either <strong>repeat its current value</strong> or <strong>leave the cell blank</strong> (never leave an existing variable as <code>undefined</code>). For decision columns (e.g., <code>count &lt;= 4</code>), enter <code>True</code> or <code>False</code> whenever that condition is checked.
       </div>
     </div>
 
@@ -531,7 +553,7 @@ bananas = bananas - 1</textarea>
         ex1: `apples = 5\nbananas = 2\napples = apples + 3\ntotal_fruit = apples + bananas\nbananas = bananas - 1`,
         ex2: `scores = [1, 3, 12]\ntotal = 0\nfor score in scores:\n    total = total + score`,
         ex3: `temp = 24\nstatus = "mild"\nif temp > 20:\n    status = "warm"\n    temp = temp - 5\nelse:\n    status = "cool"`,
-        ex4: `count = 1\ntotal = 0\nwhile count <= 3:\n    total = total + count\n    count = count + 1`
+        ex4: `count = 1\nproduct = 1\nwhile count <= 4:\n    product = product * count\n    count = count + 1`
       };
 
       const codeInput = document.getElementById("codeInput");
@@ -549,16 +571,50 @@ bananas = bananas - 1</textarea>
         toastEl.textContent = msg;
         toastEl.classList.add("show");
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2400);
+        showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      /* ---------------------------------------------------------
+       * Cross-Browser & Sandboxed Iframe (Google Sites) Clipboard
+       * --------------------------------------------------------- */
+      function copyTextToClipboard(text, successMsg) {
+        function fallbackCopy() {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-9999px";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          let ok = false;
+          try {
+            ok = document.execCommand("copy");
+          } catch (e) {
+            ok = false;
+          }
+          document.body.removeChild(ta);
+          if (ok) {
+            showToast(successMsg);
+          } else {
+            showToast("Clipboard blocked by browser—select and copy manually.");
+          }
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg),
+            () => fallbackCopy()
+          );
+        } else {
+          fallbackCopy();
+        }
       }
 
       /* ---------------------------------------------------------
        * 1. Normalization for Student Answers
-       *    - Distinguishes genuinely blank ("") from "undefined"
-       *      so existing variables cannot be left as "undefined".
-       *    - Ignores whitespace around commas, brackets, parens,
-       *      colons, and operators OUTSIDE string literals.
-       *    - Preserves whitespace INSIDE quotes (e.g., "hello world").
        * --------------------------------------------------------- */
       function normalizeAnswer(raw) {
         if (raw === null || raw === undefined) return "";
@@ -566,12 +622,10 @@ bananas = bananas - 1</textarea>
         if (s === "") return "";
         if (s.toLowerCase() === "undefined") return "undefined";
 
-        // Normalize Python booleans/None case-insensitively if exact match
         if (s.toLowerCase() === "true") return "True";
         if (s.toLowerCase() === "false") return "False";
         if (s.toLowerCase() === "none") return "None";
 
-        // Tokenize preserving string literals while stripping non-string spaces
         let out = "";
         let inQuote = null;
         let escaped = false;
@@ -640,7 +694,6 @@ bananas = bananas - 1</textarea>
           return res.replace(/\s+$/, "");
         });
 
-        // Normalize accidental uniform leading indentation on the first code line
         const firstCodeIdx = cleaned.findIndex((l) => l.trim() !== "");
         if (firstCodeIdx !== -1) {
           const baseIndent = cleaned[firstCodeIdx].match(/^(\s*)/)[1].length;
@@ -738,7 +791,7 @@ bananas = bananas - 1</textarea>
               jsExpr += `__env["${ident}"]`;
             }
           } else if (trimmed.slice(i, i + 2) === "//") {
-            throw new Error(`Line ${lineNo}: Floor division (//) helper triggered.`);
+            throw new Error(`Line ${lineNo}: Floor division (//) is not supported in this simple tracer.`);
           } else {
             jsExpr += ch;
             i++;
@@ -789,6 +842,13 @@ bananas = bananas - 1</textarea>
           return line.match(/^(\s*)/)[1].length;
         }
 
+        function getNextIndent(startIdx, arr) {
+          for (let j = startIdx; j < arr.length; j++) {
+            if (arr[j].trim() !== "") return getIndent(arr[j]);
+          }
+          return 0;
+        }
+
         function parseBlock(expectedIndent) {
           const stmts = [];
           while (idx < lines.length) {
@@ -809,7 +869,7 @@ bananas = bananas - 1</textarea>
 
             if (text.startsWith("if ")) {
               const cond = text.slice(3, -1).trim();
-              const body = parseBlock(expectedIndent + 1 > getNextIndent(idx, lines) ? expectedIndent : getNextIndent(idx, lines));
+              const body = parseBlock(getNextIndent(idx, lines));
               const branches = [{ cond, body, lineNo }];
 
               while (idx < lines.length) {
@@ -853,13 +913,6 @@ bananas = bananas - 1</textarea>
           return stmts;
         }
 
-        function getNextIndent(startIdx, arr) {
-          for (let j = startIdx; j < arr.length; j++) {
-            if (arr[j].trim() !== "") return getIndent(arr[j]);
-          }
-          return 0;
-        }
-
         return parseBlock(0);
       }
 
@@ -871,16 +924,23 @@ bananas = bananas - 1</textarea>
         const ast = buildAst(lines);
         const env = {};
         const varOrder = [];
+        const condOrder = [];
         const steps = [];
         let hasOutput = false;
         let guard = 0;
-        const MAX_STEPS = 250;
+        const MAX_STEPS = 300;
 
         function trackVar(name) {
           if (!varOrder.includes(name)) varOrder.push(name);
         }
 
-        function snapshot(lineNo, changedVars, outputVal) {
+        function trackCond(condExpr) {
+          const clean = condExpr.trim().replace(/\s+/g, " ");
+          if (!condOrder.includes(clean)) condOrder.push(clean);
+          return clean;
+        }
+
+        function snapshot(lineNo, changedVars, condEval, outputVal) {
           const state = {};
           for (const v of varOrder) {
             state[v] = v in env ? formatPythonValue(env[v]) : "undefined";
@@ -889,6 +949,7 @@ bananas = bananas - 1</textarea>
             lineNo,
             state,
             changedVars: new Set(changedVars),
+            condEval: condEval || null,
             output: outputVal !== undefined ? outputVal : null
           });
         }
@@ -896,7 +957,7 @@ bananas = bananas - 1</textarea>
         function execStmts(stmts) {
           for (const stmt of stmts) {
             if (++guard > MAX_STEPS) {
-              throw new Error("Execution stopped after 250 steps (possible infinite loop).");
+              throw new Error("Execution stopped after 300 steps (possible infinite loop).");
             }
 
             if (stmt.type === "assign") {
@@ -948,12 +1009,20 @@ bananas = bananas - 1</textarea>
               hasOutput = true;
               const val = stmt.expr.trim() === "" ? "" : evalPyExpr(stmt.expr, env, stmt.lineNo);
               const formatted = typeof val === "string" ? val : formatPythonValue(val);
-              snapshot(stmt.lineNo, [], formatted);
+              snapshot(stmt.lineNo, [], null, formatted);
             } else if (stmt.type === "if") {
               for (const br of stmt.branches) {
-                if (br.cond === null || Boolean(evalPyExpr(br.cond, env, br.lineNo))) {
+                if (br.cond === null) {
                   execStmts(br.body);
                   break;
+                } else {
+                  const condKey = trackCond(br.cond);
+                  const isTrue = Boolean(evalPyExpr(br.cond, env, br.lineNo));
+                  snapshot(br.lineNo, [], { expr: condKey, value: isTrue ? "True" : "False" });
+                  if (isTrue) {
+                    execStmts(br.body);
+                    break;
+                  }
                 }
               }
             } else if (stmt.type === "for") {
@@ -964,17 +1033,21 @@ bananas = bananas - 1</textarea>
               trackVar(stmt.target);
               for (const item of iterable) {
                 if (++guard > MAX_STEPS) {
-                  throw new Error("Execution stopped after 250 steps (possible infinite loop).");
+                  throw new Error("Execution stopped after 300 steps (possible infinite loop).");
                 }
                 env[stmt.target] = item;
                 snapshot(stmt.lineNo, [stmt.target]);
                 execStmts(stmt.body);
               }
             } else if (stmt.type === "while") {
-              while (Boolean(evalPyExpr(stmt.cond, env, stmt.lineNo))) {
+              const condKey = trackCond(stmt.cond);
+              while (true) {
                 if (++guard > MAX_STEPS) {
-                  throw new Error("Execution stopped after 250 steps (possible infinite loop).");
+                  throw new Error("Execution stopped after 300 steps (possible infinite loop).");
                 }
+                const isTrue = Boolean(evalPyExpr(stmt.cond, env, stmt.lineNo));
+                snapshot(stmt.lineNo, [], { expr: condKey, value: isTrue ? "True" : "False" });
+                if (!isTrue) break;
                 execStmts(stmt.body);
               }
             }
@@ -991,7 +1064,7 @@ bananas = bananas - 1</textarea>
           }
         }
 
-        return { lines, varOrder, steps, hasOutput };
+        return { lines, varOrder, condOrder, steps, hasOutput };
       }
 
       /* ---------------------------------------------------------
@@ -1024,6 +1097,36 @@ bananas = bananas - 1</textarea>
         });
       }
 
+      function createTraceCellInput(rowIdx, colType, colKey, ariaLabel, stepLineNo) {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "trace-input is-undefined";
+        input.value = "undefined";
+        input.dataset.row = String(rowIdx);
+        input.dataset.colType = colType; // "var" | "cond" | "output"
+        input.dataset.colKey = colKey;
+        input.dataset.hinted = "false";
+        input.setAttribute("aria-label", ariaLabel);
+
+        input.addEventListener("focus", () => {
+          setActiveLine(stepLineNo, rowIdx);
+          if (input.value.trim().toLowerCase() === "undefined") {
+            input.select();
+          }
+        });
+
+        input.addEventListener("input", () => {
+          // If a cell was revealed via hint, keep blue styling; otherwise clear grading color
+          if (input.dataset.hinted !== "true") {
+            input.classList.remove("cell-correct", "cell-incorrect");
+          }
+          const isUndef = input.value.trim().toLowerCase() === "undefined";
+          input.classList.toggle("is-undefined", isUndef);
+        });
+
+        return input;
+      }
+
       function buildTraceTable() {
         diagnosticBanner.classList.remove("visible");
         diagnosticBanner.textContent = "";
@@ -1034,7 +1137,7 @@ bananas = bananas - 1</textarea>
         if (!raw.trim()) {
           currentTrace = null;
           scoreBadge.textContent = "No code";
-          scoreBadge.classList.remove("perfect");
+          scoreBadge.classList.remove("perfect", "assisted");
           tableContainer.innerHTML = `<div class="empty-state">Paste or type Python code on the left, then click <strong>Generate Trace Table</strong>.</div>`;
           return;
         }
@@ -1044,17 +1147,17 @@ bananas = bananas - 1</textarea>
         } catch (err) {
           currentTrace = null;
           scoreBadge.textContent = "Syntax Hint";
-          scoreBadge.classList.remove("perfect");
+          scoreBadge.classList.remove("perfect", "assisted");
           diagnosticBanner.textContent = err.message;
           diagnosticBanner.classList.add("visible");
           tableContainer.innerHTML = `<div class="empty-state">Fix the syntax issue highlighted above to generate the trace table.</div>`;
           return;
         }
 
-        const { varOrder, steps, hasOutput } = currentTrace;
-        if (steps.length === 0 || (varOrder.length === 0 && !hasOutput)) {
+        const { varOrder, condOrder, steps, hasOutput } = currentTrace;
+        if (steps.length === 0 || (varOrder.length === 0 && condOrder.length === 0 && !hasOutput)) {
           scoreBadge.textContent = "0 steps";
-          tableContainer.innerHTML = `<div class="empty-state">No variable updates or print statements were executed.</div>`;
+          tableContainer.innerHTML = `<div class="empty-state">No variable updates, decision checks, or print statements were executed.</div>`;
           return;
         }
 
@@ -1073,6 +1176,14 @@ bananas = bananas - 1</textarea>
         varOrder.forEach((varName) => {
           const th = document.createElement("th");
           th.textContent = varName;
+          headRow.appendChild(th);
+        });
+
+        condOrder.forEach((condExpr) => {
+          const th = document.createElement("th");
+          th.className = "col-cond";
+          th.textContent = condExpr;
+          th.title = "Decision condition (True / False)";
           headRow.appendChild(th);
         });
 
@@ -1100,55 +1211,40 @@ bananas = bananas - 1</textarea>
 
           varOrder.forEach((varName) => {
             const td = document.createElement("td");
-            const input = document.createElement("input");
-            input.type = "text";
-            input.className = "trace-input is-undefined";
-            input.value = "undefined";
-            input.dataset.row = String(rowIdx);
-            input.dataset.col = varName;
-            input.setAttribute("aria-label", `Row ${rowIdx + 1}, Line ${step.lineNo}, ${varName}`);
+            const inp = createTraceCellInput(
+              rowIdx,
+              "var",
+              varName,
+              `Row ${rowIdx + 1}, Line ${step.lineNo}, ${varName}`,
+              step.lineNo
+            );
+            td.appendChild(inp);
+            tr.appendChild(td);
+          });
 
-            input.addEventListener("focus", () => {
-              setActiveLine(step.lineNo, rowIdx);
-              if (input.value.trim().toLowerCase() === "undefined") {
-                input.select();
-              }
-            });
-
-            input.addEventListener("input", () => {
-              input.classList.remove("cell-correct", "cell-incorrect");
-              const isUndef = input.value.trim().toLowerCase() === "undefined";
-              input.classList.toggle("is-undefined", isUndef);
-            });
-
-            td.appendChild(input);
+          condOrder.forEach((condExpr) => {
+            const td = document.createElement("td");
+            const inp = createTraceCellInput(
+              rowIdx,
+              "cond",
+              condExpr,
+              `Row ${rowIdx + 1}, Line ${step.lineNo}, Condition ${condExpr}`,
+              step.lineNo
+            );
+            td.appendChild(inp);
             tr.appendChild(td);
           });
 
           if (hasOutput) {
             const td = document.createElement("td");
-            const input = document.createElement("input");
-            input.type = "text";
-            input.className = "trace-input is-undefined";
-            input.value = "undefined";
-            input.dataset.row = String(rowIdx);
-            input.dataset.col = "__output__";
-            input.setAttribute("aria-label", `Row ${rowIdx + 1}, Line ${step.lineNo}, Output`);
-
-            input.addEventListener("focus", () => {
-              setActiveLine(step.lineNo, rowIdx);
-              if (input.value.trim().toLowerCase() === "undefined") {
-                input.select();
-              }
-            });
-
-            input.addEventListener("input", () => {
-              input.classList.remove("cell-correct", "cell-incorrect");
-              const isUndef = input.value.trim().toLowerCase() === "undefined";
-              input.classList.toggle("is-undefined", isUndef);
-            });
-
-            td.appendChild(input);
+            const inp = createTraceCellInput(
+              rowIdx,
+              "output",
+              "__output__",
+              `Row ${rowIdx + 1}, Line ${step.lineNo}, Output`,
+              step.lineNo
+            );
+            td.appendChild(inp);
             tr.appendChild(td);
           }
 
@@ -1161,99 +1257,137 @@ bananas = bananas - 1</textarea>
 
         const totalInputs = table.querySelectorAll("input.trace-input").length;
         scoreBadge.textContent = `0 / ${totalInputs} checked`;
-        scoreBadge.classList.remove("perfect");
+        scoreBadge.classList.remove("perfect", "assisted");
       }
 
       /* ---------------------------------------------------------
-       * 4. Concept-Accurate Full-Table Grading Logic
-       *    - Before creation: must be "undefined"
-       *    - On creation / update: must match new value
-       *    - After creation when unchanged: must be either the
-       *      current value OR genuinely blank (""). "undefined" is
-       *      rejected because the variable exists in memory.
+       * 4. Concept-Accurate Cell Evaluator & Full-Table Grading
        * --------------------------------------------------------- */
+      function evaluateSingleCell(input) {
+        const rowIdx = Number(input.dataset.row);
+        const colType = input.dataset.colType;
+        const colKey = input.dataset.colKey;
+        const step = currentTrace.steps[rowIdx];
+        const studentNorm = normalizeAnswer(input.value);
+
+        if (colType === "output") {
+          if (step.output === null) {
+            return studentNorm === "undefined" || studentNorm === "";
+          }
+          const expectedNorm = normalizeAnswer(step.output);
+          const unquotedExpected = expectedNorm.replace(/^'(.*)'$/, "$1");
+          const unquotedStudent = studentNorm.replace(/^'(.*)'$/, "$1");
+          return studentNorm === expectedNorm || unquotedStudent === unquotedExpected;
+        }
+
+        if (colType === "cond") {
+          if (step.condEval && step.condEval.expr === colKey) {
+            return studentNorm === step.condEval.value;
+          }
+          return studentNorm === "" || studentNorm === "undefined";
+        }
+
+        // Variable column
+        const actualVal = step.state[colKey];
+        const actualNorm = normalizeAnswer(actualVal);
+        const changedHere = step.changedVars.has(colKey);
+
+        if (actualNorm === "undefined") {
+          return studentNorm === "undefined";
+        }
+        if (changedHere) {
+          return studentNorm === actualNorm;
+        }
+        // Existing unchanged variable: accept current value or blank, reject "undefined"
+        return studentNorm === actualNorm || studentNorm === "";
+      }
+
       function checkAllAnswers() {
         if (!currentTrace) return;
         const inputs = Array.from(tableContainer.querySelectorAll("input.trace-input"));
         if (inputs.length === 0) return;
 
-        let correctCount = 0;
+        let studentCorrectCount = 0;
+        let hintedCount = 0;
 
         inputs.forEach((input) => {
-          const rowIdx = Number(input.dataset.row);
-          const col = input.dataset.col;
-          const step = currentTrace.steps[rowIdx];
-          const studentNorm = normalizeAnswer(input.value);
+          const isCorrect = evaluateSingleCell(input);
+          const wasHinted = input.dataset.hinted === "true";
 
-          let isCorrect = false;
+          input.classList.remove("cell-correct", "cell-incorrect", "cell-hinted");
 
-          if (col === "__output__") {
-            if (step.output === null) {
-              // No print executed on this line: accept "undefined" or blank
-              isCorrect = studentNorm === "undefined" || studentNorm === "";
-            } else {
-              const expectedNorm = normalizeAnswer(step.output);
-              const unquotedExpected = expectedNorm.replace(/^'(.*)'$/, "$1");
-              const unquotedStudent = studentNorm.replace(/^'(.*)'$/, "$1");
-              isCorrect = studentNorm === expectedNorm || unquotedStudent === unquotedExpected;
-            }
-          } else {
-            const actualVal = step.state[col]; // formatted Python value or "undefined"
-            const actualNorm = normalizeAnswer(actualVal);
-            const changedHere = step.changedVars.has(col);
-
-            if (actualNorm === "undefined") {
-              // Variable has not yet been created in memory
-              isCorrect = studentNorm === "undefined";
-            } else if (changedHere) {
-              // Variable was created or updated on this line: must match its new value
-              isCorrect = studentNorm === actualNorm;
-            } else {
-              // Variable already exists in memory and did NOT change on this line:
-              // Accept repeating current value OR leaving cell genuinely blank ("")
-              // Reject "undefined" so students learn existing variables do not vanish
-              isCorrect = studentNorm === actualNorm || studentNorm === "";
-            }
-          }
-
-          input.classList.remove("cell-correct", "cell-incorrect");
-          if (isCorrect) {
+          if (wasHinted && isCorrect) {
+            input.classList.add("cell-hinted");
+            hintedCount++;
+          } else if (isCorrect) {
             input.classList.add("cell-correct");
-            correctCount++;
+            studentCorrectCount++;
           } else {
             input.classList.add("cell-incorrect");
           }
         });
 
-        scoreBadge.textContent = `${correctCount} / ${inputs.length} cells correct`;
-        scoreBadge.classList.toggle("perfect", correctCount === inputs.length);
+        const total = inputs.length;
+        const totalSolved = studentCorrectCount + hintedCount;
 
-        if (correctCount === inputs.length) {
-          showToast("Great job! Every cell in the trace table is correct.");
+        scoreBadge.classList.remove("perfect", "assisted");
+        if (hintedCount > 0) {
+          scoreBadge.textContent = `${studentCorrectCount} / ${total} self-solved (${hintedCount} hinted)`;
+          if (totalSolved === total) {
+            scoreBadge.classList.add("assisted");
+          }
+        } else {
+          scoreBadge.textContent = `${studentCorrectCount} / ${total} cells correct`;
+          if (studentCorrectCount === total) {
+            scoreBadge.classList.add("perfect");
+            showToast("Great job! Every cell in the trace table is correct.");
+          }
         }
       }
 
+      /* ---------------------------------------------------------
+       * 5. Anti-Cheat Reveal Next Row
+       *    - Cells already answered correctly by the student stay GREEN.
+       *    - Unattempted or incorrect cells are filled in BLUE (cell-hinted).
+       * --------------------------------------------------------- */
       function revealNextRow() {
         if (!currentTrace) return;
         const rows = Array.from(tableContainer.querySelectorAll("tbody tr"));
+
         for (let r = 0; r < rows.length; r++) {
           const rowInputs = Array.from(rows[r].querySelectorAll("input.trace-input"));
-          const needsFill = rowInputs.some((inp) => !inp.classList.contains("cell-correct"));
-          if (needsFill) {
+          const needsReveal = rowInputs.some((inp) => !evaluateSingleCell(inp));
+
+          if (needsReveal) {
             const step = currentTrace.steps[r];
             rowInputs.forEach((inp) => {
-              const col = inp.dataset.col;
-              const val =
-                col === "__output__"
-                  ? step.output !== null
-                    ? step.output
-                    : ""
-                  : step.state[col];
+              const alreadyRight = evaluateSingleCell(inp);
+              if (alreadyRight && inp.dataset.hinted !== "true") {
+                // Keep student's own correct work green
+                inp.classList.remove("cell-incorrect", "cell-hinted");
+                inp.classList.add("cell-correct");
+                return;
+              }
+
+              const colType = inp.dataset.colType;
+              const colKey = inp.dataset.colKey;
+              let val = "";
+
+              if (colType === "output") {
+                val = step.output !== null ? step.output : "";
+              } else if (colType === "cond") {
+                val = step.condEval && step.condEval.expr === colKey ? step.condEval.value : "";
+              } else {
+                val = step.state[colKey];
+              }
+
               inp.value = val;
-              inp.classList.remove("cell-incorrect");
-              inp.classList.add("cell-correct");
+              inp.dataset.hinted = "true";
+              inp.classList.remove("cell-incorrect", "cell-correct");
+              inp.classList.add("cell-hinted");
               inp.classList.toggle("is-undefined", val === "undefined");
             });
+
             setActiveLine(step.lineNo, r);
             checkAllAnswers();
             return;
@@ -1264,30 +1398,29 @@ bananas = bananas - 1</textarea>
 
       function copyTableForClassroom() {
         if (!currentTrace) return;
-        const headers = ["Line #", ...currentTrace.varOrder];
+        const headers = ["Line #", ...currentTrace.varOrder, ...currentTrace.condOrder];
         if (currentTrace.hasOutput) headers.push("Output");
 
         const rows = Array.from(tableContainer.querySelectorAll("tbody tr")).map((tr, rIdx) => {
           const lineNo = currentTrace.steps[rIdx].lineNo;
-          const vals = Array.from(tr.querySelectorAll("input.trace-input")).map((i) => i.value.trim());
+          const vals = Array.from(tr.querySelectorAll("input.trace-input")).map((i) => {
+            const v = i.value.trim();
+            return i.dataset.hinted === "true" ? `${v} [hint]` : v;
+          });
           return [lineNo, ...vals].join("\t");
         });
 
         const tsv = [headers.join("\t"), ...rows].join("\n");
-        navigator.clipboard.writeText(tsv).then(() => {
-          showToast("Trace table copied! Ready to paste into Docs or Sheets.");
-        });
+        copyTextToClipboard(tsv, "Trace table copied! Ready to paste into Docs or Sheets.");
       }
 
       function copyStandaloneHtml() {
         const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-        navigator.clipboard.writeText(html).then(() => {
-          showToast("Full standalone HTML copied! Paste into Google Sites Embed.");
-        });
+        copyTextToClipboard(html, "Full standalone HTML copied! Paste into Google Sites Embed.");
       }
 
       /* ---------------------------------------------------------
-       * 5. Event Bindings
+       * 6. Event Bindings
        * --------------------------------------------------------- */
       document.getElementById("runCodeBtn").addEventListener("click", buildTraceTable);
 
