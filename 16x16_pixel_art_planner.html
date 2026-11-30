@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>16×16 Pixel Art Frame Planner</title>
+  <style>
+    /* ==========================================================================
+       CSS Variables & Classroom Studio Theme (Zero External Dependencies)
+       ========================================================================== */
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-color: #dce2ec;
+      --border-strong: #cbd5e1;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warning-bg: #fffbeb;
+      --warning-border: #f59e0b;
+      --warning-text: #92400e;
+      --success: #16a34a;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       Header & Prominent Planning Notice
+       ========================================================================== */
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--accent);
+      border-radius: var(--radius-md);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3px;
+      padding: 7px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon span {
+      background: #ffffff;
+      border-radius: 2px;
+    }
+
+    .brand-icon span:nth-child(2) {
+      opacity: 0.7;
+    }
+
+    .brand-icon span:nth-child(3) {
+      opacity: 0.45;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .planning-notice {
+      background: var(--warning-bg);
+      border: 1.5px solid var(--warning-border);
+      color: var(--warning-text);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 560px;
+    }
+
+    .planning-notice svg {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+    }
+
+    /* ==========================================================================
+       Main Workspace Layout
+       ========================================================================== */
+    main {
+      max-width: 1180px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 300px 1fr 270px;
+      gap: 20px;
+      align-items: start;
+      flex: 1;
+    }
+
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge.full {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    /* ==========================================================================
+       Buttons & Form Controls
+       ========================================================================== */
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.14s ease;
+      user-select: none;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.active:hover {
+      background: var(--accent-hover);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: var(--danger-soft);
+    }
+
+    button.danger:hover:not(:disabled) {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    /* ==========================================================================
+       Left Panel: 8-Colour Palette & Tools
+       ========================================================================== */
+    .tool-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .palette-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .palette-slot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .palette-slot:hover {
+      border-color: #94a3b8;
+    }
+
+    .palette-slot.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .swatch-wrapper {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+    }
+
+    .swatch-wrapper input[type="color"] {
+      position: absolute;
+      inset: -6px;
+      width: calc(100% + 12px);
+      height: calc(100% + 12px);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      background: none;
+    }
+
+    .slot-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .slot-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .slot-hex {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .slot-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      padding: 5px 7px;
+      font-size: 0.75rem;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .icon-btn:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text-main);
+      border-color: transparent;
+    }
+
+    .icon-btn.remove:hover {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .add-colour-btn {
+      width: 100%;
+      border-style: dashed;
+      border-width: 1.5px;
+      color: var(--accent);
+      border-color: #93c5fd;
+      background: var(--accent-soft);
+    }
+
+    .add-colour-btn:hover:not(:disabled) {
+      background: #dbeafe;
+      border-color: var(--accent);
+    }
+
+    .helper-tip {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    /* ==========================================================================
+       Center Panel: Interactive 16x16 Canvas Grid
+       ========================================================================== */
+    .canvas-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .canvas-toolbar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .grid-stage {
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 1 / 1;
+      padding: 10px;
+      background: #e2e8f0;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    /* Checkerboard background represents transparent/empty pixels */
+    .pixel-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      grid-template-rows: repeat(16, 1fr);
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+        linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      border: 1px solid #94a3b8;
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    .pixel-cell {
+      width: 100%;
+      height: 100%;
+      transition: background-color 0.04s linear;
+    }
+
+    .pixel-grid.show-lines .pixel-cell {
+      border-right: 1px solid rgba(148, 163, 184, 0.45);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.45);
+    }
+
+    .pixel-grid.show-lines .pixel-cell:nth-child(16n) {
+      border-right: none;
+    }
+
+    .pixel-grid.show-lines .pixel-cell:nth-child(n + 241) {
+      border-bottom: none;
+    }
+
+    .coords-bar {
+      width: 100%;
+      max-width: 480px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Confirm Clear Inline Banner */
+    .confirm-banner {
+      display: none;
+      width: 100%;
+      max-width: 480px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-md);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: #991b1b;
+    }
+
+    .confirm-banner.visible {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       Right Panel: Live Preview, PNG Upload & Export
+       ========================================================================== */
+    .preview-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 12px;
+      margin-bottom: 16px;
+    }
+
+    .preview-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preview-frame {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+        linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .preview-frame canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+
+    .preview-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .section-block {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .section-subtitle {
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .section-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .upload-dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      text-align: center;
+      background: var(--bg-subtle);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .upload-dropzone:hover, .upload-dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .upload-dropzone p {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .upload-dropzone span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .status-toast {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      display: none;
+      line-height: 1.4;
+    }
+
+    .status-toast.info {
+      display: block;
+      background: var(--accent-soft);
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    .status-toast.warn {
+      display: block;
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1px solid #fcd34d;
+    }
+
+    .status-toast.error {
+      display: block;
+      background: var(--danger-soft);
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .export-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .export-stack button {
+      width: 100%;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       Top Header with Required Planning-Only / No Animated GIFs Notice
+       ======================================================================== -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <h1>16×16 Pixel Art Frame Planner</h1>
+          <p>Classroom sprite &amp; tile planning workspace (8-colour limit)</p>
+        </div>
+      </div>
+
+      <div class="planning-notice" role="note" aria-label="Planning Notice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <div>
+          <strong>Planning Tool Only:</strong> This widget is designed for planning static 16×16 pixel art frames and <strong>is not designed to create animated GIFs</strong>.
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Main Three-Column Studio Workspace
+       ======================================================================== -->
+  <main>
+    <!-- LEFT COLUMN: Drawing Mode & 8-Colour Palette -->
+    <section class="card" aria-labelledby="palette-heading">
+      <div class="card-header">
+        <h2 class="card-title" id="palette-heading">Colour Palette</h2>
+        <span class="badge" id="colour-count-badge">6 / 8 colours</span>
+      </div>
+
+      <div class="tool-row" role="group" aria-label="Drawing Tools">
+        <button type="button" id="tool-draw" class="active" title="Draw with selected colour">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+          Draw
+        </button>
+        <button type="button" id="tool-erase" title="Clear individual cells (or right-click on grid)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.8 2.4c.8-.8 2-.8 2.8 0L21 6.8c.8.8.8 2 0 2.8L11 20"/></svg>
+          Eraser
+        </button>
+      </div>
+
+      <div class="palette-list" id="palette-list" role="listbox" aria-label="Palette Colour Slots"></div>
+
+      <button type="button" class="add-colour-btn" id="add-colour-btn">
+        + Add Colour Slot (Max 8)
+      </button>
+
+      <div class="helper-tip">
+        <strong>Tips:</strong><br />
+        • Click a colour swatch box to pick any custom colour.<br />
+        • Click &amp; drag on the grid to paint; <strong>right-click</strong> to erase a cell.
+      </div>
+    </section>
+
+    <!-- CENTER COLUMN: 16x16 Pixel Art Canvas -->
+    <section class="card canvas-card" aria-labelledby="canvas-heading">
+      <div class="canvas-toolbar">
+        <h2 class="card-title" id="canvas-heading">16×16 Frame Grid</h2>
+        <div class="toolbar-group">
+          <button type="button" id="undo-btn" disabled title="Undo last change (Ctrl+Z)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            Undo
+          </button>
+          <button type="button" id="toggle-grid-btn" class="active" title="Show or hide gridlines">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+            Gridlines
+          </button>
+          <button type="button" id="clear-all-btn" class="danger" title="Clear all 256 cells">
+            Clear All
+          </button>
+        </div>
+      </div>
+
+      <div class="grid-stage">
+        <div class="pixel-grid show-lines" id="pixel-grid" role="grid" aria-label="16 by 16 pixel art grid"></div>
+      </div>
+
+      <div class="coords-bar">
+        <span id="hover-coords">Hover over a cell to inspect coordinates</span>
+        <span id="filled-count">0 / 256 pixels filled</span>
+      </div>
+
+      <!-- Inline non-blocking confirmation bar for Clear All -->
+      <div class="confirm-banner" id="confirm-clear-banner" role="alert">
+        <span>Clear the entire 16×16 grid?</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="confirm-clear-yes" class="danger" style="padding:5px 10px;">Yes, Clear</button>
+          <button type="button" id="confirm-clear-no" style="padding:5px 10px;">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Live Preview, PNG Import & Export -->
+    <section class="card" aria-labelledby="io-heading">
+      <div class="card-header">
+        <h2 class="card-title" id="io-heading">Preview &amp; File I/O</h2>
+      </div>
+
+      <!-- Live Actual-Size & Scaled Previews -->
+      <div class="preview-box">
+        <div class="preview-item">
+          <div class="preview-frame">
+            <canvas id="preview-1x" width="16" height="16"></canvas>
+          </div>
+          <span class="preview-label">Actual (16×16)</span>
+        </div>
+        <div class="preview-item">
+          <div class="preview-frame">
+            <canvas id="preview-4x" width="64" height="64"></canvas>
+          </div>
+          <span class="preview-label">4× Zoom (64×64)</span>
+        </div>
+      </div>
+
+      <!-- Upload PNG & Resize to 16x16 -->
+      <div class="section-block" style="margin-top:0; padding-top:0; border-top:none;">
+        <span class="section-subtitle">Import Square .PNG</span>
+        <p class="section-desc">
+          Upload a square <code>.png</code> file. It will automatically resize to 16×16 pixels and map to at most 8 colours.
+        </p>
+
+        <div class="upload-dropzone" id="upload-dropzone" tabindex="0" role="button" aria-label="Upload PNG file">
+          <p>Click to choose a .PNG file</p>
+          <span>or drag and drop here</span>
+          <input type="file" id="png-file-input" accept=".png,image/png" hidden />
+        </div>
+
+        <div class="status-toast" id="upload-status" role="status"></div>
+      </div>
+
+      <!-- Export Frame -->
+      <div class="section-block">
+        <span class="section-subtitle">Export Frame</span>
+        <p class="section-desc">
+          Download your static 16×16 frame as a transparent PNG image.
+        </p>
+        <div class="export-stack">
+          <button type="button" id="export-16-btn" class="primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download 16×16 PNG (Actual)
+          </button>
+          <button type="button" id="export-256-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download 256×256 PNG (Large)
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    16×16 Pixel Art Frame Planner &bull; Single-frame planning workspace (no animated GIF export).
+  </footer>
+
+  <!-- ========================================================================
+       Application Logic (Self-Contained ES6+)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         Constants & State
+         ---------------------------------------------------------------------- */
+      const GRID_SIZE = 16;
+      const TOTAL_CELLS = GRID_SIZE * GRID_SIZE;
+      const MAX_COLOURS = 8;
+      const MAX_UNDO_STEPS = 40;
+
+      // Starter palette of 6 distinct colours (students can edit, remove, or add up to 8)
+      const DEFAULT_PALETTE = [
+        '#1e293b', // Charcoal Black
+        '#ef4444', // Red
+        '#f59e0b', // Amber / Gold
+        '#22c55e', // Green
+        '#3b82f6', // Blue
+        '#ffffff'  // White
+      ];
+
+      // Extra colours suggested when students click "+ Add Colour Slot"
+      const EXTRA_SUGGESTIONS = ['#a855f7', '#ec4899', '#06b6d4', '#8b5cf6', '#f97316', '#64748b'];
+
+      let palette = [...DEFAULT_PALETTE];
+      let activeSlotIndex = 0;
+      let currentTool = 'draw'; // 'draw' | 'erase'
+      let showGridLines = true;
+
+      // Grid stores either null (transparent/empty) or a palette slot index (0..7)
+      // Storing slot indices means editing a slot's colour live-updates pixels painted with that slot!
+      let grid = new Array(TOTAL_CELLS).fill(null);
+      let undoStack = [];
+
+      // Pointer interaction state
+      let isPointerDown = false;
+      let pointerAction = 'draw'; // 'draw' | 'erase'
+      let strokeModified = false;
+
+      /* ----------------------------------------------------------------------
+         DOM References
+         ---------------------------------------------------------------------- */
+      const paletteListEl = document.getElementById('palette-list');
+      const colourCountBadge = document.getElementById('colour-count-badge');
+      const addColourBtn = document.getElementById('add-colour-btn');
+      const toolDrawBtn = document.getElementById('tool-draw');
+      const toolEraseBtn = document.getElementById('tool-erase');
+
+      const pixelGridEl = document.getElementById('pixel-grid');
+      const undoBtn = document.getElementById('undo-btn');
+      const toggleGridBtn = document.getElementById('toggle-grid-btn');
+      const clearAllBtn = document.getElementById('clear-all-btn');
+      const confirmClearBanner = document.getElementById('confirm-clear-banner');
+      const confirmClearYes = document.getElementById('confirm-clear-yes');
+      const confirmClearNo = document.getElementById('confirm-clear-no');
+
+      const hoverCoordsEl = document.getElementById('hover-coords');
+      const filledCountEl = document.getElementById('filled-count');
+
+      const preview1xCanvas = document.getElementById('preview-1x');
+      const preview4xCanvas = document.getElementById('preview-4x');
+
+      const uploadDropzone = document.getElementById('upload-dropzone');
+      const pngFileInput = document.getElementById('png-file-input');
+      const uploadStatusEl = document.getElementById('upload-status');
+
+      const export16Btn = document.getElementById('export-16-btn');
+      const export256Btn = document.getElementById('export-256-btn');
+
+      /* ----------------------------------------------------------------------
+         Undo History Management
+         ---------------------------------------------------------------------- */
+      function pushUndoSnapshot() {
+        undoStack.push({
+          grid: [...grid],
+          palette: [...palette],
+          activeSlotIndex
+        });
+        if (undoStack.length > MAX_UNDO_STEPS) {
+          undoStack.shift();
+        }
+        updateUndoButton();
+      }
+
+      function performUndo() {
+        if (undoStack.length === 0) return;
+        const previous = undoStack.pop();
+        grid = previous.grid;
+        palette = previous.palette;
+        activeSlotIndex = Math.min(previous.activeSlotIndex, palette.length - 1);
+        renderPalette();
+        renderGrid();
+        renderPreviews();
+        updateUndoButton();
+      }
+
+      function updateUndoButton() {
+        undoBtn.disabled = undoStack.length === 0;
+      }
+
+      /* ----------------------------------------------------------------------
+         Palette Rendering & Interactions (Strict 8-Colour Maximum)
+         ---------------------------------------------------------------------- */
+      function renderPalette() {
+        paletteListEl.innerHTML = '';
+
+        palette.forEach((hex, index) => {
+          const slotEl = document.createElement('div');
+          slotEl.className = 'palette-slot' + (index === activeSlotIndex && currentTool === 'draw' ? ' selected' : '');
+          slotEl.setAttribute('role', 'option');
+          slotEl.setAttribute('aria-selected', index === activeSlotIndex ? 'true' : 'false');
+
+          // Colour Picker Input inside Swatch Wrapper
+          const swatchWrapper = document.createElement('div');
+          swatchWrapper.className = 'swatch-wrapper';
+          swatchWrapper.style.backgroundColor = hex;
+          swatchWrapper.title = 'Click to choose a custom colour';
+
+          const colorInput = document.createElement('input');
+          colorInput.type = 'color';
+          colorInput.value = hex;
+          colorInput.setAttribute('aria-label', `Colour slot ${index + 1} picker`);
+
+          // Capture undo state when picker opens
+          colorInput.addEventListener('focus', () => {
+            selectColourSlot(index);
+          });
+
+          colorInput.addEventListener('input', (e) => {
+            palette[index] = e.target.value.toLowerCase();
+            swatchWrapper.style.backgroundColor = palette[index];
+            hexSpan.textContent = palette[index];
+            renderGrid();
+            renderPreviews();
+          });
+
+          swatchWrapper.appendChild(colorInput);
+
+          // Slot Label & Hex Code
+          const infoDiv = document.createElement('div');
+          infoDiv.className = 'slot-info';
+
+          const labelSpan = document.createElement('span');
+          labelSpan.className = 'slot-label';
+          labelSpan.textContent = `Colour ${index + 1}`;
+
+          const hexSpan = document.createElement('span');
+          hexSpan.className = 'slot-hex';
+          hexSpan.textContent = hex;
+
+          infoDiv.appendChild(labelSpan);
+          infoDiv.appendChild(hexSpan);
+
+          // Slot Actions (Edit button + Remove button if > 1 colour exists)
+          const actionsDiv = document.createElement('div');
+          actionsDiv.className = 'slot-actions';
+
+          const pickBtn = document.createElement('button');
+          pickBtn.type = 'button';
+          pickBtn.className = 'icon-btn';
+          pickBtn.title = 'Open colour picker';
+          pickBtn.textContent = 'Pick';
+          pickBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectColourSlot(index);
+            colorInput.click();
+          });
+          actionsDiv.appendChild(pickBtn);
+
+          if (palette.length > 1) {
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'icon-btn remove';
+            removeBtn.title = 'Remove this colour slot';
+            removeBtn.innerHTML = '&times;';
+            removeBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              removePaletteSlot(index);
+            });
+            actionsDiv.appendChild(removeBtn);
+          }
+
+          slotEl.appendChild(swatchWrapper);
+          slotEl.appendChild(infoDiv);
+          slotEl.appendChild(actionsDiv);
+
+          slotEl.addEventListener('click', () => {
+            selectColourSlot(index);
+          });
+
+          paletteListEl.appendChild(slotEl);
+        });
+
+        // Update counter & Add button state
+        colourCountBadge.textContent = `${palette.length} / ${MAX_COLOURS} colours`;
+        if (palette.length >= MAX_COLOURS) {
+          colourCountBadge.classList.add('full');
+          addColourBtn.disabled = true;
+          addColourBtn.textContent = 'Maximum 8 Colours Reached';
+        } else {
+          colourCountBadge.classList.remove('full');
+          addColourBtn.disabled = false;
+          addColourBtn.textContent = `+ Add Colour Slot (${MAX_COLOURS - palette.length} left)`;
+        }
+      }
+
+      function selectColourSlot(index) {
+        activeSlotIndex = index;
+        setTool('draw');
+        renderPalette();
+      }
+
+      function addPaletteSlot() {
+        if (palette.length >= MAX_COLOURS) return;
+        pushUndoSnapshot();
+        const nextHex = EXTRA_SUGGESTIONS.find((c) => !palette.includes(c)) || '#6366f1';
+        palette.push(nextHex);
+        activeSlotIndex = palette.length - 1;
+        setTool('draw');
+        renderPalette();
+      }
+
+      function removePaletteSlot(removeIdx) {
+        if (palette.length <= 1) return;
+        pushUndoSnapshot();
+
+        // Remap grid cells: clear cells using removed slot, shift higher indices down
+        grid = grid.map((cellSlot) => {
+          if (cellSlot === null) return null;
+          if (cellSlot === removeIdx) return null;
+          if (cellSlot > removeIdx) return cellSlot - 1;
+          return cellSlot;
+        });
+
+        palette.splice(removeIdx, 1);
+        if (activeSlotIndex >= palette.length) {
+          activeSlotIndex = palette.length - 1;
+        }
+
+        renderPalette();
+        renderGrid();
+        renderPreviews();
+      }
+
+      function setTool(tool) {
+        currentTool = tool;
+        toolDrawBtn.classList.toggle('active', tool === 'draw');
+        toolEraseBtn.classList.toggle('active', tool === 'erase');
+        renderPalette();
+      }
+
+      /* ----------------------------------------------------------------------
+         16x16 Grid Initialization & Rendering
+         ---------------------------------------------------------------------- */
+      function initGridDOM() {
+        pixelGridEl.innerHTML = '';
+        for (let i = 0; i < TOTAL_CELLS; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'pixel-cell';
+          cell.dataset.index = i;
+          cell.setAttribute('role', 'gridcell');
+          pixelGridEl.appendChild(cell);
+        }
+      }
+
+      function renderGrid() {
+        const cells = pixelGridEl.children;
+        let filledCount = 0;
+
+        for (let i = 0; i < TOTAL_CELLS; i++) {
+          const slotIdx = grid[i];
+          if (slotIdx !== null && palette[slotIdx]) {
+            cells[i].style.backgroundColor = palette[slotIdx];
+            filledCount++;
+          } else {
+            cells[i].style.backgroundColor = 'transparent';
+          }
+        }
+
+        filledCountEl.textContent = `${filledCount} / ${TOTAL_CELLS} pixels filled`;
+      }
+
+      function applyCellAction(index, action) {
+        if (index < 0 || index >= TOTAL_CELLS) return;
+        const targetValue = action === 'erase' ? null : activeSlotIndex;
+        if (grid[index] === targetValue) return;
+
+        if (!strokeModified) {
+          pushUndoSnapshot();
+          strokeModified = true;
+        }
+
+        grid[index] = targetValue;
+        const cellEl = pixelGridEl.children[index];
+        cellEl.style.backgroundColor = targetValue !== null ? palette[targetValue] : 'transparent';
+
+        // Update count & previews smoothly
+        const filled = grid.reduce((acc, v) => acc + (v !== null ? 1 : 0), 0);
+        filledCountEl.textContent = `${filled} / ${TOTAL_CELLS} pixels filled`;
+        renderPreviews();
+      }
+
+      /* ----------------------------------------------------------------------
+         Grid Pointer & Touch Events
+         ---------------------------------------------------------------------- */
+      pixelGridEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      pixelGridEl.addEventListener('pointerdown', (e) => {
+        const cell = e.target.closest('.pixel-cell');
+        if (!cell) return;
+        e.preventDefault();
+        confirmClearBanner.classList.remove('visible');
+
+        isPointerDown = true;
+        strokeModified = false;
+
+        // Right-click (button 2) always erases; left-click uses active tool
+        if (e.button === 2 || currentTool === 'erase') {
+          pointerAction = 'erase';
+        } else {
+          pointerAction = 'draw';
+        }
+
+        const idx = Number(cell.dataset.index);
+        applyCellAction(idx, pointerAction);
+      });
+
+      pixelGridEl.addEventListener('pointermove', (e) => {
+        // Support both mouse hover and touch dragging via elementFromPoint
+        const target = e.pointerType === 'touch'
+          ? document.elementFromPoint(e.clientX, e.clientY)
+          : e.target;
+
+        const cell = target ? target.closest('.pixel-cell') : null;
+        if (!cell) return;
+
+        const idx = Number(cell.dataset.index);
+        const col = (idx % GRID_SIZE) + 1;
+        const row = Math.floor(idx / GRID_SIZE) + 1;
+        hoverCoordsEl.textContent = `Column ${col}, Row ${row}`;
+
+        if (isPointerDown) {
+          applyCellAction(idx, pointerAction);
+        }
+      });
+
+      pixelGridEl.addEventListener('pointerleave', () => {
+        hoverCoordsEl.textContent = 'Hover over a cell to inspect coordinates';
+      });
+
+      window.addEventListener('pointerup', () => {
+        isPointerDown = false;
+        strokeModified = false;
+      });
+
+      /* ----------------------------------------------------------------------
+         Live Preview & PNG Export Rendering
+         ---------------------------------------------------------------------- */
+      function drawGridToCanvas(canvas, scale) {
+        const size = GRID_SIZE * scale;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, size, size);
+
+        for (let i = 0; i < TOTAL_CELLS; i++) {
+          const slotIdx = grid[i];
+          if (slotIdx !== null && palette[slotIdx]) {
+            const x = (i % GRID_SIZE) * scale;
+            const y = Math.floor(i / GRID_SIZE) * scale;
+            ctx.fillStyle = palette[slotIdx];
+            ctx.fillRect(x, y, scale, scale);
+          }
+        }
+      }
+
+      function renderPreviews() {
+        drawGridToCanvas(preview1xCanvas, 1);
+        drawGridToCanvas(preview4xCanvas, 4);
+      }
+
+      function exportPNG(scale, filename) {
+        const exportCanvas = document.createElement('canvas');
+        drawGridToCanvas(exportCanvas, scale);
+        exportCanvas.toBlob((blob) => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        }, 'image/png');
+      }
+
+      /* ----------------------------------------------------------------------
+         PNG Upload, 16x16 Resize & 8-Colour Palette Quantization
+         ---------------------------------------------------------------------- */
+      function showUploadStatus(message, type) {
+        uploadStatusEl.textContent = message;
+        uploadStatusEl.className = 'status-toast ' + type;
+      }
+
+      function rgbToHex(r, g, b) {
+        return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+      }
+
+      function colorDistanceSq(c1, c2) {
+        const dr = c1.r - c2.r;
+        const dg = c1.g - c2.g;
+        const db = c1.b - c2.b;
+        return dr * dr + dg * dg + db * db;
+      }
+
+      /**
+       * Reduces up to 256 sampled pixels into at most 8 representative colours
+       * using frequency sorting + greedy/k-means refinement so imported sprites
+       * stay strictly within the 8-colour classroom limit.
+       */
+      function quantizePixelsToMax8(opaquePixels) {
+        if (opaquePixels.length === 0) {
+          return { paletteHex: [...DEFAULT_PALETTE], pixelToSlot: new Map() };
+        }
+
+        // Count exact colour frequencies
+        const freqMap = new Map();
+        opaquePixels.forEach((p) => {
+          const hex = rgbToHex(p.r, p.g, p.b);
+          const existing = freqMap.get(hex);
+          if (existing) {
+            existing.count++;
+          } else {
+            freqMap.set(hex, { r: p.r, g: p.g, b: p.b, hex, count: 1 });
+          }
+        });
+
+        const uniqueColours = Array.from(freqMap.values()).sort((a, b) => b.count - a.count);
+
+        // If the resized image already uses <= 8 unique colours, preserve them!
+        if (uniqueColours.length <= MAX_COLOURS) {
+          const paletteHex = uniqueColours.map((c) => c.hex);
+          const pixelToSlot = new Map();
+          opaquePixels.forEach((p) => {
+            const hex = rgbToHex(p.r, p.g, p.b);
+            pixelToSlot.set(p.index, paletteHex.indexOf(hex));
+          });
+          return { paletteHex, pixelToSlot };
+        }
+
+        // Otherwise, pick 8 well-spaced seed colours prioritizing frequent colours
+        const centroids = [uniqueColours[0]];
+        while (centroids.length < MAX_COLOURS) {
+          let bestCandidate = null;
+          let bestScore = -1;
+
+          for (const candidate of uniqueColours) {
+            if (centroids.includes(candidate)) continue;
+            // Minimum distance to any already-selected centroid
+            let minDist = Infinity;
+            for (const c of centroids) {
+              const d = colorDistanceSq(candidate, c);
+              if (d < minDist) minDist = d;
+            }
+            // Balance colour distinctiveness with pixel frequency
+            const score = minDist * Math.sqrt(candidate.count);
+            if (score > bestScore) {
+              bestScore = score;
+              bestCandidate = candidate;
+            }
+          }
+
+          if (!bestCandidate) break;
+          centroids.push(bestCandidate);
+        }
+
+        // Run 6 iterations of K-Means refinement to get clean palette averages
+        let centers = centroids.map((c) => ({ r: c.r, g: c.g, b: c.b }));
+        for (let iter = 0; iter < 6; iter++) {
+          const sums = centers.map(() => ({ r: 0, g: 0, b: 0, n: 0 }));
+          for (const p of opaquePixels) {
+            let bestIdx = 0;
+            let bestDist = Infinity;
+            for (let i = 0; i < centers.length; i++) {
+              const d = colorDistanceSq(p, centers[i]);
+              if (d < bestDist) {
+                bestDist = d;
+                bestIdx = i;
+              }
+            }
+            sums[bestIdx].r += p.r;
+            sums[bestIdx].g += p.g;
+            sums[bestIdx].b += p.b;
+            sums[bestIdx].n += 1;
+          }
+
+          for (let i = 0; i < centers.length; i++) {
+            if (sums[i].n > 0) {
+              centers[i] = {
+                r: Math.round(sums[i].r / sums[i].n),
+                g: Math.round(sums[i].g / sums[i].n),
+                b: Math.round(sums[i].b / sums[i].n)
+              };
+            }
+          }
+        }
+
+        const paletteHex = centers.map((c) => rgbToHex(c.r, c.g, c.b));
+        const pixelToSlot = new Map();
+
+        for (const p of opaquePixels) {
+          let bestIdx = 0;
+          let bestDist = Infinity;
+          for (let i = 0; i < centers.length; i++) {
+            const d = colorDistanceSq(p, centers[i]);
+            if (d < bestDist) {
+              bestDist = d;
+              bestIdx = i;
+            }
+          }
+          pixelToSlot.set(p.index, bestIdx);
+        }
+
+        return { paletteHex, pixelToSlot };
+      }
+
+      function handlePngUpload(file) {
+        if (!file) return;
+
+        // Validate .png file type
+        const isPngMime = file.type === 'image/png';
+        const isPngExt = file.name.toLowerCase().endsWith('.png');
+        if (!isPngMime && !isPngExt) {
+          showUploadStatus('Please upload a valid .png image file.', 'error');
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const origW = img.naturalWidth;
+            const origH = img.naturalHeight;
+            const isSquare = origW === origH;
+
+            // Offscreen canvas to resize image to 16x16
+            const offscreen = document.createElement('canvas');
+            offscreen.width = GRID_SIZE;
+            offscreen.height = GRID_SIZE;
+            const ctx = offscreen.getContext('2d');
+
+            // Use nearest-neighbor smoothing when downscaling pixel art sprites
+            ctx.imageSmoothingEnabled = origW % GRID_SIZE !== 0;
+            ctx.clearRect(0, 0, GRID_SIZE, GRID_SIZE);
+            ctx.drawImage(img, 0, 0, GRID_SIZE, GRID_SIZE);
+
+            const imgData = ctx.getImageData(0, 0, GRID_SIZE, GRID_SIZE).data;
+            const opaquePixels = [];
+
+            for (let i = 0; i < TOTAL_CELLS; i++) {
+              const offset = i * 4;
+              const r = imgData[offset];
+              const g = imgData[offset + 1];
+              const b = imgData[offset + 2];
+              const a = imgData[offset + 3];
+
+              // Treat semi/fully transparent pixels (alpha < 128) as empty cells
+              if (a >= 128) {
+                opaquePixels.push({ index: i, r, g, b });
+              }
+            }
+
+            pushUndoSnapshot();
+
+            const { paletteHex, pixelToSlot } = quantizePixelsToMax8(opaquePixels);
+            palette = paletteHex;
+            activeSlotIndex = 0;
+
+            const newGrid = new Array(TOTAL_CELLS).fill(null);
+            pixelToSlot.forEach((slotIdx, cellIdx) => {
+              newGrid[cellIdx] = slotIdx;
+            });
+            grid = newGrid;
+
+            setTool('draw');
+            renderPalette();
+            renderGrid();
+            renderPreviews();
+
+            if (!isSquare) {
+              showUploadStatus(
+                `Notice: Uploaded PNG was ${origW}×${origH}px (not square). It was resized to 16×16 and mapped to ${palette.length} colours.`,
+                'warn'
+              );
+            } else {
+              showUploadStatus(
+                `Imported ${origW}×${origH}px PNG, resized to 16×16, and mapped to ${palette.length} palette colour${palette.length === 1 ? '' : 's'}.`,
+                'info'
+              );
+            }
+          };
+
+          img.onerror = () => {
+            showUploadStatus('Could not read that PNG file. Please try another image.', 'error');
+          };
+
+          img.src = event.target.result;
+        };
+
+        reader.readAsDataURL(file);
+      }
+
+      /* ----------------------------------------------------------------------
+         Toolbar & File Event Listeners
+         ---------------------------------------------------------------------- */
+      toolDrawBtn.addEventListener('click', () => setTool('draw'));
+      toolEraseBtn.addEventListener('click', () => setTool('erase'));
+      addColourBtn.addEventListener('click', addPaletteSlot);
+
+      undoBtn.addEventListener('click', performUndo);
+
+      toggleGridBtn.addEventListener('click', () => {
+        showGridLines = !showGridLines;
+        pixelGridEl.classList.toggle('show-lines', showGridLines);
+        toggleGridBtn.classList.toggle('active', showGridLines);
+      });
+
+      clearAllBtn.addEventListener('click', () => {
+        const hasAnyPixel = grid.some((cell) => cell !== null);
+        if (!hasAnyPixel) return;
+        confirmClearBanner.classList.add('visible');
+      });
+
+      confirmClearYes.addEventListener('click', () => {
+        pushUndoSnapshot();
+        grid.fill(null);
+        renderGrid();
+        renderPreviews();
+        confirmClearBanner.classList.remove('visible');
+      });
+
+      confirmClearNo.addEventListener('click', () => {
+        confirmClearBanner.classList.remove('visible');
+      });
+
+      // Keyboard shortcut: Ctrl+Z / Cmd+Z for Undo
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+          e.preventDefault();
+          performUndo();
+        }
+      });
+
+      // PNG Upload Dropzone & Input
+      uploadDropzone.addEventListener('click', () => pngFileInput.click());
+      uploadDropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          pngFileInput.click();
+        }
+      });
+
+      pngFileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handlePngUpload(e.target.files[0]);
+          pngFileInput.value = '';
+        }
+      });
+
+      uploadDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadDropzone.classList.add('dragover');
+      });
+
+      uploadDropzone.addEventListener('dragleave', () => {
+        uploadDropzone.classList.remove('dragover');
+      });
+
+      uploadDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadDropzone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handlePngUpload(e.dataTransfer.files[0]);
+        }
+      });
+
+      // Export Buttons
+      export16Btn.addEventListener('click', () => exportPNG(1, 'pixel-frame-16x16.png'));
+      export256Btn.addEventListener('click', () => exportPNG(16, 'pixel-frame-256x256.png'));
+
+      /* ----------------------------------------------------------------------
+         Boot Application
+         ---------------------------------------------------------------------- */
+      initGridDOM();
+      renderPalette();
+      renderGrid();
+      renderPreviews();
+    })();
+  </script>
+</body>
+</html>
