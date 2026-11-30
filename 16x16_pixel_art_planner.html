@@ -474,27 +474,6 @@
       color: var(--text-muted);
     }
 
-    /* Confirm Clear Inline Banner */
-    .confirm-banner {
-      display: none;
-      width: 100%;
-      max-width: 480px;
-      margin-top: 12px;
-      padding: 10px 14px;
-      background: var(--danger-soft);
-      border: 1px solid #fecaca;
-      border-radius: var(--radius-md);
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.85rem;
-      color: #991b1b;
-    }
-
-    .confirm-banner.visible {
-      display: flex;
-    }
-
     /* ==========================================================================
        Right Panel: Live Preview, PNG Upload & Export
        ========================================================================== */
@@ -730,15 +709,6 @@
         <span id="hover-coords">Hover over a cell to inspect coordinates</span>
         <span id="filled-count">0 / 256 pixels filled</span>
       </div>
-
-      <!-- Inline non-blocking confirmation bar for Clear All -->
-      <div class="confirm-banner" id="confirm-clear-banner" role="alert">
-        <span>Clear the entire 16×16 grid?</span>
-        <div style="display:flex; gap:6px;">
-          <button type="button" id="confirm-clear-yes" class="danger" style="padding:5px 10px;">Yes, Clear</button>
-          <button type="button" id="confirm-clear-no" style="padding:5px 10px;">Cancel</button>
-        </div>
-      </div>
     </section>
 
     <!-- RIGHT COLUMN: Live Preview, PNG Import & Export -->
@@ -859,9 +829,6 @@
       const undoBtn = document.getElementById('undo-btn');
       const toggleGridBtn = document.getElementById('toggle-grid-btn');
       const clearAllBtn = document.getElementById('clear-all-btn');
-      const confirmClearBanner = document.getElementById('confirm-clear-banner');
-      const confirmClearYes = document.getElementById('confirm-clear-yes');
-      const confirmClearNo = document.getElementById('confirm-clear-no');
 
       const hoverCoordsEl = document.getElementById('hover-coords');
       const filledCountEl = document.getElementById('filled-count');
@@ -1118,7 +1085,6 @@
         const cell = e.target.closest('.pixel-cell');
         if (!cell) return;
         e.preventDefault();
-        confirmClearBanner.classList.remove('visible');
 
         isPointerDown = true;
         strokeModified = false;
@@ -1438,19 +1404,10 @@
       clearAllBtn.addEventListener('click', () => {
         const hasAnyPixel = grid.some((cell) => cell !== null);
         if (!hasAnyPixel) return;
-        confirmClearBanner.classList.add('visible');
-      });
-
-      confirmClearYes.addEventListener('click', () => {
         pushUndoSnapshot();
         grid.fill(null);
         renderGrid();
         renderPreviews();
-        confirmClearBanner.classList.remove('visible');
-      });
-
-      confirmClearNo.addEventListener('click', () => {
-        confirmClearBanner.classList.remove('visible');
       });
 
       // Keyboard shortcut: Ctrl+Z / Cmd+Z for Undo
