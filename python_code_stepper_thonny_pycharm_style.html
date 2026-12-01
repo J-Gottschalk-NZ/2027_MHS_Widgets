@@ -1,0 +1,2755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Code Stepper — Student Edition</title>
+<style>
+  /* ==========================================================================
+     1. CSS VARIABLES & PYCHARM DARCULA COLOR PALETTE
+     ========================================================================== */
+  :root {
+    --bg-app: #1e1f22;
+    --bg-panel: #2b2d30;
+    --bg-editor: #2b2b2b;
+    --bg-gutter: #313335;
+    --bg-header: #26282e;
+    --bg-hover: #35373b;
+    --border-color: #3c3f41;
+    --border-subtle: #323232;
+
+    /* PyCharm Darcula Syntax Colors */
+    --syn-keyword: #CC7832;      /* Orange: if, else, for, while, def, return, True, False, etc. */
+    --syn-func: #56A8F5;         /* Blue: function names in definitions and calls */
+    --syn-builtin: #8888C6;      /* Muted purple-blue for built-in helpers/types */
+    --syn-string: #6A8759;       /* Sage Green: 'strings' and "strings" */
+    --syn-number: #6897BB;       /* Cyan-Blue: 42, 3.14 */
+    --syn-comment: #808080;      /* Grey: # comments */
+    --syn-text: #A9B7C6;         /* Light Grey: variables & operators */
+    --syn-gutter-text: #606366;
+
+    /* Execution & UI Highlighting */
+    --active-line-bg: rgba(255, 213, 79, 0.16);
+    --active-line-border: #ffd54f;
+    --active-expr-bg: rgba(86, 168, 245, 0.25);
+    --active-expr-border: #56A8F5;
+    --var-changed-bg: rgba(106, 135, 89, 0.32);
+    --var-changed-border: #6A8759;
+
+    /* Controls & Accents */
+    --accent-primary: #3574f0;
+    --accent-primary-hover: #4682fa;
+    --accent-green: #499c54;
+    --accent-green-hover: #57b063;
+    --accent-amber: #d99b26;
+    --accent-red: #c75450;
+    --text-main: #dfe1e5;
+    --text-muted: #8c919a;
+
+    --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, 'Courier New', monospace;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    --radius: 8px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* ==========================================================================
+     2. TOP TOOLBAR & NAVIGATION
+     ========================================================================== */
+  header.toolbar {
+    background-color: var(--bg-header);
+    border-bottom: 1px solid var(--border-color);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 10;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #3776ab 0%, #ffd43b 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #1e1f22;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+  }
+
+  .brand-title h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+  }
+
+  .brand-title p {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .toolbar-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  select.preset-select {
+    background-color: var(--bg-panel);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  select.preset-select:hover,
+  select.preset-select:focus {
+    border-color: var(--accent-primary);
+  }
+
+  button.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-panel);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  button.btn:hover:not(:disabled) {
+    background-color: var(--bg-hover);
+    border-color: #55585c;
+  }
+
+  button.btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  button.btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  button.btn-start {
+    background-color: var(--accent-green);
+    border-color: var(--accent-green);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  button.btn-start:hover:not(:disabled) {
+    background-color: var(--accent-green-hover);
+    border-color: var(--accent-green-hover);
+  }
+
+  button.btn-step {
+    background-color: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  button.btn-step:hover:not(:disabled) {
+    background-color: var(--accent-primary-hover);
+    border-color: var(--accent-primary-hover);
+  }
+
+  button.btn-stop {
+    border-color: rgba(199, 84, 80, 0.5);
+    color: #f28b82;
+  }
+
+  button.btn-stop:hover:not(:disabled) {
+    background-color: rgba(199, 84, 80, 0.16);
+    border-color: var(--accent-red);
+  }
+
+  .speed-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .speed-control input[type="range"] {
+    width: 64px;
+    accent-color: var(--accent-primary);
+    cursor: pointer;
+  }
+
+  /* ==========================================================================
+     3. MAIN WORKSPACE GRID (CODE LEFT, INSPECTORS RIGHT)
+     ========================================================================== */
+  main.workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 12px;
+    padding: 12px;
+    min-height: 0;
+  }
+
+  @media (max-width: 900px) {
+    main.workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  }
+
+  .panel-header {
+    background-color: var(--bg-header);
+    border-bottom: 1px solid var(--border-color);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-main);
+    letter-spacing: 0.3px;
+  }
+
+  .panel-header .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background-color: #35383d;
+    color: var(--text-muted);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-sans);
+  }
+
+  .panel-header .badge.mode-edit {
+    background-color: rgba(86, 168, 245, 0.16);
+    border-color: rgba(86, 168, 245, 0.35);
+    color: #56A8F5;
+  }
+
+  .panel-header .badge.mode-edit:hover {
+    background-color: rgba(86, 168, 245, 0.28);
+  }
+
+  .panel-header .badge.mode-step {
+    background-color: rgba(255, 213, 79, 0.18);
+    border-color: rgba(255, 213, 79, 0.45);
+    color: #ffd54f;
+  }
+
+  .panel-header .badge.mode-step:hover {
+    background-color: rgba(255, 213, 79, 0.32);
+    transform: translateY(-0.5px);
+  }
+
+  .panel-header .badge.mode-step .esc-tag {
+    background-color: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 213, 79, 0.45);
+    border-radius: 4px;
+    padding: 0 5px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #fff3c4;
+  }
+
+  /* ==========================================================================
+     4. CODE EDITOR & THONNY STEPPER VIEW
+     ========================================================================== */
+  .code-container {
+    position: relative;
+    flex: 1;
+    background-color: var(--bg-editor);
+    display: flex;
+    flex-direction: column;
+    min-height: 360px;
+  }
+
+  /* Edit Mode: Overlay Syntax Highlighter + Transparent Textarea */
+  .editor-wrapper {
+    position: relative;
+    flex: 1;
+    display: flex;
+    overflow: auto;
+    font-family: var(--font-mono);
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+
+  .editor-gutter {
+    background-color: var(--bg-gutter);
+    color: var(--syn-gutter-text);
+    padding: 14px 10px 14px 12px;
+    text-align: right;
+    user-select: none;
+    border-right: 1px solid var(--border-subtle);
+    min-width: 44px;
+    font-family: var(--font-mono);
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+
+  .editor-stage {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  #code-highlight-backdrop,
+  #code-textarea {
+    margin: 0;
+    padding: 14px 16px;
+    font-family: var(--font-mono);
+    font-size: 14.5px;
+    line-height: 1.65;
+    tab-size: 4;
+    white-space: pre;
+    word-wrap: normal;
+    border: none;
+    outline: none;
+    width: 100%;
+    min-height: 100%;
+  }
+
+  #code-highlight-backdrop {
+    color: var(--syn-text);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  #code-textarea {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    background: transparent;
+    color: transparent;
+    caret-color: #ffffff;
+    resize: none;
+    z-index: 2;
+    overflow: hidden;
+  }
+
+  #code-textarea::selection {
+    background: rgba(33, 66, 131, 0.75);
+  }
+
+  /* Stepper Mode View */
+  .stepper-view {
+    display: none;
+    flex: 1;
+    overflow: auto;
+    padding: 10px 0;
+    background-color: var(--bg-editor);
+    font-family: var(--font-mono);
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+
+  .stepper-view.active {
+    display: block;
+  }
+
+  .editor-wrapper.hidden {
+    display: none;
+  }
+
+  .code-line {
+    display: flex;
+    align-items: baseline;
+    padding: 1px 16px 1px 0;
+    border-left: 3px solid transparent;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+    min-height: 26px;
+  }
+
+  .code-line.active-line {
+    background-color: var(--active-line-bg);
+    border-left-color: var(--active-line-border);
+  }
+
+  .code-line.error-line {
+    background-color: rgba(199, 84, 80, 0.24);
+    border-left-color: var(--accent-red);
+  }
+
+  .line-num {
+    width: 44px;
+    padding-right: 12px;
+    text-align: right;
+    color: var(--syn-gutter-text);
+    user-select: none;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .code-line.active-line .line-num {
+    color: #ffd54f;
+    font-weight: 700;
+  }
+
+  .line-arrow {
+    position: absolute;
+    left: 5px;
+    color: #ffd54f;
+    font-size: 12px;
+  }
+
+  .line-code {
+    white-space: pre;
+    color: var(--syn-text);
+    flex: 1;
+  }
+
+  /* Active expression box inside a line (Thonny signature look) */
+  .thonny-focus {
+    background-color: var(--active-expr-bg);
+    border: 1px solid var(--active-expr-border);
+    border-radius: 4px;
+    padding: 0 3px;
+    margin: 0 -1px;
+    box-shadow: 0 0 8px rgba(86, 168, 245, 0.25);
+  }
+
+  /* PyCharm Syntax Classes */
+  .tok-kw { color: var(--syn-keyword); font-weight: 600; }
+  .tok-fn { color: var(--syn-func); }
+  .tok-bi { color: var(--syn-builtin); }
+  .tok-str { color: var(--syn-string); }
+  .tok-num { color: var(--syn-number); }
+  .tok-com { color: var(--syn-comment); font-style: italic; }
+  .tok-op { color: var(--syn-text); }
+
+  /* ==========================================================================
+     5. THONNY EXPLANATION BANNER ("WHAT'S HAPPENING RIGHT NOW")
+     ========================================================================== */
+  .explanation-bar {
+    background-color: #23262e;
+    border-top: 1px solid var(--border-color);
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 64px;
+  }
+
+  .step-pill {
+    background-color: #323640;
+    color: #ffd54f;
+    border: 1px solid rgba(255, 213, 79, 0.35);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    margin-top: 1px;
+  }
+
+  .explanation-content {
+    flex: 1;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: #e6e8ec;
+  }
+
+  .explanation-content code {
+    font-family: var(--font-mono);
+    background-color: rgba(255, 255, 255, 0.08);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: #ffd54f;
+    font-size: 12.5px;
+  }
+
+  .explanation-content.is-error {
+    color: #f28b82;
+  }
+
+  .explanation-content.is-done {
+    color: #81c995;
+  }
+
+  /* ==========================================================================
+     6. RIGHT PANE: VARIABLES WATCH TABLE & CONSOLE OUTPUT
+     ========================================================================== */
+  .right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  .variables-panel {
+    flex: 1.05;
+    min-height: 210px;
+  }
+
+  .console-panel {
+    flex: 0.95;
+    min-height: 190px;
+  }
+
+  .table-scroll {
+    flex: 1;
+    overflow: auto;
+    padding: 0;
+  }
+
+  table.var-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  table.var-table th {
+    position: sticky;
+    top: 0;
+    background-color: #25272c;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-align: left;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  table.var-table td {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    vertical-align: middle;
+  }
+
+  tr.var-row {
+    transition: background-color 0.25s ease;
+  }
+
+  tr.var-row.changed {
+    background-color: var(--var-changed-bg);
+  }
+
+  tr.var-row.changed td:first-child {
+    border-left: 3px solid var(--var-changed-border);
+  }
+
+  tr.var-row.comparison-row {
+    background-color: rgba(86, 168, 245, 0.14);
+  }
+
+  tr.var-row.comparison-row td:first-child {
+    border-left: 3px solid var(--syn-func);
+  }
+
+  .var-name {
+    color: #A9B7C6;
+    font-weight: 600;
+  }
+
+  .comp-expr {
+    color: #82c0ff;
+    font-weight: 600;
+  }
+
+  .var-scope {
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #35383f;
+    color: #9aa0a6;
+    margin-left: 6px;
+  }
+
+  .var-type {
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    color: var(--syn-builtin);
+    background-color: rgba(136, 136, 198, 0.14);
+    padding: 2px 7px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+
+  .var-val-str { color: var(--syn-string); }
+  .var-val-num { color: var(--syn-number); }
+  .var-val-bool { color: var(--syn-keyword); font-weight: 600; }
+  .var-val-true { color: #7ec679; font-weight: 700; }
+  .var-val-false { color: #f28b82; font-weight: 700; }
+  .var-val-list { color: #e5c07b; }
+
+  .empty-state {
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  /* Console Output Area */
+  .console-body {
+    flex: 1;
+    background-color: #1c1d20;
+    padding: 12px 14px;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    line-height: 1.55;
+    overflow-y: auto;
+    color: #e8eaed;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .console-line-out {
+    color: #e8eaed;
+  }
+
+  .console-line-prompt {
+    color: #8ab4f8;
+  }
+
+  .console-line-err {
+    color: #f28b82;
+  }
+
+  /* Interactive Inline Input Prompt inside Console */
+  .console-input-bar {
+    display: none;
+    background-color: #262930;
+    border-top: 1px solid var(--accent-primary);
+    padding: 8px 12px;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .console-input-bar.visible {
+    display: flex;
+  }
+
+  .console-input-bar span {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: #8ab4f8;
+    white-space: nowrap;
+  }
+
+  .console-input-bar input {
+    flex: 1;
+    background-color: #1b1c1f;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    padding: 6px 10px;
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    outline: none;
+  }
+
+  .console-input-bar input:focus {
+    border-color: var(--accent-primary);
+  }
+
+  /* Footer Shortcut Hint */
+  footer.hint-bar {
+    padding: 6px 16px 10px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  kbd {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-main);
+  }
+</style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       TOP TOOLBAR
+       ====================================================================== -->
+  <header class="toolbar">
+    <div class="brand">
+      <div class="brand-icon">Py</div>
+      <div class="brand-title">
+        <h1>Python Code Stepper</h1>
+        <p>Step through code line-by-line &amp; watch variables change</p>
+      </div>
+    </div>
+
+    <div class="toolbar-controls">
+      <select id="preset-select" class="preset-select" title="Choose a classroom example">
+        <option value="0">1. Assigning variables</option>
+        <option value="1">2. Basic Math</option>
+        <option value="2">3. Marks (with f string)</option>
+        <option value="3">4. Counting</option>
+        <option value="4">5. Lists</option>
+      </select>
+
+      <button id="btn-start" class="btn btn-start" title="Prepare code and begin stepping">
+        &#9654; Start Stepping
+      </button>
+
+      <button id="btn-back" class="btn" disabled title="Step backwards (Left Arrow)">
+        &#9664; Back
+      </button>
+
+      <button id="btn-step" class="btn btn-step" disabled title="Execute next step (Space or Right Arrow)">
+        Step Next &#9654;|
+      </button>
+
+      <button id="btn-autoplay" class="btn" disabled title="Automatically step through the program">
+        &#9199; Auto-Play
+      </button>
+
+      <div class="speed-control" title="Auto-play speed">
+        <span>Speed</span>
+        <input id="speed-slider" type="range" min="150" max="1500" step="50" value="750" style="direction: rtl;">
+      </div>
+
+      <button id="btn-reset" class="btn btn-stop" disabled title="Stop debugging and return to code editor">
+        &#9998; Edit Code
+      </button>
+
+      <button id="btn-save-code" class="btn" title="Download the current Python code as a .py file">
+        &#11015; Save code
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       MAIN WORKSPACE
+       ====================================================================== -->
+  <main class="workspace">
+    <!-- LEFT PANEL: PYTHON CODE EDITOR & STEPPER -->
+    <section class="panel">
+      <div class="panel-header">
+        <span>main.py</span>
+        <button type="button" id="mode-badge" class="badge mode-edit" title="Click to start stepping">EDIT MODE</button>
+      </div>
+
+      <div class="code-container">
+        <!-- Edit Mode View -->
+        <div id="editor-wrapper" class="editor-wrapper">
+          <div id="editor-gutter" class="editor-gutter">1</div>
+          <div class="editor-stage">
+            <pre id="code-highlight-backdrop" aria-hidden="true"></pre>
+            <textarea id="code-textarea" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Write or paste simple Python code here..."></textarea>
+          </div>
+        </div>
+
+        <!-- Step Mode View -->
+        <div id="stepper-view" class="stepper-view"></div>
+
+        <!-- Thonny-style Plain English Explanation Bar -->
+        <div class="explanation-bar">
+          <span id="step-counter" class="step-pill">Ready</span>
+          <div id="explanation-text" class="explanation-content">
+            Edit the Python code above or pick an example from the menu, then click <strong>Start Stepping</strong> to trace how Python executes each line.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: VARIABLES & CONSOLE OUTPUT -->
+    <div class="right-column">
+      <!-- Variables Watch Table -->
+      <section class="panel variables-panel">
+        <div class="panel-header">
+          <span>Variables (Memory)</span>
+          <span id="scope-badge" class="badge">Global Frame</span>
+        </div>
+        <div class="table-scroll" id="variables-container">
+          <div class="empty-state">
+            Variables and their values will appear here as you step through the code.
+          </div>
+        </div>
+      </section>
+
+      <!-- Console Output -->
+      <section class="panel console-panel">
+        <div class="panel-header">
+          <span>Console Output</span>
+          <span class="badge">stdout</span>
+        </div>
+        <div id="console-output" class="console-body"></div>
+        <div id="console-input-bar" class="console-input-bar">
+          <span id="console-input-label">input():</span>
+          <input id="console-input-field" type="text" placeholder="Type value and press Enter...">
+          <button id="console-input-submit" class="btn btn-step" style="padding: 5px 10px;">Enter</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="hint-bar">
+    <span>PyCharm Color Guide: <strong style="color:#CC7832;">Keywords</strong> &bull; <strong style="color:#56A8F5;">Functions</strong> &bull; <strong style="color:#6A8759;">Strings</strong> &bull; <strong style="color:#6897BB;">Numbers</strong> &bull; <strong style="color:#808080;"># Comments</strong></span>
+    <span>Editor: <kbd>Tab</kbd> Indent &bull; <kbd>Shift+Tab</kbd> Unindent &bull; <kbd>Ctrl+/</kbd> Comment &nbsp;|&nbsp; Stepping: <kbd>Space</kbd>/<kbd>&rarr;</kbd> Next &bull; <kbd>&larr;</kbd> Back &bull; <kbd>Esc</kbd> Edit</span>
+  </footer>
+
+<script>
+/* ============================================================================
+   1. CLASSROOM PRESET EXAMPLES
+   ============================================================================ */
+const PRESETS = [
+  {
+    name: "1. Assigning variables",
+    filename: "assigning_variables.py",
+    code: `name = "Aroha"
+print("Hello", name)`
+  },
+  {
+    name: "2. Basic Math",
+    filename: "basic_math.py",
+    code: `# addition...
+num_1 = 5
+num_1 = num_1 + 2
+
+print(num_1)`
+  },
+  {
+    name: "3. Marks (with f string)",
+    filename: "marks.py",
+    code: `marks = 82
+name = "Luke"
+
+if marks >= 90:
+    grade = "A+"
+elif marks >= 80:
+    grade = "A"
+elif marks >= 70:
+    grade = "B"
+elif marks >= 60:
+    grade = "C"
+else:
+    grade = "oops!"
+
+print(f"{name}: {grade}")`
+  },
+  {
+    name: "4. Counting",
+    filename: "counting.py",
+    code: `count = 0
+while count < 3:
+    print(count)
+    count += 1`
+  },
+  {
+    name: "5. Lists",
+    filename: "lists.py",
+    code: `names = ["Hone", "James", "Marama", "Angel"]
+
+for name in names:
+    print("Hello " + name)`
+  }
+];
+
+/* ============================================================================
+   2. PYCHARM DARCULA SYNTAX HIGHLIGHTER
+   ============================================================================ */
+const PY_KEYWORDS = new Set([
+  "def", "return", "if", "elif", "else", "for", "while", "in", "is", "not",
+  "and", "or", "True", "False", "None", "break", "continue", "pass", "import", "from", "as"
+]);
+
+function escapeHtml(str) {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/**
+ * Tokenizes a single line of Python into PyCharm Darcula colored HTML spans.
+ * - Keywords in Orange (#CC7832)
+ * - Function definitions AND function calls in Blue (#56A8F5)
+ * - Strings in Green (#6A8759)
+ * - Numbers in Cyan/Blue (#6897BB)
+ * - Comments in Grey (#808080)
+ */
+function highlightPythonLine(line, focusSubstring = null) {
+  let html = "";
+  let i = 0;
+  const n = line.length;
+  let expectingDefName = false;
+
+  while (i < n) {
+    const ch = line[i];
+
+    // 1. Comments (# ...)
+    if (ch === "#") {
+      html += `<span class="tok-com">${escapeHtml(line.slice(i))}</span>`;
+      break;
+    }
+
+    // 2. Strings (f"...", '...', "...")
+    const isFString = (ch === "f" || ch === "F") && (line[i + 1] === '"' || line[i + 1] === "'");
+    if (ch === '"' || ch === "'" || isFString) {
+      let start = i;
+      if (isFString) {
+        html += `<span class="tok-kw">${ch}</span>`;
+        i++;
+      }
+      const quote = line[i];
+      let strStart = i;
+      i++;
+      while (i < n) {
+        if (line[i] === "\\" && i + 1 < n) {
+          i += 2;
+          continue;
+        }
+        if (line[i] === quote) {
+          i++;
+          break;
+        }
+        i++;
+      }
+      html += `<span class="tok-str">${escapeHtml(line.slice(strStart, i))}</span>`;
+      continue;
+    }
+
+    // 3. Numbers
+    if (/[0-9]/.test(ch) && (i === 0 || !/[A-Za-z0-9_]/.test(line[i - 1]))) {
+      let start = i;
+      while (i < n && /[0-9._]/.test(line[i])) i++;
+      html += `<span class="tok-num">${escapeHtml(line.slice(start, i))}</span>`;
+      continue;
+    }
+
+    // 4. Identifiers (keywords, function names, variables)
+    if (/[A-Za-z_]/.test(ch)) {
+      let start = i;
+      while (i < n && /[A-Za-z0-9_]/.test(line[i])) i++;
+      const word = line.slice(start, i);
+
+      // Look ahead past whitespace to see if '(' follows (meaning function call/definition)
+      let j = i;
+      while (j < n && line[j] === " ") j++;
+      const followedByParen = line[j] === "(";
+
+      if (PY_KEYWORDS.has(word)) {
+        html += `<span class="tok-kw">${escapeHtml(word)}</span>`;
+        expectingDefName = (word === "def");
+      } else if (expectingDefName || followedByParen) {
+        html += `<span class="tok-fn">${escapeHtml(word)}</span>`;
+        expectingDefName = false;
+      } else {
+        html += escapeHtml(word);
+        expectingDefName = false;
+      }
+      continue;
+    }
+
+    // 5. Whitespace & punctuation
+    html += escapeHtml(ch);
+    i++;
+  }
+
+  // Optionally wrap a focused sub-expression in Thonny's blue evaluation box
+  if (focusSubstring && focusSubstring.trim().length > 0) {
+    const escapedFocus = escapeHtml(focusSubstring.trim());
+    // Safely highlight plain-text match if present inside rendered HTML text nodes
+    html = wrapFocusExpression(html, focusSubstring.trim());
+  }
+
+  return html || "&nbsp;";
+}
+
+/**
+ * Wraps a target sub-expression inside already-highlighted HTML without breaking span tags.
+ */
+function wrapFocusExpression(highlightedHtml, target) {
+  // Build a map from plain text characters to indices in highlightedHtml
+  let plain = "";
+  const map = [];
+  let inTag = false;
+  for (let idx = 0; idx < highlightedHtml.length; idx++) {
+    const c = highlightedHtml[idx];
+    if (c === "<") {
+      inTag = true;
+    } else if (c === ">") {
+      inTag = false;
+    } else if (!inTag) {
+      // Handle HTML entities
+      if (c === "&") {
+        const semi = highlightedHtml.indexOf(";", idx);
+        if (semi !== -1) {
+          const ent = highlightedHtml.slice(idx, semi + 1);
+          const decoded = ent === "&amp;" ? "&" : ent === "&lt;" ? "<" : ent === "&gt;" ? ">" : ent;
+          plain += decoded;
+          map.push({ start: idx, end: semi + 1 });
+          idx = semi;
+          continue;
+        }
+      }
+      plain += c;
+      map.push({ start: idx, end: idx + 1 });
+    }
+  }
+
+  const foundIdx = plain.indexOf(target);
+  if (foundIdx === -1) return highlightedHtml;
+
+  const startHtmlPos = map[foundIdx].start;
+  const endHtmlPos = map[foundIdx + target.length - 1].end;
+
+  return (
+    highlightedHtml.slice(0, startHtmlPos) +
+    `<span class="thonny-focus">` +
+    highlightedHtml.slice(startHtmlPos, endHtmlPos) +
+    `</span>` +
+    highlightedHtml.slice(endHtmlPos)
+  );
+}
+
+/* ============================================================================
+   3. EDUCATIONAL PYTHON INTERPRETER & STEP-TRACE ENGINE
+   ============================================================================ */
+
+class PythonStepError extends Error {
+  constructor(lineNum, type, message) {
+    super(`${type}: ${message}`);
+    this.lineNum = lineNum;
+    this.errorType = type;
+    this.friendlyMessage = `${type} on line ${lineNum}: ${message}`;
+  }
+}
+
+/**
+ * Formats a JS runtime value into Python representation for display.
+ */
+function formatPyValue(val) {
+  if (val === null || val === undefined) return "None";
+  if (typeof val === "boolean") return val ? "True" : "False";
+  if (typeof val === "number") {
+    return Number.isInteger(val) ? String(val) : String(Number(val.toFixed(6)));
+  }
+  if (typeof val === "string") return JSON.stringify(val);
+  if (Array.isArray(val)) {
+    return "[" + val.map(formatPyValue).join(", ") + "]";
+  }
+  return String(val);
+}
+
+function getPyType(val) {
+  if (val === null || val === undefined) return "NoneType";
+  if (typeof val === "boolean") return "Boolean";
+  if (typeof val === "number") return Number.isInteger(val) ? "int" : "float";
+  if (typeof val === "string") return "str";
+  if (Array.isArray(val)) return "list";
+  return typeof val;
+}
+
+function deepClone(val) {
+  if (Array.isArray(val)) return val.map(deepClone);
+  return val;
+}
+
+/**
+ * Expression Evaluator supporting student-level Python expressions:
+ * - Literals: int, float, str, f-strings, bool, None, list [...]
+ * - Variables & list indexing: arr[0], arr[-1]
+ * - Operators: +, -, *, /, //, %, **, ==, !=, <, >, <=, >=, in, not in, and, or, not, unary -
+ * - Built-in functions: len(), range(), int(), float(), str(), bool(), sum(), min(), max(), abs(), round(), input()
+ * - User-defined function calls
+ */
+function evalPyExpr(expr, env, ctx) {
+  expr = expr.trim();
+  if (!expr) return null;
+
+  // Tokenize expression cleanly respecting quotes and brackets
+  const tokens = tokenizeExpr(expr, ctx.lineNum);
+  let pos = 0;
+
+  function peek() { return tokens[pos] || null; }
+  function consume() { return tokens[pos++]; }
+
+  function parseOr() {
+    let left = parseAnd();
+    while (peek() && peek().type === "kw" && peek().val === "or") {
+      consume();
+      if (isTruthy(left)) {
+        // Short-circuit evaluation, still parse right side for syntax validity
+        parseAnd();
+        left = true;
+      } else {
+        left = isTruthy(parseAnd());
+      }
+    }
+    return left;
+  }
+
+  function parseAnd() {
+    let left = parseNot();
+    while (peek() && peek().type === "kw" && peek().val === "and") {
+      consume();
+      if (!isTruthy(left)) {
+        parseNot();
+        left = false;
+      } else {
+        left = isTruthy(parseNot());
+      }
+    }
+    return left;
+  }
+
+  function parseNot() {
+    if (peek() && peek().type === "kw" && peek().val === "not") {
+      consume();
+      return !isTruthy(parseNot());
+    }
+    return parseComparison();
+  }
+
+  function parseComparison() {
+    let left = parseAddSub();
+    const compOps = new Set(["==", "!=", "<", ">", "<=", ">=", "in", "not in"]);
+    while (peek() && compOps.has(peek().val)) {
+      const op = consume().val;
+      const right = parseAddSub();
+      if (op === "==") left = (left === right);
+      else if (op === "!=") left = (left !== right);
+      else if (op === "<") left = (left < right);
+      else if (op === ">") left = (left > right);
+      else if (op === "<=") left = (left <= right);
+      else if (op === ">=") left = (left >= right);
+      else if (op === "in") {
+        if (Array.isArray(right) || typeof right === "string") {
+          left = right.includes(left);
+        } else {
+          throw new PythonStepError(ctx.lineNum, "TypeError", `argument of type '${getPyType(right)}' is not iterable`);
+        }
+      } else if (op === "not in") {
+        if (Array.isArray(right) || typeof right === "string") {
+          left = !right.includes(left);
+        } else {
+          throw new PythonStepError(ctx.lineNum, "TypeError", `argument of type '${getPyType(right)}' is not iterable`);
+        }
+      }
+    }
+    return left;
+  }
+
+  function parseAddSub() {
+    let left = parseMulDiv();
+    while (peek() && (peek().val === "+" || peek().val === "-")) {
+      const op = consume().val;
+      const right = parseMulDiv();
+      if (op === "+") {
+        if (Array.isArray(left) && Array.isArray(right)) {
+          left = [...left, ...right];
+        } else if (typeof left === "string" && typeof right === "string") {
+          left = left + right;
+        } else if (typeof left === "number" && typeof right === "number") {
+          left = left + right;
+        } else {
+          throw new PythonStepError(ctx.lineNum, "TypeError", `cannot add '${getPyType(left)}' and '${getPyType(right)}'`);
+        }
+      } else {
+        if (typeof left !== "number" || typeof right !== "number") {
+          throw new PythonStepError(ctx.lineNum, "TypeError", `unsupported operand type(s) for -`);
+        }
+        left = left - right;
+      }
+    }
+    return left;
+  }
+
+  function parseMulDiv() {
+    let left = parseUnary();
+    while (peek() && ["*", "/", "//", "%"].includes(peek().val)) {
+      const op = consume().val;
+      const right = parseUnary();
+      if (op === "*") {
+        if (typeof left === "string" && typeof right === "number") {
+          left = left.repeat(Math.max(0, Math.floor(right)));
+        } else if (typeof left === "number" && typeof right === "string") {
+          left = right.repeat(Math.max(0, Math.floor(left)));
+        } else if (Array.isArray(left) && typeof right === "number") {
+          let res = [];
+          for (let k = 0; k < Math.floor(right); k++) res.push(...deepClone(left));
+          left = res;
+        } else if (typeof left === "number" && typeof right === "number") {
+          left = left * right;
+        } else {
+          throw new PythonStepError(ctx.lineNum, "TypeError", `cannot multiply '${getPyType(left)}' by '${getPyType(right)}'`);
+        }
+      } else {
+        if (typeof left !== "number" || typeof right !== "number") {
+          throw new PythonStepError(ctx.lineNum, "TypeError", `unsupported operand type(s) for ${op}`);
+        }
+        if (right === 0) {
+          throw new PythonStepError(ctx.lineNum, "ZeroDivisionError", "division by zero");
+        }
+        if (op === "/") left = left / right;
+        else if (op === "//") left = Math.floor(left / right);
+        else if (op === "%") left = ((left % right) + right) % right;
+      }
+    }
+    return left;
+  }
+
+  function parseUnary() {
+    if (peek() && peek().val === "-") {
+      consume();
+      const val = parseUnary();
+      if (typeof val !== "number") {
+        throw new PythonStepError(ctx.lineNum, "TypeError", "bad operand type for unary -");
+      }
+      return -val;
+    }
+    if (peek() && peek().val === "+") {
+      consume();
+      return +parseUnary();
+    }
+    return parsePower();
+  }
+
+  function parsePower() {
+    let base = parsePostfix();
+    if (peek() && peek().val === "**") {
+      consume();
+      const exp = parseUnary();
+      base = Math.pow(base, exp);
+    }
+    return base;
+  }
+
+  function parsePostfix() {
+    let obj = parsePrimary();
+    while (peek()) {
+      // Indexing: obj[idx]
+      if (peek().val === "[") {
+        consume();
+        const idx = parseOr();
+        if (!peek() || peek().val !== "]") {
+          throw new PythonStepError(ctx.lineNum, "SyntaxError", "missing closing ']'");
+        }
+        consume();
+        if (!Array.isArray(obj) && typeof obj !== "string") {
+          throw new PythonStepError(ctx.lineNum, "TypeError", `'${getPyType(obj)}' object is not subscriptable`);
+        }
+        if (typeof idx !== "number" || !Number.isInteger(idx)) {
+          throw new PythonStepError(ctx.lineNum, "TypeError", "indices must be integers");
+        }
+        const realIdx = idx < 0 ? obj.length + idx : idx;
+        if (realIdx < 0 || realIdx >= obj.length) {
+          throw new PythonStepError(ctx.lineNum, "IndexError", "index out of range");
+        }
+        obj = obj[realIdx];
+      }
+      // Method call: obj.method(args)
+      else if (peek().val === ".") {
+        consume();
+        const methodTok = consume();
+        if (!methodTok || methodTok.type !== "id") {
+          throw new PythonStepError(ctx.lineNum, "SyntaxError", "expected method name after '.'");
+        }
+        const args = parseArgList();
+        obj = callMethod(obj, methodTok.val, args, ctx);
+      } else {
+        break;
+      }
+    }
+    return obj;
+  }
+
+  function parseArgList() {
+    if (!peek() || peek().val !== "(") {
+      throw new PythonStepError(ctx.lineNum, "SyntaxError", "expected '('");
+    }
+    consume(); // '('
+    const args = [];
+    const kwargs = {};
+    while (peek() && peek().val !== ")") {
+      // Check for keyword argument like sep=", " or end=""
+      if (peek().type === "id" && tokens[pos + 1] && tokens[pos + 1].val === "=") {
+        const kName = consume().val;
+        consume(); // '='
+        kwargs[kName] = parseOr();
+      } else {
+        args.push(parseOr());
+      }
+      if (peek() && peek().val === ",") {
+        consume();
+      } else {
+        break;
+      }
+    }
+    if (!peek() || peek().val !== ")") {
+      throw new PythonStepError(ctx.lineNum, "SyntaxError", "missing closing ')'");
+    }
+    consume(); // ')'
+    return { args, kwargs };
+  }
+
+  function parsePrimary() {
+    const tok = peek();
+    if (!tok) {
+      throw new PythonStepError(ctx.lineNum, "SyntaxError", "unexpected end of expression");
+    }
+
+    // Parenthesized expression
+    if (tok.val === "(") {
+      consume();
+      const val = parseOr();
+      if (!peek() || peek().val !== ")") {
+        throw new PythonStepError(ctx.lineNum, "SyntaxError", "unmatched '('");
+      }
+      consume();
+      return val;
+    }
+
+    // List literal [...]
+    if (tok.val === "[") {
+      consume();
+      const items = [];
+      while (peek() && peek().val !== "]") {
+        items.push(parseOr());
+        if (peek() && peek().val === ",") {
+          consume();
+        } else {
+          break;
+        }
+      }
+      if (!peek() || peek().val !== "]") {
+        throw new PythonStepError(ctx.lineNum, "SyntaxError", "unmatched '['");
+      }
+      consume();
+      return items;
+    }
+
+    // Numbers
+    if (tok.type === "num") {
+      consume();
+      return Number(tok.val);
+    }
+
+    // Strings & F-strings
+    if (tok.type === "str") {
+      consume();
+      return tok.val;
+    }
+    if (tok.type === "fstr") {
+      consume();
+      return interpolateFString(tok.val, env, ctx);
+    }
+
+    // Keywords literals
+    if (tok.type === "kw") {
+      consume();
+      if (tok.val === "True") return true;
+      if (tok.val === "False") return false;
+      if (tok.val === "None") return null;
+      throw new PythonStepError(ctx.lineNum, "SyntaxError", `unexpected keyword '${tok.val}'`);
+    }
+
+    // Identifier or Function Call
+    if (tok.type === "id") {
+      const name = consume().val;
+      if (peek() && peek().val === "(") {
+        const { args, kwargs } = parseArgList();
+        return callFunction(name, args, kwargs, env, ctx);
+      }
+      // Variable lookup (local scope first, then global)
+      if (env.local && Object.prototype.hasOwnProperty.call(env.local, name)) {
+        return env.local[name];
+      }
+      if (Object.prototype.hasOwnProperty.call(env.global, name)) {
+        return env.global[name];
+      }
+      throw new PythonStepError(ctx.lineNum, "NameError", `name '${name}' is not defined`);
+    }
+
+    throw new PythonStepError(ctx.lineNum, "SyntaxError", `unexpected token '${tok.val}'`);
+  }
+
+  const result = parseOr();
+  if (pos < tokens.length) {
+    throw new PythonStepError(ctx.lineNum, "SyntaxError", `unexpected token '${tokens[pos].val}'`);
+  }
+  return result;
+}
+
+function isTruthy(val) {
+  if (val === null || val === false || val === 0 || val === "") return false;
+  if (Array.isArray(val) && val.length === 0) return false;
+  return true;
+}
+
+function interpolateFString(template, env, ctx) {
+  let out = "";
+  let i = 0;
+  while (i < template.length) {
+    if (template[i] === "{") {
+      if (template[i + 1] === "{") {
+        out += "{";
+        i += 2;
+        continue;
+      }
+      // Find matching closing brace
+      let depth = 1;
+      let j = i + 1;
+      while (j < template.length && depth > 0) {
+        if (template[j] === "{") depth++;
+        else if (template[j] === "}") depth--;
+        j++;
+      }
+      if (depth !== 0) {
+        throw new PythonStepError(ctx.lineNum, "SyntaxError", "f-string: single '{' is not allowed");
+      }
+      const innerExpr = template.slice(i + 1, j - 1);
+      const val = evalPyExpr(innerExpr, env, ctx);
+      out += (val === null) ? "None" : (typeof val === "boolean" ? (val ? "True" : "False") : String(val));
+      i = j;
+    } else if (template[i] === "}" && template[i + 1] === "}") {
+      out += "}";
+      i += 2;
+    } else {
+      out += template[i];
+      i++;
+    }
+  }
+  return out;
+}
+
+function tokenizeExpr(expr, lineNum) {
+  const tokens = [];
+  let i = 0;
+  const n = expr.length;
+
+  while (i < n) {
+    const ch = expr[i];
+    if (/\s/.test(ch)) {
+      i++;
+      continue;
+    }
+
+    // F-strings
+    if ((ch === "f" || ch === "F") && (expr[i + 1] === '"' || expr[i + 1] === "'")) {
+      const quote = expr[i + 1];
+      i += 2;
+      let str = "";
+      let closed = false;
+      while (i < n) {
+        if (expr[i] === "\\" && i + 1 < n) {
+          const esc = expr[i + 1];
+          str += esc === "n" ? "\n" : esc === "t" ? "\t" : esc;
+          i += 2;
+          continue;
+        }
+        if (expr[i] === quote) {
+          closed = true;
+          i++;
+          break;
+        }
+        str += expr[i++];
+      }
+      if (!closed) throw new PythonStepError(lineNum, "SyntaxError", "unterminated f-string");
+      tokens.push({ type: "fstr", val: str });
+      continue;
+    }
+
+    // Regular strings
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      i++;
+      let str = "";
+      let closed = false;
+      while (i < n) {
+        if (expr[i] === "\\" && i + 1 < n) {
+          const esc = expr[i + 1];
+          str += esc === "n" ? "\n" : esc === "t" ? "\t" : esc;
+          i += 2;
+          continue;
+        }
+        if (expr[i] === quote) {
+          closed = true;
+          i++;
+          break;
+        }
+        str += expr[i++];
+      }
+      if (!closed) throw new PythonStepError(lineNum, "SyntaxError", "unterminated string literal");
+      tokens.push({ type: "str", val: str });
+      continue;
+    }
+
+    // Numbers
+    if (/[0-9]/.test(ch)) {
+      let start = i;
+      while (i < n && /[0-9.]/.test(expr[i])) i++;
+      tokens.push({ type: "num", val: expr.slice(start, i) });
+      continue;
+    }
+
+    // Two-character operators
+    const two = expr.slice(i, i + 2);
+    if (["==", "!=", "<=", ">=", "//", "**"].includes(two)) {
+      tokens.push({ type: "op", val: two });
+      i += 2;
+      continue;
+    }
+
+    // Single-character punctuation / operators
+    if ("+-*/%()[].,=<>".includes(ch)) {
+      tokens.push({ type: "op", val: ch });
+      i++;
+      continue;
+    }
+
+    // Identifiers and keywords
+    if (/[A-Za-z_]/.test(ch)) {
+      let start = i;
+      while (i < n && /[A-Za-z0-9_]/.test(expr[i])) i++;
+      const word = expr.slice(start, i);
+      if (word === "not" && tokens.length > 0 && tokens[tokens.length - 1].val === "in") {
+        // Rare edge case
+      }
+      // Handle "not in"
+      if (word === "in" && tokens.length > 0 && tokens[tokens.length - 1].val === "not") {
+        tokens[tokens.length - 1].val = "not in";
+        continue;
+      }
+      if (PY_KEYWORDS.has(word)) {
+        tokens.push({ type: "kw", val: word });
+      } else {
+        tokens.push({ type: "id", val: word });
+      }
+      continue;
+    }
+
+    throw new PythonStepError(lineNum, "SyntaxError", `unexpected character '${ch}'`);
+  }
+  return tokens;
+}
+
+function callMethod(obj, method, { args }, ctx) {
+  if (Array.isArray(obj)) {
+    if (method === "append") {
+      if (args.length !== 1) throw new PythonStepError(ctx.lineNum, "TypeError", "append() takes exactly one argument");
+      obj.push(args[0]);
+      return null;
+    }
+    if (method === "pop") {
+      if (obj.length === 0) throw new PythonStepError(ctx.lineNum, "IndexError", "pop from empty list");
+      return args.length === 0 ? obj.pop() : obj.splice(args[0], 1)[0];
+    }
+  }
+  if (typeof obj === "string") {
+    if (method === "lower") return obj.toLowerCase();
+    if (method === "upper") return obj.toUpperCase();
+    if (method === "strip") return obj.trim();
+    if (method === "split") return obj.split(args[0] ?? /\s+/);
+  }
+  throw new PythonStepError(ctx.lineNum, "AttributeError", `'${getPyType(obj)}' object has no attribute '${method}'`);
+}
+
+function callFunction(name, args, kwargs, env, ctx) {
+  // Built-in functions
+  if (name === "print") {
+    const sep = kwargs.sep !== undefined ? String(kwargs.sep) : " ";
+    const end = kwargs.end !== undefined ? String(kwargs.end) : "\n";
+    const text = args.map(a => (a === null ? "None" : (typeof a === "boolean" ? (a ? "True" : "False") : String(a)))).join(sep) + end;
+    ctx.onPrint(text);
+    return null;
+  }
+  if (name === "len") {
+    if (args.length !== 1) throw new PythonStepError(ctx.lineNum, "TypeError", "len() takes exactly one argument");
+    if (Array.isArray(args[0]) || typeof args[0] === "string") return args[0].length;
+    throw new PythonStepError(ctx.lineNum, "TypeError", `object of type '${getPyType(args[0])}' has no len()`);
+  }
+  if (name === "range") {
+    let start = 0, stop = 0, step = 1;
+    if (args.length === 1) { stop = args[0]; }
+    else if (args.length === 2) { start = args[0]; stop = args[1]; }
+    else if (args.length === 3) { start = args[0]; stop = args[1]; step = args[2]; }
+    else throw new PythonStepError(ctx.lineNum, "TypeError", "range() expects 1 to 3 integer arguments");
+    if (step === 0) throw new PythonStepError(ctx.lineNum, "ValueError", "range() arg 3 must not be zero");
+    const arr = [];
+    if (step > 0) {
+      for (let v = start; v < stop; v += step) arr.push(v);
+    } else {
+      for (let v = start; v > stop; v += step) arr.push(v);
+    }
+    return arr;
+  }
+  if (name === "int") {
+    const v = parseInt(args[0], 10);
+    if (Number.isNaN(v)) throw new PythonStepError(ctx.lineNum, "ValueError", `invalid literal for int(): ${formatPyValue(args[0])}`);
+    return v;
+  }
+  if (name === "float") {
+    const v = parseFloat(args[0]);
+    if (Number.isNaN(v)) throw new PythonStepError(ctx.lineNum, "ValueError", `could not convert string to float: ${formatPyValue(args[0])}`);
+    return v;
+  }
+  if (name === "str") {
+    if (args.length === 0) return "";
+    const a = args[0];
+    return a === null ? "None" : (typeof a === "boolean" ? (a ? "True" : "False") : String(a));
+  }
+  if (name === "bool") {
+    return isTruthy(args[0]);
+  }
+  if (name === "sum") {
+    if (!Array.isArray(args[0])) throw new PythonStepError(ctx.lineNum, "TypeError", "sum() expects a list");
+    return args[0].reduce((acc, x) => acc + x, 0);
+  }
+  if (name === "min") {
+    const list = args.length === 1 && Array.isArray(args[0]) ? args[0] : args;
+    return Math.min(...list);
+  }
+  if (name === "max") {
+    const list = args.length === 1 && Array.isArray(args[0]) ? args[0] : args;
+    return Math.max(...list);
+  }
+  if (name === "abs") {
+    return Math.abs(args[0]);
+  }
+  if (name === "round") {
+    const digits = args[1] ?? 0;
+    const factor = Math.pow(10, digits);
+    return Math.round(args[0] * factor) / factor;
+  }
+  if (name === "input") {
+    const promptStr = args.length > 0 ? String(args[0]) : "";
+    return ctx.onInput(promptStr);
+  }
+
+  // User-defined function
+  if (ctx.functions && ctx.functions[name]) {
+    return ctx.onCallUserFunction(ctx.functions[name], args);
+  }
+
+  throw new PythonStepError(ctx.lineNum, "NameError", `name '${name}' is not defined`);
+}
+
+/* ============================================================================
+   4. AST PARSER & STEP-BY-STEP TRACE GENERATOR
+   ============================================================================ */
+
+/**
+ * Strips inline comments outside of strings.
+ */
+function stripComment(line) {
+  let inQuote = null;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuote) {
+      if (ch === "\\" && i + 1 < line.length) {
+        i++;
+        continue;
+      }
+      if (ch === inQuote) inQuote = null;
+    } else {
+      if (ch === '"' || ch === "'") inQuote = ch;
+      else if (ch === "#") return line.slice(0, i);
+    }
+  }
+  return line;
+}
+
+/**
+ * Parses Python source lines into a structured block tree with exact line numbers.
+ */
+function parsePythonProgram(sourceCode) {
+  const rawLines = sourceCode.split(/\r?\n/);
+  const cleaned = [];
+
+  for (let i = 0; i < rawLines.length; i++) {
+    const noComment = stripComment(rawLines[i]);
+    if (noComment.trim() === "") continue;
+    const indent = noComment.match(/^ */)[0].length;
+    if (noComment.startsWith("\t")) {
+      throw new PythonStepError(i + 1, "IndentationError", "please use spaces instead of tabs for indentation");
+    }
+    cleaned.push({
+      lineNum: i + 1,
+      indent,
+      text: noComment.trim()
+    });
+  }
+
+  let index = 0;
+
+  function parseBlock(expectedIndent) {
+    const stmts = [];
+    while (index < cleaned.length) {
+      const curr = cleaned[index];
+      if (curr.indent < expectedIndent) break;
+      if (curr.indent > expectedIndent) {
+        throw new PythonStepError(curr.lineNum, "IndentationError", "unexpected indent");
+      }
+
+      const text = curr.text;
+      const lineNum = curr.lineNum;
+
+      // if / elif / else chain
+      if (text.startsWith("if ") && text.endsWith(":")) {
+        const branches = [];
+        const cond = text.slice(3, -1).trim();
+        index++;
+        const body = parseChildBlock(expectedIndent, lineNum);
+        branches.push({ type: "if", cond, lineNum, body });
+
+        while (index < cleaned.length && cleaned[index].indent === expectedIndent) {
+          const nextText = cleaned[index].text;
+          const nextLine = cleaned[index].lineNum;
+          if (nextText.startsWith("elif ") && nextText.endsWith(":")) {
+            const elifCond = nextText.slice(5, -1).trim();
+            index++;
+            const elifBody = parseChildBlock(expectedIndent, nextLine);
+            branches.push({ type: "elif", cond: elifCond, lineNum: nextLine, body: elifBody });
+          } else if (nextText === "else:") {
+            index++;
+            const elseBody = parseChildBlock(expectedIndent, nextLine);
+            branches.push({ type: "else", cond: null, lineNum: nextLine, body: elseBody });
+            break;
+          } else {
+            break;
+          }
+        }
+        stmts.push({ kind: "if_chain", branches, lineNum });
+      }
+      // while loop
+      else if (text.startsWith("while ") && text.endsWith(":")) {
+        const cond = text.slice(6, -1).trim();
+        index++;
+        const body = parseChildBlock(expectedIndent, lineNum);
+        stmts.push({ kind: "while", cond, body, lineNum });
+      }
+      // for loop
+      else if (text.startsWith("for ") && text.endsWith(":")) {
+        const header = text.slice(4, -1).trim();
+        const inMatch = header.match(/^([A-Za-z_][A-Za-z0-9_]*)\s+in\s+(.+)$/);
+        if (!inMatch) {
+          throw new PythonStepError(lineNum, "SyntaxError", "invalid 'for' loop syntax (expected: for var in sequence:)");
+        }
+        index++;
+        const body = parseChildBlock(expectedIndent, lineNum);
+        stmts.push({ kind: "for", varName: inMatch[1], iterExpr: inMatch[2].trim(), body, lineNum });
+      }
+      // def function
+      else if (text.startsWith("def ") && text.endsWith(":")) {
+        const fnMatch = text.slice(4, -1).trim().match(/^([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)$/);
+        if (!fnMatch) {
+          throw new PythonStepError(lineNum, "SyntaxError", "invalid function definition");
+        }
+        const params = fnMatch[2].trim()
+          ? fnMatch[2].split(",").map(p => p.trim())
+          : [];
+        index++;
+        const body = parseChildBlock(expectedIndent, lineNum);
+        stmts.push({ kind: "def", name: fnMatch[1], params, body, lineNum });
+      }
+      // return statement
+      else if (text === "return" || text.startsWith("return ")) {
+        const expr = text === "return" ? "None" : text.slice(7).trim();
+        index++;
+        stmts.push({ kind: "return", expr, lineNum });
+      }
+      // break / continue / pass
+      else if (text === "break" || text === "continue" || text === "pass") {
+        index++;
+        stmts.push({ kind: text, lineNum });
+      }
+      // elif/else without matching if
+      else if (text.startsWith("elif ") || text === "else:") {
+        throw new PythonStepError(lineNum, "SyntaxError", `'${text}' without a matching 'if'`);
+      }
+      // simple statement (assignment or expression)
+      else {
+        index++;
+        stmts.push({ kind: "stmt", text, lineNum });
+      }
+    }
+    return stmts;
+  }
+
+  function parseChildBlock(parentIndent, headerLine) {
+    if (index >= cleaned.length || cleaned[index].indent <= parentIndent) {
+      throw new PythonStepError(headerLine, "IndentationError", "expected an indented block after ':'");
+    }
+    return parseBlock(cleaned[index].indent);
+  }
+
+  return parseBlock(0);
+}
+
+/**
+ * Generates an array of granular execution snapshots (steps) so students can step forward and backward!
+ */
+function buildExecutionTrace(sourceCode, providedInputs = []) {
+  const steps = [];
+  const MAX_STEPS = 500;
+  let inputCursor = 0;
+  let pendingInputPrompt = null;
+
+  const env = {
+    global: {},
+    local: null,
+    activeFunction: null
+  };
+  const functions = {};
+  let consoleBuffer = "";
+
+  function snapshotVars() {
+    const list = [];
+    for (const [k, v] of Object.entries(env.global)) {
+      list.push({ name: k, value: deepClone(v), scope: "Global" });
+    }
+    if (env.local) {
+      for (const [k, v] of Object.entries(env.local)) {
+        list.push({ name: k, value: deepClone(v), scope: env.activeFunction || "Local" });
+      }
+    }
+    return list;
+  }
+
+  function recordStep({ lineNum, focus = null, explanation, changedVars = [], comparison = null, isError = false, isDone = false }) {
+    if (steps.length >= MAX_STEPS) {
+      throw new PythonStepError(lineNum, "RuntimeError", "Maximum step limit (500) reached — check for an infinite loop!");
+    }
+    steps.push({
+      lineNum,
+      focus,
+      explanation,
+      vars: snapshotVars(),
+      changedVars,
+      comparison,
+      scopeName: env.activeFunction ? `Function: ${env.activeFunction}()` : "Global Frame",
+      consoleText: consoleBuffer,
+      isError,
+      isDone
+    });
+  }
+
+  function setVariable(name, value) {
+    if (env.local) {
+      env.local[name] = value;
+    } else {
+      env.global[name] = value;
+    }
+  }
+
+  function getVariable(name, lineNum) {
+    if (env.local && Object.prototype.hasOwnProperty.call(env.local, name)) {
+      return env.local[name];
+    }
+    if (Object.prototype.hasOwnProperty.call(env.global, name)) {
+      return env.global[name];
+    }
+    throw new PythonStepError(lineNum, "NameError", `name '${name}' is not defined`);
+  }
+
+  // Signal objects for control flow
+  class ReturnSignal { constructor(val) { this.val = val; } }
+  class BreakSignal {}
+  class ContinueSignal {}
+  class NeedInputSignal { constructor(prompt) { this.prompt = prompt; } }
+
+  function createCtx(lineNum) {
+    return {
+      lineNum,
+      functions,
+      onPrint(text) {
+        consoleBuffer += text;
+      },
+      onInput(promptText) {
+        if (inputCursor < providedInputs.length) {
+          const answer = providedInputs[inputCursor++];
+          consoleBuffer += `${promptText}${answer}\n`;
+          return answer;
+        }
+        throw new NeedInputSignal(promptText);
+      },
+      onCallUserFunction(fnDef, args) {
+        if (args.length !== fnDef.params.length) {
+          throw new PythonStepError(lineNum, "TypeError", `${fnDef.name}() takes ${fnDef.params.length} argument(s) but ${args.length} were given`);
+        }
+        const prevLocal = env.local;
+        const prevFn = env.activeFunction;
+        const newLocal = {};
+        fnDef.params.forEach((p, idx) => {
+          newLocal[p] = deepClone(args[idx]);
+        });
+        env.local = newLocal;
+        env.activeFunction = fnDef.name;
+
+        recordStep({
+          lineNum: fnDef.lineNum,
+          focus: `${fnDef.name}(${fnDef.params.join(", ")})`,
+          explanation: `Entering function <code>${fnDef.name}()</code> with ${fnDef.params.length ? fnDef.params.map((p, idx) => `${p} = ${formatPyValue(args[idx])}`).join(", ") : "no arguments"}.`,
+          changedVars: [...fnDef.params]
+        });
+
+        let retVal = null;
+        try {
+          execBlock(fnDef.body);
+        } catch (sig) {
+          if (sig instanceof ReturnSignal) {
+            retVal = sig.val;
+          } else {
+            throw sig;
+          }
+        } finally {
+          env.local = prevLocal;
+          env.activeFunction = prevFn;
+        }
+
+        recordStep({
+          lineNum,
+          focus: `${fnDef.name}(...)`,
+          explanation: `Function <code>${fnDef.name}()</code> finished and returned <code>${formatPyValue(retVal)}</code>.`
+        });
+
+        return retVal;
+      }
+    };
+  }
+
+  function execBlock(stmts) {
+    for (const stmt of stmts) {
+      execStmt(stmt);
+    }
+  }
+
+  function execStmt(stmt) {
+    const lineNum = stmt.lineNum;
+    const ctx = createCtx(lineNum);
+
+    if (stmt.kind === "def") {
+      functions[stmt.name] = stmt;
+      recordStep({
+        lineNum,
+        focus: `def ${stmt.name}(${stmt.params.join(", ")})`,
+        explanation: `Defined function <code>${stmt.name}()</code> (Python remembers it for when it is called later).`
+      });
+      return;
+    }
+
+    if (stmt.kind === "return") {
+      const val = evalPyExpr(stmt.expr, env, ctx);
+      recordStep({
+        lineNum,
+        focus: stmt.expr,
+        explanation: `Returning value <code>${formatPyValue(val)}</code> from function.`
+      });
+      throw new ReturnSignal(val);
+    }
+
+    if (stmt.kind === "break") {
+      recordStep({
+        lineNum,
+        focus: "break",
+        explanation: `Executing <code>break</code> — exiting the current loop immediately.`
+      });
+      throw new BreakSignal();
+    }
+
+    if (stmt.kind === "continue") {
+      recordStep({
+        lineNum,
+        focus: "continue",
+        explanation: `Executing <code>continue</code> — jumping straight to the next iteration of the loop.`
+      });
+      throw new ContinueSignal();
+    }
+
+    if (stmt.kind === "pass") {
+      recordStep({
+        lineNum,
+        focus: "pass",
+        explanation: `Executing <code>pass</code> (does nothing, moves to next line).`
+      });
+      return;
+    }
+
+    if (stmt.kind === "if_chain") {
+      const evaluatedFalseConds = [];
+      for (const branch of stmt.branches) {
+        if (branch.type === "else") {
+          const elseLabel = evaluatedFalseConds.length > 0
+            ? `else (not (${evaluatedFalseConds.join(" or ")}))`
+            : "else";
+          recordStep({
+            lineNum: branch.lineNum,
+            focus: "else:",
+            explanation: `Previous conditions were <code>False</code>, so <code>else</code> evaluates to <code>True</code> &rarr; entering the <code>else</code> block.`,
+            comparison: { expr: elseLabel, value: true }
+          });
+          execBlock(branch.body);
+          return;
+        } else {
+          const bCtx = createCtx(branch.lineNum);
+          const condVal = isTruthy(evalPyExpr(branch.cond, env, bCtx));
+          if (!condVal) evaluatedFalseConds.push(branch.cond);
+          recordStep({
+            lineNum: branch.lineNum,
+            focus: branch.cond,
+            explanation: `Checking <code>${branch.type}</code> condition <code>${branch.cond}</code> &rarr; evaluates to <code>${condVal ? "True" : "False"}</code>.${condVal ? " Entering this block!" : " Skipping this block."}`,
+            comparison: { expr: branch.cond, value: condVal }
+          });
+          if (condVal) {
+            execBlock(branch.body);
+            return;
+          }
+        }
+      }
+      return;
+    }
+
+    if (stmt.kind === "while") {
+      while (true) {
+        const condVal = isTruthy(evalPyExpr(stmt.cond, env, ctx));
+        recordStep({
+          lineNum,
+          focus: stmt.cond,
+          explanation: `Checking <code>while</code> condition <code>${stmt.cond}</code> &rarr; evaluates to <code>${condVal ? "True" : "False"}</code>.${condVal ? " Running loop body." : " Exiting loop."}`,
+          comparison: { expr: stmt.cond, value: condVal }
+        });
+        if (!condVal) break;
+        try {
+          execBlock(stmt.body);
+        } catch (sig) {
+          if (sig instanceof BreakSignal) break;
+          if (sig instanceof ContinueSignal) continue;
+          throw sig;
+        }
+      }
+      return;
+    }
+
+    if (stmt.kind === "for") {
+      const iterable = evalPyExpr(stmt.iterExpr, env, ctx);
+      if (!Array.isArray(iterable) && typeof iterable !== "string") {
+        throw new PythonStepError(lineNum, "TypeError", `'${getPyType(iterable)}' object is not iterable`);
+      }
+      const items = typeof iterable === "string" ? iterable.split("") : iterable;
+
+      if (items.length === 0) {
+        recordStep({
+          lineNum,
+          focus: stmt.iterExpr,
+          explanation: `Sequence <code>${stmt.iterExpr}</code> is empty — skipping <code>for</code> loop.`
+        });
+        return;
+      }
+
+      for (let idx = 0; idx < items.length; idx++) {
+        const item = items[idx];
+        setVariable(stmt.varName, item);
+        recordStep({
+          lineNum,
+          focus: `${stmt.varName} in ${stmt.iterExpr}`,
+          explanation: `Loop step ${idx + 1} of ${items.length}: setting <code>${stmt.varName} = ${formatPyValue(item)}</code>.`,
+          changedVars: [stmt.varName]
+        });
+        try {
+          execBlock(stmt.body);
+        } catch (sig) {
+          if (sig instanceof BreakSignal) break;
+          if (sig instanceof ContinueSignal) continue;
+          throw sig;
+        }
+      }
+
+      recordStep({
+        lineNum,
+        focus: stmt.iterExpr,
+        explanation: `Finished all ${items.length} items in <code>${stmt.iterExpr}</code> — exiting <code>for</code> loop.`
+      });
+      return;
+    }
+
+    if (stmt.kind === "stmt") {
+      const text = stmt.text;
+
+      // Augmented assignment: +=, -=, *=, /=, //=, %=
+      const augMatch = text.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*(\+=|-=|\*=|\/=|\/\/=|%=)\s*(.+)$/);
+      if (augMatch) {
+        const [, varName, op, rhsExpr] = augMatch;
+        const oldVal = getVariable(varName, lineNum);
+        const rhsVal = evalPyExpr(rhsExpr, env, ctx);
+        const baseOp = op.slice(0, -1);
+        let newVal;
+        if (baseOp === "+") newVal = oldVal + rhsVal;
+        else if (baseOp === "-") newVal = oldVal - rhsVal;
+        else if (baseOp === "*") newVal = oldVal * rhsVal;
+        else if (baseOp === "/") {
+          if (rhsVal === 0) throw new PythonStepError(lineNum, "ZeroDivisionError", "division by zero");
+          newVal = oldVal / rhsVal;
+        } else if (baseOp === "//") {
+          if (rhsVal === 0) throw new PythonStepError(lineNum, "ZeroDivisionError", "division by zero");
+          newVal = Math.floor(oldVal / rhsVal);
+        } else if (baseOp === "%") {
+          if (rhsVal === 0) throw new PythonStepError(lineNum, "ZeroDivisionError", "modulo by zero");
+          newVal = ((oldVal % rhsVal) + rhsVal) % rhsVal;
+        }
+        setVariable(varName, newVal);
+        recordStep({
+          lineNum,
+          focus: text,
+          explanation: `Updated <code>${varName}</code> using <code>${op}</code>: <code>${formatPyValue(oldVal)} ${baseOp} ${formatPyValue(rhsVal)}</code> &rarr; <code>${varName} = ${formatPyValue(newVal)}</code>.`,
+          changedVars: [varName]
+        });
+        return;
+      }
+
+      // List index assignment: arr[i] = val
+      const idxAssignMatch = text.match(/^([A-Za-z_][A-Za-z0-9_]*)\[(.+)\]\s*=\s*(.+)$/);
+      if (idxAssignMatch) {
+        const [, listName, idxExpr, valExpr] = idxAssignMatch;
+        const arr = getVariable(listName, lineNum);
+        if (!Array.isArray(arr)) {
+          throw new PythonStepError(lineNum, "TypeError", `'${getPyType(arr)}' object does not support item assignment`);
+        }
+        const idx = evalPyExpr(idxExpr, env, ctx);
+        const val = evalPyExpr(valExpr, env, ctx);
+        const realIdx = idx < 0 ? arr.length + idx : idx;
+        if (realIdx < 0 || realIdx >= arr.length) {
+          throw new PythonStepError(lineNum, "IndexError", "list assignment index out of range");
+        }
+        arr[realIdx] = val;
+        recordStep({
+          lineNum,
+          focus: text,
+          explanation: `Updated item at index <code>${idx}</code> in list <code>${listName}</code> to <code>${formatPyValue(val)}</code>.`,
+          changedVars: [listName]
+        });
+        return;
+      }
+
+      // Standard assignment: var = expr (ignore ==)
+      const assignMatch = text.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)\s*(.+)$/);
+      if (assignMatch) {
+        const [, varName, rhsExpr] = assignMatch;
+        const val = evalPyExpr(rhsExpr, env, ctx);
+        setVariable(varName, val);
+        recordStep({
+          lineNum,
+          focus: rhsExpr,
+          explanation: `Evaluated <code>${rhsExpr}</code> &rarr; stored <code>${formatPyValue(val)}</code> in variable <code>${varName}</code>.`,
+          changedVars: [varName]
+        });
+        return;
+      }
+
+      // Standalone expression (such as print(...) or list.append(...))
+      const res = evalPyExpr(text, env, ctx);
+      const isPrint = text.startsWith("print(");
+      const appendMatch = text.match(/^([A-Za-z_][A-Za-z0-9_]*)\.append\(/);
+      recordStep({
+        lineNum,
+        focus: text,
+        explanation: isPrint
+          ? `Printed output to the console.`
+          : appendMatch
+            ? `Appended new item to list <code>${appendMatch[1]}</code>.`
+            : `Executed expression <code>${text}</code>${res !== null ? ` &rarr; <code>${formatPyValue(res)}</code>` : ""}.`,
+        changedVars: appendMatch ? [appendMatch[1]] : []
+      });
+    }
+  }
+
+  try {
+    const ast = parsePythonProgram(sourceCode);
+    if (ast.length === 0) {
+      recordStep({
+        lineNum: 1,
+        explanation: "There is no executable code to run (only blank lines or comments).",
+        isDone: true
+      });
+      return { steps, pendingInputPrompt: null };
+    }
+
+    execBlock(ast);
+
+    const lastLine = ast[ast.length - 1].lineNum;
+    recordStep({
+      lineNum: lastLine,
+      explanation: "Program finished executing! Click <strong>Back</strong> to review any step or <strong>Edit Code</strong> to try changes.",
+      isDone: true
+    });
+  } catch (err) {
+    if (err instanceof NeedInputSignal) {
+      pendingInputPrompt = err.prompt;
+    } else if (err instanceof PythonStepError) {
+      recordStep({
+        lineNum: err.lineNum,
+        explanation: err.friendlyMessage,
+        isError: true
+      });
+    } else {
+      recordStep({
+        lineNum: 1,
+        explanation: `Unexpected error: ${err.message}`,
+        isError: true
+      });
+    }
+  }
+
+  return { steps, pendingInputPrompt };
+}
+
+/* ============================================================================
+   5. UI CONTROLLER & INTERACTION LOGIC
+   ============================================================================ */
+
+const elPresetSelect = document.getElementById("preset-select");
+const elBtnStart = document.getElementById("btn-start");
+const elBtnBack = document.getElementById("btn-back");
+const elBtnStep = document.getElementById("btn-step");
+const elBtnAutoplay = document.getElementById("btn-autoplay");
+const elSpeedSlider = document.getElementById("speed-slider");
+const elBtnReset = document.getElementById("btn-reset");
+const elBtnSaveCode = document.getElementById("btn-save-code");
+
+const elModeBadge = document.getElementById("mode-badge");
+const elEditorWrapper = document.getElementById("editor-wrapper");
+const elEditorGutter = document.getElementById("editor-gutter");
+const elBackdrop = document.getElementById("code-highlight-backdrop");
+const elTextarea = document.getElementById("code-textarea");
+const elStepperView = document.getElementById("stepper-view");
+
+const elStepCounter = document.getElementById("step-counter");
+const elExplanation = document.getElementById("explanation-text");
+const elScopeBadge = document.getElementById("scope-badge");
+const elVariablesContainer = document.getElementById("variables-container");
+const elConsoleOutput = document.getElementById("console-output");
+const elInputBar = document.getElementById("console-input-bar");
+const elInputLabel = document.getElementById("console-input-label");
+const elInputField = document.getElementById("console-input-field");
+const elInputSubmit = document.getElementById("console-input-submit");
+
+let state = {
+  mode: "edit", // "edit" | "step"
+  steps: [],
+  currentIndex: -1,
+  providedInputs: [],
+  pendingInputPrompt: null,
+  autoPlayTimer: null
+};
+
+/**
+ * Syncs syntax highlighting and line numbers in Edit Mode.
+ */
+function syncEditorHighlight() {
+  const code = elTextarea.value;
+  const lines = code.split("\n");
+
+  // Update line numbers gutter
+  elEditorGutter.innerHTML = lines.map((_, idx) => idx + 1).join("<br>");
+
+  // Update syntax-highlighted backdrop
+  elBackdrop.innerHTML = lines.map(line => highlightPythonLine(line)).join("\n") + "\n";
+
+  // Resize textarea height to fit content smoothly
+  elTextarea.style.height = "auto";
+  elTextarea.style.height = Math.max(elBackdrop.scrollHeight, 340) + "px";
+}
+
+function loadPreset(index) {
+  stopAutoPlay();
+  if (state.mode === "step") {
+    exitStepMode();
+  }
+  elTextarea.value = PRESETS[index].code;
+  syncEditorHighlight();
+  elConsoleOutput.innerHTML = "";
+  elVariablesContainer.innerHTML = `<div class="empty-state">Variables and their values will appear here as you step through the code.</div>`;
+  elStepCounter.textContent = "Ready";
+  elExplanation.className = "explanation-content";
+  elExplanation.innerHTML = `Click <strong>Start Stepping</strong> to trace <strong>${escapeHtml(PRESETS[index].name)}</strong> line by line.`;
+}
+
+function startStepping() {
+  stopAutoPlay();
+  state.providedInputs = [];
+  const trace = buildExecutionTrace(elTextarea.value, state.providedInputs);
+  state.steps = trace.steps;
+  state.pendingInputPrompt = trace.pendingInputPrompt;
+  state.mode = "step";
+  state.currentIndex = 0;
+
+  // Switch UI to Step Mode
+  elModeBadge.innerHTML = `STEPPING MODE <span class="esc-tag">&lt;esc&gt;</span> to exit`;
+  elModeBadge.className = "badge mode-step";
+  elModeBadge.title = "Click or press Esc to return to Edit Mode";
+  elEditorWrapper.classList.add("hidden");
+  elStepperView.classList.add("active");
+
+  elBtnStart.disabled = true;
+  elBtnReset.disabled = false;
+
+  renderCurrentStep();
+}
+
+function exitStepMode() {
+  stopAutoPlay();
+  state.mode = "edit";
+  state.steps = [];
+  state.currentIndex = -1;
+  state.pendingInputPrompt = null;
+
+  elModeBadge.textContent = "EDIT MODE";
+  elModeBadge.className = "badge mode-edit";
+  elModeBadge.title = "Click to start stepping";
+  elEditorWrapper.classList.remove("hidden");
+  elStepperView.classList.remove("active");
+  elInputBar.classList.remove("visible");
+
+  elBtnStart.disabled = false;
+  elBtnBack.disabled = true;
+  elBtnStep.disabled = true;
+  elBtnAutoplay.disabled = true;
+  elBtnReset.disabled = true;
+
+  elStepCounter.textContent = "Ready";
+  elExplanation.className = "explanation-content";
+  elExplanation.innerHTML = `Edit your Python code above, then click <strong>Start Stepping</strong> to run it step-by-step.`;
+  elScopeBadge.textContent = "Global Frame";
+  syncEditorHighlight();
+}
+
+function renderCurrentStep() {
+  const rawLines = elTextarea.value.split(/\r?\n/);
+
+  // If we hit the end of recorded steps AND there is a pending input() call:
+  if (state.currentIndex >= state.steps.length && state.pendingInputPrompt !== null) {
+    renderInputWaitState(rawLines);
+    return;
+  }
+
+  elInputBar.classList.remove("visible");
+
+  const step = state.steps[state.currentIndex];
+  if (!step) return;
+
+  // Render code lines with active line highlight & Thonny expression focus
+  elStepperView.innerHTML = rawLines.map((lineText, idx) => {
+    const lineNumber = idx + 1;
+    const isActive = lineNumber === step.lineNum;
+    const lineClass = isActive
+      ? (step.isError ? "code-line error-line" : "code-line active-line")
+      : "code-line";
+    const highlighted = highlightPythonLine(lineText, isActive ? step.focus : null);
+    return `<div class="${lineClass}" id="step-line-${lineNumber}">
+      <span class="line-num">${isActive ? '<span class="line-arrow">&#9654;</span>' : ''}${lineNumber}</span>
+      <span class="line-code">${highlighted}</span>
+    </div>`;
+  }).join("");
+
+  // Scroll active line into view gently
+  const activeLineEl = document.getElementById(`step-line-${step.lineNum}`);
+  if (activeLineEl) {
+    activeLineEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  // Update explanation bar
+  const totalLabel = state.pendingInputPrompt !== null ? "?" : state.steps.length;
+  elStepCounter.textContent = `Step ${state.currentIndex + 1} / ${totalLabel}`;
+  elExplanation.className = "explanation-content" + (step.isError ? " is-error" : step.isDone ? " is-done" : "");
+  elExplanation.innerHTML = step.explanation;
+
+  // Update scope badge & variables watch table
+  elScopeBadge.textContent = step.scopeName;
+  renderVariablesTable(step.vars, step.changedVars, step.comparison);
+
+  // Update console output
+  elConsoleOutput.textContent = step.consoleText;
+  elConsoleOutput.scrollTop = elConsoleOutput.scrollHeight;
+
+  // Update button states
+  const atEnd = (state.currentIndex >= state.steps.length - 1) && (state.pendingInputPrompt === null);
+  elBtnBack.disabled = state.currentIndex <= 0;
+  elBtnStep.disabled = atEnd;
+  elBtnAutoplay.disabled = atEnd;
+
+  if (atEnd) {
+    stopAutoPlay();
+  }
+}
+
+function renderInputWaitState(rawLines) {
+  stopAutoPlay();
+  const lastStep = state.steps[state.steps.length - 1];
+  const promptText = state.pendingInputPrompt;
+
+  elStepCounter.textContent = `Input Needed`;
+  elExplanation.className = "explanation-content";
+  elExplanation.innerHTML = `Program paused on <code>input(${escapeHtml(JSON.stringify(promptText))})</code> — type a value in the console box on the bottom-right and press <strong>Enter</strong>.`;
+
+  elConsoleOutput.textContent = (lastStep ? lastStep.consoleText : "") + promptText;
+  elInputLabel.textContent = promptText ? promptText : "input():";
+  elInputField.value = "";
+  elInputBar.classList.add("visible");
+  elInputField.focus();
+
+  elBtnStep.disabled = true;
+  elBtnAutoplay.disabled = true;
+  elBtnBack.disabled = state.currentIndex <= 0;
+}
+
+function submitConsoleInput() {
+  if (state.pendingInputPrompt === null) return;
+  const userVal = elInputField.value;
+  state.providedInputs.push(userVal);
+  const resumeIndex = state.currentIndex;
+
+  const trace = buildExecutionTrace(elTextarea.value, state.providedInputs);
+  state.steps = trace.steps;
+  state.pendingInputPrompt = trace.pendingInputPrompt;
+  state.currentIndex = Math.min(resumeIndex, state.steps.length - 1);
+  renderCurrentStep();
+}
+
+function renderVariablesTable(vars, changedVars, comparison = null) {
+  const hasVars = vars && vars.length > 0;
+  if (!hasVars && !comparison) {
+    elVariablesContainer.innerHTML = `<div class="empty-state">No variables or comparisons evaluated yet.</div>`;
+    return;
+  }
+
+  let compRowHtml = "";
+  if (comparison) {
+    const boolStr = comparison.value ? "True" : "False";
+    const boolClass = comparison.value ? "var-val-true" : "var-val-false";
+    compRowHtml = `<tr class="var-row comparison-row">
+      <td>
+        <span class="comp-expr">${escapeHtml(comparison.expr)}</span>
+        <span class="var-scope">Comparison</span>
+      </td>
+      <td class="${boolClass}">${boolStr}</td>
+      <td><span class="var-type">Boolean</span></td>
+    </tr>`;
+  }
+
+  const changedSet = new Set(changedVars || []);
+  const rows = (vars || []).map(v => {
+    const pyType = getPyType(v.value);
+    const formatted = formatPyValue(v.value);
+    const valClass =
+      pyType === "str" ? "var-val-str" :
+      (pyType === "int" || pyType === "float") ? "var-val-num" :
+      pyType === "Boolean" ? (v.value ? "var-val-true" : "var-val-false") :
+      pyType === "list" ? "var-val-list" : "";
+
+    const isChanged = changedSet.has(v.name);
+    return `<tr class="var-row ${isChanged ? "changed" : ""}">
+      <td>
+        <span class="var-name">${escapeHtml(v.name)}</span>
+        ${v.scope !== "Global" ? `<span class="var-scope">${escapeHtml(v.scope)}</span>` : ""}
+      </td>
+      <td class="${valClass}">${escapeHtml(formatted)}</td>
+      <td><span class="var-type">${escapeHtml(pyType)}</span></td>
+    </tr>`;
+  }).join("");
+
+  elVariablesContainer.innerHTML = `
+    <table class="var-table">
+      <thead>
+        <tr>
+          <th>Variable / Comparison</th>
+          <th>Value</th>
+          <th>Type</th>
+        </tr>
+      </thead>
+      <tbody>${compRowHtml}${rows}</tbody>
+    </table>
+  `;
+}
+
+function stepForward() {
+  if (state.mode !== "step") return;
+  if (state.currentIndex < state.steps.length - 1) {
+    state.currentIndex++;
+    renderCurrentStep();
+  } else if (state.pendingInputPrompt !== null && state.currentIndex === state.steps.length - 1) {
+    state.currentIndex++;
+    renderCurrentStep();
+  }
+}
+
+function stepBackward() {
+  if (state.mode !== "step") return;
+  stopAutoPlay();
+  if (state.currentIndex > 0) {
+    state.currentIndex--;
+    renderCurrentStep();
+  }
+}
+
+function toggleAutoPlay() {
+  if (state.autoPlayTimer) {
+    stopAutoPlay();
+  } else {
+    elBtnAutoplay.innerHTML = "&#9208; Pause";
+    const delay = Number(elSpeedSlider.value);
+    state.autoPlayTimer = setInterval(() => {
+      stepForward();
+    }, delay);
+  }
+}
+
+function stopAutoPlay() {
+  if (state.autoPlayTimer) {
+    clearInterval(state.autoPlayTimer);
+    state.autoPlayTimer = null;
+  }
+  elBtnAutoplay.innerHTML = "&#9199; Auto-Play";
+}
+
+/**
+ * Downloads the student's current Python source code as a .py file.
+ */
+function downloadPythonCode() {
+  const preset = PRESETS[Number(elPresetSelect.value)];
+  const filename = preset && preset.filename ? preset.filename : "student_code.py";
+  const blob = new Blob([elTextarea.value], { type: "text/x-python;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * Handles Tab (indent line/block), Shift+Tab (unindent line/block),
+ * and Ctrl+/ or Cmd+/ (toggle # comments on line/block) in the editor.
+ */
+function handleEditorShortcuts(e) {
+  const isTab = e.key === "Tab";
+  const isToggleComment = (e.ctrlKey || e.metaKey) && e.key === "/";
+
+  if (!isTab && !isToggleComment) return;
+  e.preventDefault();
+
+  const val = elTextarea.value;
+  const selStart = elTextarea.selectionStart;
+  const selEnd = elTextarea.selectionEnd;
+
+  // Find start of first selected line and end of last selected line
+  const lineStart = val.lastIndexOf("\n", selStart - 1) + 1;
+  // If selection ends right at the start of a new line (and has length > 0), exclude that trailing empty line
+  const effectiveEnd = (selEnd > selStart && val[selEnd - 1] === "\n") ? selEnd - 1 : selEnd;
+  let lineEnd = val.indexOf("\n", effectiveEnd);
+  if (lineEnd === -1) lineEnd = val.length;
+
+  const block = val.slice(lineStart, lineEnd);
+  const lines = block.split("\n");
+  const isMultiLine = lines.length > 1 || selStart !== selEnd;
+
+  if (isTab && !e.shiftKey) {
+    // Single cursor with no selection: insert 4 spaces at cursor
+    if (selStart === selEnd) {
+      elTextarea.value = val.slice(0, selStart) + "    " + val.slice(selEnd);
+      elTextarea.selectionStart = elTextarea.selectionEnd = selStart + 4;
+    } else {
+      // Multi-line or block selection: indent every selected line by 4 spaces
+      const indentedBlock = lines.map(line => "    " + line).join("\n");
+      elTextarea.value = val.slice(0, lineStart) + indentedBlock + val.slice(lineEnd);
+      elTextarea.selectionStart = lineStart;
+      elTextarea.selectionEnd = lineStart + indentedBlock.length;
+    }
+  } else if (isTab && e.shiftKey) {
+    // Unindent current line or all selected lines by up to 4 spaces (or 1 tab)
+    let firstLineRemoved = 0;
+    let totalRemoved = 0;
+    const unindentedLines = lines.map((line, idx) => {
+      let removed = 0;
+      if (line.startsWith("\t")) {
+        removed = 1;
+      } else {
+        const match = line.match(/^ {1,4}/);
+        removed = match ? match[0].length : 0;
+      }
+      if (idx === 0) firstLineRemoved = removed;
+      totalRemoved += removed;
+      return line.slice(removed);
+    });
+
+    const newBlock = unindentedLines.join("\n");
+    elTextarea.value = val.slice(0, lineStart) + newBlock + val.slice(lineEnd);
+
+    if (selStart === selEnd) {
+      const newPos = Math.max(lineStart, selStart - firstLineRemoved);
+      elTextarea.selectionStart = elTextarea.selectionEnd = newPos;
+    } else {
+      elTextarea.selectionStart = lineStart;
+      elTextarea.selectionEnd = lineStart + newBlock.length;
+    }
+  } else if (isToggleComment) {
+    // Toggle Python '# ' comments across selected line(s)
+    const nonEmptyLines = lines.filter(l => l.trim().length > 0);
+    const allCommented = nonEmptyLines.length > 0 && nonEmptyLines.every(l => /^\s*#/.test(l));
+
+    const updatedLines = lines.map(line => {
+      if (line.trim().length === 0) return line;
+      if (allCommented) {
+        // Remove leading '# ' or '#' while preserving indentation
+        return line.replace(/^(\s*)#\s?/, "$1");
+      } else {
+        // Insert '# ' right after leading indentation
+        return line.replace(/^(\s*)/, "$1# ");
+      }
+    });
+
+    const newBlock = updatedLines.join("\n");
+    elTextarea.value = val.slice(0, lineStart) + newBlock + val.slice(lineEnd);
+
+    if (!isMultiLine) {
+      const diff = newBlock.length - block.length;
+      const newPos = Math.max(lineStart, selStart + diff);
+      elTextarea.selectionStart = elTextarea.selectionEnd = newPos;
+    } else {
+      elTextarea.selectionStart = lineStart;
+      elTextarea.selectionEnd = lineStart + newBlock.length;
+    }
+  }
+
+  syncEditorHighlight();
+}
+
+/* ============================================================================
+   6. EVENT LISTENERS & INITIALIZATION
+   ============================================================================ */
+
+elPresetSelect.addEventListener("change", (e) => {
+  loadPreset(Number(e.target.value));
+});
+
+elTextarea.addEventListener("input", syncEditorHighlight);
+elTextarea.addEventListener("keydown", handleEditorShortcuts);
+
+elModeBadge.addEventListener("click", () => {
+  if (state.mode === "step") {
+    exitStepMode();
+  } else {
+    startStepping();
+  }
+});
+
+elBtnStart.addEventListener("click", startStepping);
+elBtnStep.addEventListener("click", () => {
+  stopAutoPlay();
+  stepForward();
+});
+elBtnBack.addEventListener("click", stepBackward);
+elBtnAutoplay.addEventListener("click", toggleAutoPlay);
+elBtnReset.addEventListener("click", exitStepMode);
+elBtnSaveCode.addEventListener("click", downloadPythonCode);
+
+elSpeedSlider.addEventListener("input", () => {
+  if (state.autoPlayTimer) {
+    stopAutoPlay();
+    toggleAutoPlay();
+  }
+});
+
+elInputSubmit.addEventListener("click", submitConsoleInput);
+elInputField.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    submitConsoleInput();
+  }
+});
+
+// Keyboard shortcuts when in Step Mode
+document.addEventListener("keydown", (e) => {
+  if (state.mode !== "step") return;
+  if (document.activeElement === elInputField) return;
+
+  if (e.key === "ArrowRight" || e.key === " ") {
+    e.preventDefault();
+    stopAutoPlay();
+    stepForward();
+  } else if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    stepBackward();
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    exitStepMode();
+  }
+});
+
+// Initialize with first classroom example
+loadPreset(0);
+</script>
+</body>
+</html>
