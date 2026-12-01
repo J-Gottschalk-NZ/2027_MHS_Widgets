@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reading Python: Loops & Lists Interactive Quiz</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col selection:bg-indigo-200 selection:text-indigo-900">
+
+  <!-- Top Navigation / Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Python-inspired Badge Icon -->
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Reading Python</h1>
+          <p class="text-xs sm:text-sm text-slate-500 font-medium">Loops, Conditionals &amp; Lists</p>
+        </div>
+      </div>
+
+      <!-- Live Stats & Reset Button -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="headerStats" class="flex items-center gap-2 bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-700">
+          <span class="text-slate-500">Score:</span>
+          <span id="scoreDisplay" class="text-indigo-600 font-bold">0</span>
+          <span class="text-slate-400">/</span>
+          <span id="answeredDisplay" class="text-slate-600">0</span>
+        </div>
+
+        <button
+          id="restartBtnHeader"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 hover:border-slate-400 active:scale-95 transition-all shadow-xs cursor-pointer"
+          title="Generate a brand new randomized quiz"
+        >
+          <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>New Quiz</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="w-full bg-slate-200 h-1.5 overflow-hidden">
+      <div id="progressBar" class="bg-indigo-600 h-full transition-all duration-300 ease-out" style="width: 6.66%"></div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Active Quiz Card -->
+    <div id="quizContainer" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all">
+
+      <!-- Question Top Metadata Bar -->
+      <div class="px-5 sm:px-7 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span id="questionCounter" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+            Question 1 of 15
+          </span>
+          <span id="questionCategory" class="text-xs sm:text-sm font-medium text-slate-500">
+            List Total
+          </span>
+        </div>
+        <span class="text-xs font-medium text-slate-400">Trace the code carefully</span>
+      </div>
+
+      <!-- Question Body -->
+      <div class="p-5 sm:p-7 space-y-6">
+        <div>
+          <h2 id="questionPrompt" class="text-base sm:text-lg font-bold text-slate-900">
+            What is printed when this Python code runs?
+          </h2>
+        </div>
+
+        <!-- Code Editor Block -->
+        <div class="rounded-xl overflow-hidden bg-slate-900 border border-slate-800 shadow-inner">
+          <!-- Fake Window Title Bar -->
+          <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950/70 border-b border-slate-800">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+              <span class="ml-2 text-xs font-mono text-slate-400">trace_code.py</span>
+            </div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Python 3</span>
+          </div>
+
+          <!-- Line-Numbered Syntax Highlighted Code -->
+          <div class="p-4 sm:p-5 overflow-x-auto">
+            <table class="w-full border-collapse font-mono text-sm sm:text-base leading-relaxed">
+              <tbody id="codeLinesContainer">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Multiple Choice Options -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Select the exact console output:</span>
+          </div>
+          <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Feedback Banner (Hidden until answered) -->
+        <div id="feedbackBox" class="hidden rounded-xl p-4 sm:p-5 border transition-all">
+          <div class="flex items-start gap-3.5">
+            <div id="feedbackIcon" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5">
+              <!-- Icon injected dynamically -->
+            </div>
+            <div class="space-y-1 flex-1">
+              <h3 id="feedbackTitle" class="text-base font-bold"></h3>
+              <p id="feedbackMessage" class="text-sm leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Footer -->
+        <div class="pt-2 flex items-center justify-between border-t border-slate-100">
+          <p id="hintText" class="text-xs text-slate-400">
+            Tip: Track variable values line-by-line on paper if needed.
+          </p>
+          <button
+            id="nextBtn"
+            type="button"
+            class="hidden inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition-all shadow-sm cursor-pointer ml-auto"
+          >
+            <span id="nextBtnText">Next Question</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- End-of-Quiz Summary View (Hidden initially) -->
+    <div id="summaryContainer" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-6 sm:p-8 text-center border-b border-slate-200 bg-gradient-to-b from-indigo-50/70 to-white">
+        <div id="summaryBadge" class="w-16 h-16 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto mb-4 shadow-md">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Quiz Complete!</h2>
+        <p id="summarySubtitle" class="text-sm sm:text-base text-slate-600 mt-1.5 max-w-lg mx-auto">
+          Here is how you did on tracing Python loops and lists.
+        </p>
+
+        <!-- Score Metrics -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-md mx-auto mt-6">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-4">
+            <div id="finalScoreText" class="text-2xl sm:text-3xl font-extrabold text-indigo-600">0/15</div>
+            <div class="text-xs font-semibold text-slate-500 mt-0.5">Score</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-4">
+            <div id="finalPercentText" class="text-2xl sm:text-3xl font-extrabold text-slate-800">0%</div>
+            <div class="text-xs font-semibold text-slate-500 mt-0.5">Accuracy</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-4">
+            <div id="finalMissedCount" class="text-2xl sm:text-3xl font-extrabold text-amber-600">0</div>
+            <div class="text-xs font-semibold text-slate-500 mt-0.5">To Review</div>
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <button
+            id="restartBtnSummary"
+            type="button"
+            class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm sm:text-base font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition-all shadow-sm cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Generate New 15-Question Quiz</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Question-by-Question Review Breakdown -->
+      <div class="p-6 sm:p-8 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">Question Review &amp; Concept Breakdown</h3>
+          <span class="text-xs font-medium text-slate-500">All 15 Questions</span>
+        </div>
+        <div id="reviewList" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    /**
+     * Reading Python Quiz Engine
+     * Dynamically generates 15 randomized Python tracing questions (Types 1-11 + 4 Bonus questions)
+     * with tailored misconception-based distractors and student-friendly feedback.
+     */
+
+    // Word banks specified in requirements
+    const EXCLAIM_LIST = ["Go", "Yay", "Stop", "Oops", "Yes", "No"];
+    const FRUIT_LIST = ["apple", "banana", "cherry", "date", "fig", "grape", "orange"];
+    const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".split("");
+
+    // Encouraging feedback pool for correct answers
+    const POSITIVE_FEEDBACK = [
+      "Well done.",
+      "Correct.",
+      "Great job.",
+      "You got it.",
+      "Perfect."
+    ];
+
+    // Helper: Random integer between min and max (inclusive)
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // Helper: Pick a single random element from an array
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // Helper: Pick k distinct random elements from an array
+    function pickDistinct(arr, k) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, k);
+    }
+
+    // Helper: Fisher-Yates shuffle
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Helper: Ensure 4 unique string options are produced; if a collision ever occurs, safely pad with distinct plausible numbers/strings
+    function buildUniqueOptions(correctStr, distractorList, fallbackGenerator) {
+      const seen = new Set([String(correctStr)]);
+      const options = [{ text: String(correctStr), isCorrect: true }];
+
+      for (const d of distractorList) {
+        const val = String(d);
+        if (!seen.has(val)) {
+          seen.add(val);
+          options.push({ text: val, isCorrect: false });
+        }
+        if (options.length === 4) break;
+      }
+
+      let guard = 0;
+      while (options.length < 4 && guard < 30) {
+        guard++;
+        const fallback = String(fallbackGenerator(guard));
+        if (!seen.has(fallback)) {
+          seen.add(fallback);
+          options.push({ text: fallback, isCorrect: false });
+        }
+      }
+
+      return shuffle(options);
+    }
+
+    /**
+     * Question Generators for Types 1 through 11 + 4 Bonus Types
+     */
+
+    // Type 1: Total from a list
+    function generateType1() {
+      const [a, b, c] = pickDistinct([1, 2, 3, 4, 5, 6, 7, 8, 9], 3);
+      const total = a + b + c;
+      const code = [
+        `total = 0`,
+        `for n in [${a}, ${b}, ${c}]:`,
+        `    total = total + n`,
+        `print(total)`
+      ].join("\n");
+
+      const correct = String(total);
+      const distractors = [
+        String(c),
+        `${a}${b}${c}`,
+        `0`
+      ];
+
+      return {
+        typeId: "Type 1",
+        category: "Accumulating a List Total",
+        code,
+        options: buildUniqueOptions(correct, distractors, (g) => total + g),
+        wrongFeedback: `The value of 'total' is found by adding all the elements together (${a} + ${b} + ${c} = ${total}).`
+      };
+    }
+
+    // Type 2: While loop iteration (less than)
+    function generateType2() {
+      const start = randInt(0, 3);
+      const step = randInt(1, 3);
+      const limit = start + step * randInt(2, 4); // Guarantees exact hit or clean threshold
+      let x = start;
+      while (x < limit) {
+        x = x + step;
+      }
+
+      const code = [
+        `x = ${start}`,
+        `while x < ${limit}:`,
+        `    x = x + ${step}`,
+        `print(x)`
+      ].join("\n");
+
+      const correct = String(x);
+      const distractors = [
+        String(start),
+        String(x - 1),
+        String(x + 1)
+      ];
+
+      return {
+        typeId: "Type 2",
+        category: "While Loop (< Condition)",
+        code,
+        options: buildUniqueOptions(correct, distractors, (g) => x + g + 1),
+        wrongFeedback: `Once x reaches ${limit} the condition becomes False and the loop ends.`
+      };
+    }
+
+    // Type 3: Range & String
+    function generateType3() {
+      const word = pickRandom(EXCLAIM_LIST);
+      const count = randInt(2, 5);
+
+      const code = [
+        `for i in range(${count}):`,
+        `    print("${word}")`
+      ].join("\n");
+
+      const repeatLines = (n) => Array.from({ length: n }, () => word).join("\n");
+      const correct = repeatLines(count);
+      const distractors = [
+        repeatLines(count - 1),
+        repeatLines(count + 1),
+        `${word} ${count}`
+      ];
+
+      return {
+        typeId: "Type 3",
+        category: "For Loop with range() & String",
+        code,
+        options: buildUniqueOptions(correct, distractors, (g) => repeatLines(count + g + 1)),
+        wrongFeedback: `The loop repeats ${count} times, so the print statement is repeated ${count} times.`
+      };
+    }
+
+    // Type 4: While loop iteration (less than / equal to)
+    function generateType4() {
+      const start = randInt(1, 5);
+      const end = start + randInt(1, 3); // Runs at least twice (start and start+1)
+      const iterations = end - start + 1;
+
+      const buildSeq = (from, to) => {
+        const arr = [];
+        for (let i = from; i <= to; i++) arr.push(i);
+        return arr.join("\n");
+      };
+
+      const code = [
+        `n = ${start}`,
+        `while n <= ${end}:`,
+        `    print(n)`,
+        `    n = n + 1`
+      ].join("\n");
+
+      const correct = buildSeq(start, end);
+      const distractors = [
+        buildSeq(start, end + 1),
+        String(start),
+        String(end)
+      ];
+
+      return {
+        typeId: "Type 4",
+        category: "While Loop (<= Condition)",
+        code,
+        options: buildUniqueOptions(correct, distractors, (g) => buildSeq(start, end + g + 1)),
+        wrongFeedback: `When n <= ${end}, the loop iterates ${iterations} times.`
+      };
+    }
+
+    // Type 5: Range and for loop
+    function generateType5() {
+      const loops = randInt(2, 6);
+      const addVal = randInt(2, 9);
+      const finalX = loops * addVal;
+
+      const code = [
+        `x = 0`,
+        `for i in range(${loops}):`,
+        `    x = x + ${addVal}`,
+        `print(x)`
+      ].join("\n");
+
+      const correct = String(finalX);
+      const distractors = [
+        String(addVal),
+        String(loops),
+        String(loops + addVal)
+      ];
+
+      return {
+        typeId: "Type 5",
+        category: "Repeated Addition in range()",
+        code,
+        options: buildUniqueOptions(correct, distractors, (g) => finalX + g),
+        wrongFeedback: `The loop goes ${loops} times, adding ${addVal} each time.`
+      };
+    }
+
+    // Type 6: False While Loop
+    function generateType6() {
+      const limit = randInt(1, 5);
+      const start = limit + randInt(2, 5); // Ensures start > limit and start !== limit + 1
+      const step = randInt(1, 4);
+
+      const code = [
+        `x = ${start}`,
+        `while x < ${limit}:`,
+        `    x = x + ${step}`,
+        `print(x)`
+      ].join("\n");
+
+      const correct = String(start);
+      const distractors = [
+        String(limit),
+        String(limit - 1),
+        String(limit + 1)
+      ];
+
+      return {
+        typeId: "Type 6",
+        category: "False While Loop Condition",
+        code,
+        options: buildUniqueOptions(correct, distractors, (g) => start + step * g),
+        wrongFeedback: `The while loop is False so x is unchanged.`
+      };
+    }
+
+    // Type 7: Count and String
+    function generateType7() {
+      const fruits = pickDistinct(FRUIT_LIST, 4);
+      const inc = randInt(1, 5);
+      const totalCount = 4 * inc;
+
+      const code = [
+        `count = 0`,
+        `for item in ["${fruits[0]}", "${fruits[1]}", "${fruits[2]}", "${fruits[3]}"]:`,
+        `    count = count + ${inc}`,
+        `print(count)`
+      ].join("\n");
+
+      const correct = String(totalCount);
+      const distractors = [
+        String(inc),
+        `"${fruits[0]}" "${fruits[1]}" "${fruits[2]}" "${fruits[3]}"`,
+        `"${fruits.join("")}"`
+      ];
+
+      return {
+        typeId: "Type 7",
+        category: "Counting Items in a List",
+        code,
+        options: buildUniqueOptions(correct, distractors, (g) => totalCount + g),
+        wrongFeedback: `Count increases by ${inc} four times, once for each item in the list.`
+      };
+    }
+
+    // Type 8: True if statement
+    function generateType8() {
+      const xStart = randInt(1, 5);
+      const limit = xStart + randInt(2, 5);
+      let addVal = randInt(1, 6);
+      // Double check that x + addVal is not the same as limit
+      if (xStart + addVal === limit) {
+        addVal += 1;
+      }
+      const result = xStart + addVal;
+
+      const code = [
+        `x = ${xStart}`,
+        `if x < ${limit}:`,
+        `    x = x + ${addVal}`,
+        `print(x)`
+      ].join("\n");
+
+      const correct = String(result);
+      const distractors = [
+        String(xStart),
+        String(limit),
+        String(addVal)
+      ];
+
+      return {
+        typeId: "Type 8",
+        category: "True Conditional (if Statement)",
+        code,
+        options: buildUniqueOptions(correct, distractors, (g) => result + g),
+        wrongFeedback: `The if statement is True, so we need to add ${xStart} and ${addVal}.`
+      };
+    }
+
+    // Type 9: While loop and subtraction
+    function generateType9() {
+      const sub = randInt(1, 3);
+      const iterations = randInt(2, 4); // Guarantees loop goes at least twice
+      const start = sub * iterations; // Cleanly reaches 0 after `iterations` steps
+      let x = start;
+      let actualSteps = 0;
+      while (x > 0) {
+        x = x - sub;
+        actualSteps++;
+      }
+
+      const code = [
+        `x = ${start}`,
+        `while x > 0:`,
+        `    x = x - ${sub}`,
+        `print(x)`
+      ].join("\n");
+
+      const correct = String(x); // 0
+      const distractors = [
+        String(start),         // Thought while loop started off as False
+        String(start + sub),   // Misread > or added instead of subtracting
+        String(sub)            // Stopped after 1 subtraction or confused step with result
+      ];
+
+      return {
+        typeId: "Type 9",
+        category: "While Loop Countdown",
+        code,
+        options: buildUniqueOptions(correct, distractors, (g) => -sub * g),
+        wrongFeedback: `The loop goes ${actualSteps} times subtracting ${sub} each time.`
+      };
+    }
+
+    // Type 10: List concatenation
+    function generateType10() {
+      const len = randInt(2, 5);
+      const chosenLetters = pickDistinct(LETTERS, len);
+      const formattedList = chosenLetters.map(ch => `"${ch}"`).join(", ");
+
+      const code = [
+        `word = ""`,
+        `for letter in [${formattedList}]:`,
+        `    word = word + letter`,
+        `print(word)`
+      ].join("\n");
+
+      const correct = chosenLetters.join("");
+      const distractors = [
+        chosenLetters[0],
+        chosenLetters[chosenLetters.length - 1],
+        chosenLetters.join(" ")
+      ];
+
+      return {
+        typeId: "Type 10",
+        category: "String Concatenation in a Loop",
+        code,
+        options: buildUniqueOptions(correct, distractors, () => chosenLetters.slice().reverse().join("")),
+        wrongFeedback: `The list items are joined together without any spaces.`
+      };
+    }
+
+    // Type 11: List Iteration and final print
+    function generateType11() {
+      const nums = pickDistinct(Array.from({ length: 20 }, (_, i) => i + 1), 3);
+      const [a, b, c] = nums;
+
+      const code = [
+        `num = 0`,
+        `for i in [${a}, ${b}, ${c}]:`,
+        `    num = i`,
+        `print(num)`
+      ].join("\n");
+
+      const correct = String(c);
+      const distractors = [
+        String(a + b + c),
+        `${a}${b}${c}`,
+        `0`
+      ];
+
+      return {
+        typeId: "Type 11",
+        category: "Variable Reassignment in a Loop",
+        code,
+        options: buildUniqueOptions(correct, distractors, (g) => c + g),
+        wrongFeedback: `The value of num changes each time the code loops, ending with the last value of the list (${c}).`
+      };
+    }
+
+    // Bonus 1: range(start, stop) printing values
+    function generateBonus1() {
+      const start = randInt(1, 5);
+      const stop = start + randInt(3, 4); // Prints 3 or 4 numbers, stops before `stop`
+      const seq = (a, b) => {
+        const res = [];
+        for (let i = a; i < b; i++) res.push(i);
+        return res.join("\n");
+      };
+
+      const code = [
+        `for i in range(${start}, ${stop}):`,
+        `    print(i)`
+      ].join("\n");
+
+      const correct = seq(start, stop);
+      const distractors = [
+        seq(start, stop + 1), // Inclusive stop misconception
+        seq(0, stop),         // Starting from 0 misconception
+        `${start}\n${stop}`   // Printing only endpoints
+      ];
+
+      return {
+        typeId: "Bonus 1",
+        category: "Two-Argument range(start, stop)",
+        code,
+        options: buildUniqueOptions(correct, distractors, () => seq(start + 1, stop + 1)),
+        wrongFeedback: `range(${start}, ${stop}) starts at ${start} and stops right before ${stop}.`
+      };
+    }
+
+    // Bonus 2: While loop with >= operator
+    function generateBonus2() {
+      const step = randInt(2, 4);
+      const limit = randInt(1, 3);
+      const start = limit + step * 2; // Runs 3 times (at start, start-step, limit), then drops below limit
+      let x = start;
+      while (x >= limit) {
+        x = x - step;
+      }
+
+      const code = [
+        `x = ${start}`,
+        `while x >= ${limit}:`,
+        `    x = x - ${step}`,
+        `print(x)`
+      ].join("\n");
+
+      const correct = String(x);
+      const distractors = [
+        String(limit),          // Stopped when equal instead of running one more time
+        String(start),          // Thought loop was False
+        String(x + step)        // Off by one iteration
+      ];
+
+      return {
+        typeId: "Bonus 2",
+        category: "While Loop (>= Condition)",
+        code,
+        options: buildUniqueOptions(correct, distractors, (g) => x - g),
+        wrongFeedback: `Because the condition is >= ${limit}, the loop still runs when x equals ${limit}, leaving x at ${x}.`
+      };
+    }
+
+    // Bonus 3: Summing numbers from a range(start, stop)
+    function generateBonus3() {
+      const start = randInt(1, 3);
+      const stop = start + 3; // Adds 3 numbers: start, start+1, start+2
+      let total = 0;
+      const added = [];
+      for (let i = start; i < stop; i++) {
+        total += i;
+        added.push(i);
+      }
+
+      const code = [
+        `total = 0`,
+        `for n in range(${start}, ${stop}):`,
+        `    total = total + n`,
+        `print(total)`
+      ].join("\n");
+
+      const correct = String(total);
+      const distractors = [
+        String(total + stop),   // Included stop value
+        String(stop - 1),       // Printed last n instead of sum
+        String(stop - start)    // Counted iterations instead of summing n
+      ];
+
+      return {
+        typeId: "Bonus 3",
+        category: "Summing a range(start, stop)",
+        code,
+        options: buildUniqueOptions(correct, distractors, (g) => total + g + 1),
+        wrongFeedback: `range(${start}, ${stop}) gives ${added.join(", ")}, which add up to ${total}.`
+      };
+    }
+
+    // Bonus 4: Printing list items with string concatenation (no len() or indexing)
+    function generateBonus4() {
+      const fruits = pickDistinct(FRUIT_LIST, 3);
+      const prefix = pickRandom(["Eat ", "Yum: ", "Fruit: ", "I like "]);
+
+      const code = [
+        `for fruit in ["${fruits[0]}", "${fruits[1]}", "${fruits[2]}"]:`,
+        `    print("${prefix}" + fruit)`
+      ].join("\n");
+
+      const correct = fruits.map(f => `${prefix}${f}`).join("\n");
+      const distractors = [
+        `${prefix}${fruits.join(" ")}`,
+        `${prefix}${fruits[0]}\n${fruits[1]}\n${fruits[2]}`,
+        fruits.join("\n")
+      ];
+
+      return {
+        typeId: "Bonus 4",
+        category: "Looping Over a List with String +",
+        code,
+        options: buildUniqueOptions(correct, distractors, () => `${prefix}${fruits[2]}`),
+        wrongFeedback: `The loop runs once for each fruit in the list, printing "${prefix}" joined with that fruit on its own line.`
+      };
+    }
+
+    /**
+     * Syntax Highlighter for Python Code Lines
+     */
+    function highlightPythonLine(line) {
+      // Escape HTML first
+      let escaped = line
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+      // Tokenize strings, keywords, builtins, numbers, and operators cleanly
+      const tokenRegex = /("[^"]*"|'[^']*')|\b(for|in|while|if|else|elif|and|or|not|True|False)\b|\b(print|range)\b|\b(\d+)\b/g;
+
+      return escaped.replace(tokenRegex, (match, strLit, keyword, builtin, num) => {
+        if (strLit) return `<span class="text-emerald-400">${strLit}</span>`;
+        if (keyword) return `<span class="text-purple-400 font-semibold">${keyword}</span>`;
+        if (builtin) return `<span class="text-sky-400">${builtin}</span>`;
+        if (num) return `<span class="text-amber-300">${num}</span>`;
+        return match;
+      });
+    }
+
+    /**
+     * Quiz State & Controller
+     */
+    let quizQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answeredCount = 0;
+    let userResults = [];
+    let currentQuestionAnswered = false;
+
+    // DOM References
+    const quizContainer = document.getElementById("quizContainer");
+    const summaryContainer = document.getElementById("summaryContainer");
+    const questionCounter = document.getElementById("questionCounter");
+    const questionCategory = document.getElementById("questionCategory");
+    const codeLinesContainer = document.getElementById("codeLinesContainer");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const feedbackIcon = document.getElementById("feedbackIcon");
+    const feedbackTitle = document.getElementById("feedbackTitle");
+    const feedbackMessage = document.getElementById("feedbackMessage");
+    const nextBtn = document.getElementById("nextBtn");
+    const nextBtnText = document.getElementById("nextBtnText");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const answeredDisplay = document.getElementById("answeredDisplay");
+    const progressBar = document.getElementById("progressBar");
+
+    function createFullQuiz() {
+      const generators = [
+        generateType1,
+        generateType2,
+        generateType3,
+        generateType4,
+        generateType5,
+        generateType6,
+        generateType7,
+        generateType8,
+        generateType9,
+        generateType10,
+        generateType11,
+        generateBonus1,
+        generateBonus2,
+        generateBonus3,
+        generateBonus4
+      ];
+
+      const generated = generators.map(fn => fn());
+      return shuffle(generated);
+    }
+
+    function startNewQuiz() {
+      quizQuestions = createFullQuiz();
+      currentIndex = 0;
+      score = 0;
+      answeredCount = 0;
+      userResults = [];
+      currentQuestionAnswered = false;
+
+      updateHeaderStats();
+      summaryContainer.classList.add("hidden");
+      quizContainer.classList.remove("hidden");
+      renderCurrentQuestion();
+    }
+
+    function updateHeaderStats() {
+      scoreDisplay.textContent = score;
+      answeredDisplay.textContent = answeredCount;
+      const progressPct = ((currentIndex + (currentQuestionAnswered ? 1 : 0)) / quizQuestions.length) * 100;
+      progressBar.style.width = `${Math.max(6.66, progressPct)}%`;
+    }
+
+    function renderCurrentQuestion() {
+      currentQuestionAnswered = false;
+      const q = quizQuestions[currentIndex];
+
+      // Update Metadata & Progress
+      questionCounter.textContent = `Question ${currentIndex + 1} of ${quizQuestions.length}`;
+      questionCategory.textContent = q.category;
+      updateHeaderStats();
+
+      // Render Line-Numbered Python Code
+      const lines = q.code.split("\n");
+      codeLinesContainer.innerHTML = lines
+        .map((line, idx) => {
+          const highlighted = highlightPythonLine(line);
+          return `
+            <tr class="hover:bg-slate-800/40 transition-colors">
+              <td class="select-none pr-4 text-right text-slate-600 text-xs sm:text-sm w-8 align-top">${idx + 1}</td>
+              <td class="text-slate-100 whitespace-pre">${highlighted}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      // Reset Feedback & Next Button
+      feedbackBox.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+      nextBtnText.textContent = currentIndex === quizQuestions.length - 1 ? "View Summary" : "Next Question";
+
+      // Render Multiple Choice Cards
+      const optionLabels = ["A", "B", "C", "D"];
+      optionsContainer.innerHTML = "";
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.index = idx;
+        btn.className = [
+          "option-btn group w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-slate-200 bg-white",
+          "hover:border-indigo-400 hover:bg-indigo-50/40 active:scale-[0.99] transition-all cursor-pointer",
+          "flex items-start gap-3 shadow-2xs"
+        ].join(" ");
+
+        btn.innerHTML = `
+          <span class="option-badge w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-indigo-100 text-slate-600 group-hover:text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+            ${optionLabels[idx]}
+          </span>
+          <pre class="font-mono text-sm sm:text-base text-slate-800 whitespace-pre-wrap break-words leading-snug flex-1 m-0">${escapeHtml(opt.text)}</pre>
+        `;
+
+        btn.addEventListener("click", () => handleAnswerSelect(idx));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function handleAnswerSelect(selectedIndex) {
+      if (currentQuestionAnswered) return;
+      currentQuestionAnswered = true;
+      answeredCount++;
+
+      const q = quizQuestions[currentIndex];
+      const chosenOption = q.options[selectedIndex];
+      const correctOption = q.options.find(o => o.isCorrect);
+      const isCorrect = chosenOption.isCorrect;
+
+      if (isCorrect) {
+        score++;
+      }
+
+      // Record result for end-of-quiz summary
+      userResults.push({
+        questionNumber: currentIndex + 1,
+        typeId: q.typeId,
+        category: q.category,
+        code: q.code,
+        isCorrect,
+        selectedAnswer: chosenOption.text,
+        correctAnswer: correctOption.text,
+        explanation: q.wrongFeedback
+      });
+
+      // Style all option buttons
+      const allButtons = optionsContainer.querySelectorAll(".option-btn");
+      allButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove("hover:border-indigo-400", "hover:bg-indigo-50/40", "cursor-pointer");
+        btn.classList.add("cursor-default");
+
+        const opt = q.options[idx];
+        const badge = btn.querySelector(".option-badge");
+
+        if (opt.isCorrect) {
+          btn.classList.remove("border-slate-200", "bg-white");
+          btn.classList.add("border-emerald-500", "bg-emerald-50/80");
+          badge.classList.remove("bg-slate-100", "text-slate-600");
+          badge.classList.add("bg-emerald-600", "text-white");
+          badge.innerHTML = `
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          `;
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.classList.remove("border-slate-200", "bg-white");
+          btn.classList.add("border-rose-500", "bg-rose-50/80");
+          badge.classList.remove("bg-slate-100", "text-slate-600");
+          badge.classList.add("bg-rose-600", "text-white");
+          badge.innerHTML = `
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          `;
+        } else {
+          btn.classList.add("opacity-55");
+        }
+      });
+
+      // Display tailored feedback
+      feedbackBox.classList.remove("hidden", "bg-emerald-50", "border-emerald-200", "bg-amber-50", "border-amber-200");
+
+      if (isCorrect) {
+        const praise = pickRandom(POSITIVE_FEEDBACK);
+        feedbackBox.classList.add("bg-emerald-50", "border-emerald-200");
+        feedbackIcon.className = "w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-emerald-600 text-white";
+        feedbackIcon.innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        `;
+        feedbackTitle.className = "text-base font-bold text-emerald-900";
+        feedbackTitle.textContent = praise;
+        feedbackMessage.className = "text-sm leading-relaxed text-emerald-800";
+        feedbackMessage.textContent = q.wrongFeedback;
+      } else {
+        feedbackBox.classList.add("bg-amber-50", "border-amber-200");
+        feedbackIcon.className = "w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-amber-500 text-white";
+        feedbackIcon.innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+        `;
+        feedbackTitle.className = "text-base font-bold text-amber-950";
+        feedbackTitle.textContent = "Not quite — let's trace why:";
+        feedbackMessage.className = "text-sm leading-relaxed text-amber-900 font-medium";
+        feedbackMessage.textContent = q.wrongFeedback;
+      }
+
+      updateHeaderStats();
+      nextBtn.classList.remove("hidden");
+    }
+
+    function showSummary() {
+      quizContainer.classList.add("hidden");
+      summaryContainer.classList.remove("hidden");
+      progressBar.style.width = "100%";
+
+      const total = quizQuestions.length;
+      const pct = Math.round((score / total) * 100);
+      const missed = total - score;
+
+      document.getElementById("finalScoreText").textContent = `${score}/${total}`;
+      document.getElementById("finalPercentText").textContent = `${pct}%`;
+      document.getElementById("finalMissedCount").textContent = missed;
+
+      const subtitle = document.getElementById("summarySubtitle");
+      if (pct === 100) {
+        subtitle.textContent = "Flawless score! You traced every single loop and list accurately.";
+      } else if (pct >= 80) {
+        subtitle.textContent = "Strong work! Review any missed questions below to master the remaining patterns.";
+      } else {
+        subtitle.textContent = "Good practice! Check the explanations below and try a fresh quiz to build confidence.";
+      }
+
+      const reviewList = document.getElementById("reviewList");
+      reviewList.innerHTML = userResults
+        .map(item => {
+          const statusClasses = item.isCorrect
+            ? "border-emerald-200 bg-emerald-50/40"
+            : "border-rose-200 bg-rose-50/40";
+          const pillClasses = item.isCorrect
+            ? "bg-emerald-100 text-emerald-800"
+            : "bg-rose-100 text-rose-800";
+          const statusText = item.isCorrect ? "Correct" : "Missed";
+
+          return `
+            <div class="rounded-xl border ${statusClasses} p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-slate-500">Q${item.questionNumber}</span>
+                  <span class="text-sm font-bold text-slate-900">${item.category}</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${pillClasses}">${statusText}</span>
+              </div>
+
+              <pre class="bg-slate-900 text-slate-100 font-mono text-xs sm:text-sm p-3 rounded-lg overflow-x-auto leading-relaxed">${escapeHtml(item.code)}</pre>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div class="bg-white border border-slate-200 rounded-lg p-2.5">
+                  <span class="font-semibold text-slate-500 block mb-1">Your Answer:</span>
+                  <pre class="font-mono text-slate-800 whitespace-pre-wrap m-0">${escapeHtml(item.selectedAnswer)}</pre>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-lg p-2.5">
+                  <span class="font-semibold text-slate-500 block mb-1">Correct Output:</span>
+                  <pre class="font-mono text-emerald-700 font-semibold whitespace-pre-wrap m-0">${escapeHtml(item.correctAnswer)}</pre>
+                </div>
+              </div>
+
+              <p class="text-xs sm:text-sm text-slate-700 bg-white/80 border border-slate-200/80 rounded-lg p-2.5">
+                <span class="font-bold text-slate-900">Explanation:</span> ${escapeHtml(item.explanation)}
+              </p>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // Event Listeners
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < quizQuestions.length - 1) {
+        currentIndex++;
+        renderCurrentQuestion();
+      } else {
+        showSummary();
+      }
+    });
+
+    document.getElementById("restartBtnHeader").addEventListener("click", startNewQuiz);
+    document.getElementById("restartBtnSummary").addEventListener("click", startNewQuiz);
+
+    // Initialize quiz on page load
+    window.addEventListener("DOMContentLoaded", startNewQuiz);
+  </script>
+</body>
+</html>
