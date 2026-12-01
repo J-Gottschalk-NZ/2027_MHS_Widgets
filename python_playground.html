@@ -334,10 +334,11 @@
     <div class="toolbar-group">
       <select id="starter-select" title="Load an example snippet">
         <option value="">Load Example...</option>
-        <option value="hello">1. Variables & Print</option>
-        <option value="loops">2. Loops & Math</option>
-        <option value="conditionals">3. If / Else Logic</option>
-        <option value="lists">4. Lists & Iteration</option>
+        <option value="print_input">1. Print and Input</option>
+        <option value="variables_math">2. Variables - Basic Math</option>
+        <option value="conditions">3. Conditions - If / elif / else</option>
+        <option value="basic_while">4. Basic While</option>
+        <option value="for_loop_list">5. For Loop (with list)</option>
       </select>
       <button id="btn-copy" title="Copy code to clipboard">📋 Copy</button>
       <button id="btn-download" title="Download as .py file">⬇ Download .py</button>
@@ -420,46 +421,38 @@
      * 1. STARTER SNIPPETS & LOCAL STORAGE
      *****************************************************************/
     const EXAMPLES = {
-      hello: `# Welcome to Python!
-# Try clicking "Run" or "Step Through" above.
+      print_input: `print("Hello World!")
 
-name = "Alex"
-age = 19
-next_year = age + 1
+place = input("Where are you? ")
+my_int = int(input("Enter an integer: "))
+my_float = float(input("Enter a number: "))
 
-print("Hello,", name)
-print("Next year you will be", next_year)`,
+print(place, my_int, my_float)`,
 
-      loops: `# Counting down with a loop
-total = 0
+      variables_math: `score = 5
+score = score + 10
+print(score)`,
 
-for number in range(1, 6):
-    total = total + number
-    print("Added", number, "-> total is now", total)
+      conditions: `health = int(input("What is your health? "))
 
-print("Final total:", total)`,
-
-      conditionals: `# Checking temperature
-temperature = 24
-
-if temperature > 28:
-    weather = "Hot"
-elif temperature >= 18:
-    weather = "Pleasant"
+if health > 1:
+    print("You are alive")
+elif health == 1:
+    print("you are almost dead...")
 else:
-    weather = "Chilly"
+    print("Sorry - game over")`,
 
-print("Today feels:", weather)`,
+      basic_while: `health = 20
 
-      lists: `# Working with a list of scores
-scores = [72, 85, 91, 68]
-highest = scores[0]
+while health > 0:
+    health = health - 5
+    print("Your health is", health)
 
-for s in scores:
-    if s > highest:
-        highest = s
+print("Sorry - game over")`,
 
-print("Highest score:", highest)`
+      for_loop_list: `names = ["Steve", "Bob", "Alice"]
+for name in names:
+    print("Hello, " + name)`
     };
 
     const STORAGE_KEY = "intro_python_playground_code_v1";
@@ -678,7 +671,7 @@ json.dumps({
       const savedCode = localStorage.getItem(STORAGE_KEY);
 
       editor = monaco.editor.create(document.getElementById("editor-container"), {
-        value: savedCode !== null ? savedCode : EXAMPLES.hello,
+        value: savedCode !== null ? savedCode : EXAMPLES.print_input,
         language: "python",
         theme: "pycharm-darcula",
         fontSize: 15,
@@ -1007,7 +1000,7 @@ json.dumps({
     // Reset Code
     document.getElementById("btn-reset").addEventListener("click", () => {
       if (confirm("Reset editor back to the starting code?")) {
-        editor.setValue(EXAMPLES.hello);
+        editor.setValue(EXAMPLES.print_input);
         exitStepMode(true);
         consoleEl.innerHTML = "";
       }
