@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intro to Python Playground</title>
+  <style>
+    :root {
+      --bg-dark: #1e1f22;
+      --bg-panel: #2b2d30;
+      --bg-header: #313335;
+      --border: #393b40;
+      --text-main: #bcbec4;
+      --text-bright: #ffffff;
+      --accent-green: #499c54;
+      --accent-green-hover: #3d8547;
+      --accent-blue: #3574f0;
+      --accent-blue-hover: #2b60c9;
+      --accent-red: #c75450;
+      --accent-amber: #d9a343;
+      --highlight-line: rgba(53, 116, 240, 0.28);
+      --error-line: rgba(199, 84, 80, 0.32);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Toolbar */
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text-bright);
+      font-size: 15px;
+    }
+
+    .status-badge {
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: #3c3f41;
+      color: #a9b7c6;
+    }
+    .status-badge.ready { background: rgba(73, 156, 84, 0.2); color: #6aab73; }
+    .status-badge.running { background: rgba(217, 163, 67, 0.2); color: #e5b567; }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    button, select {
+      background: #3c3f41;
+      color: var(--text-bright);
+      border: 1px solid #4e5254;
+      border-radius: 5px;
+      padding: 6px 11px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s;
+    }
+
+    button:hover:not(:disabled), select:hover { background: #4c5052; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    button.btn-run {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      font-weight: 600;
+    }
+    button.btn-run:hover:not(:disabled) { background: var(--accent-green-hover); }
+
+    button.btn-step {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      font-weight: 600;
+    }
+    button.btn-step:hover:not(:disabled) { background: var(--accent-blue-hover); }
+
+    button.btn-stop {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      font-weight: 600;
+    }
+
+    /* Stepper Bar (Thonny Style) */
+    #stepper-bar {
+      display: none;
+      background: #252c38;
+      border-bottom: 1px solid #38465e;
+      padding: 7px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    #stepper-bar.active { display: flex; }
+
+    .stepper-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-counter {
+      font-size: 13px;
+      color: #a8c7fa;
+      font-weight: 600;
+      min-width: 110px;
+      text-align: center;
+    }
+
+    /* Main Split Workspace */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      overflow: hidden;
+    }
+
+    @media (max-width: 850px) {
+      main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-right: 1px solid var(--border);
+    }
+
+    .pane-header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #8c8f94;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #editor-container {
+      flex: 1;
+      width: 100%;
+    }
+
+    /* Right Side: Console + Variable Inspector */
+    .right-pane {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-dark);
+    }
+
+    #console-section {
+      flex: 1.2;
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    #console-output {
+      flex: 1;
+      padding: 12px;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.5;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .log-stdout { color: #dfe1e5; }
+    .log-stderr { color: #f75464; }
+    .log-hint {
+      display: block;
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: rgba(217, 163, 67, 0.14);
+      border-left: 3px solid var(--accent-amber);
+      color: #f0c674;
+      border-radius: 3px;
+    }
+    .log-system { color: #7a7e85; font-style: italic; }
+
+    /* Inline Input Prompt */
+    #input-bar {
+      display: none;
+      padding: 8px 12px;
+      background: #2b2d30;
+      border-top: 1px solid var(--accent-blue);
+      gap: 8px;
+      align-items: center;
+    }
+    #input-bar.active { display: flex; }
+    #input-prompt-label {
+      color: #6aab73;
+      font-family: monospace;
+      font-size: 13px;
+    }
+    #input-field {
+      flex: 1;
+      background: #1e1f22;
+      border: 1px solid #4e5254;
+      color: #fff;
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 13px;
+    }
+
+    /* Variables Table (Thonny Style) */
+    #variables-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #232528;
+    }
+
+    .table-wrapper {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 7px 12px;
+      background: #2b2d30;
+      color: #9da0a6;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 6px 12px;
+      border-bottom: 1px solid #2f3136;
+      color: #dfe1e5;
+    }
+
+    tr.var-changed {
+      background: rgba(73, 156, 84, 0.22);
+      transition: background 0.4s;
+    }
+
+    .type-pill {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #393b40;
+      color: #cf8e6d;
+    }
+
+    /* Monaco Line Highlights */
+    .active-step-line { background: var(--highlight-line); }
+    .active-step-glyph {
+      background: var(--accent-blue);
+      width: 4px !important;
+      margin-left: 3px;
+    }
+    .error-step-line { background: var(--error-line); }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #3574f0;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 999;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span>🐍 Python Playground</span>
+      <span id="py-status" class="status-badge">Loading Python...</span>
+    </div>
+
+    <div class="toolbar-group">
+      <button id="btn-run" class="btn-run" disabled title="Run full program (Ctrl+Enter)">▶ Run</button>
+      <button id="btn-step" class="btn-step" disabled title="Step through line by line (Thonny style)">👣 Step Through</button>
+      <button id="btn-stop" class="btn-stop" style="display:none;">⏹ Stop</button>
+    </div>
+
+    <div class="toolbar-group">
+      <select id="starter-select" title="Load an example snippet">
+        <option value="">Load Example...</option>
+        <option value="hello">1. Variables & Print</option>
+        <option value="loops">2. Loops & Math</option>
+        <option value="conditionals">3. If / Else Logic</option>
+        <option value="lists">4. Lists & Iteration</option>
+      </select>
+      <button id="btn-copy" title="Copy code to clipboard">📋 Copy</button>
+      <button id="btn-download" title="Download as .py file">⬇ Download .py</button>
+      <button id="btn-import" title="Open a .py file from your computer">⬆ Import .py</button>
+      <input type="file" id="file-input" accept=".py,.txt" style="display:none;" />
+      <button id="btn-reset" title="Reset editor to default starter code">↺ Reset</button>
+    </div>
+  </header>
+
+  <!-- Thonny-Style Stepper Controls -->
+  <div id="stepper-bar">
+    <div class="stepper-controls">
+      <button id="step-first" title="First step">⏮</button>
+      <button id="step-prev" title="Step back">◀ Back</button>
+      <span id="step-counter" class="step-counter">Step 1 / 1</span>
+      <button id="step-next" title="Step forward">Next ▶</button>
+      <button id="step-last" title="Last step">⏭</button>
+    </div>
+    <div style="font-size: 12px; color: #9da0a6;">
+      Watch the blue highlight in the editor and the <strong>Variables</strong> table on the right.
+    </div>
+    <button id="step-exit">✕ Exit Step Mode</button>
+  </div>
+
+  <main>
+    <!-- Left: Monaco Editor -->
+    <section class="pane">
+      <div class="pane-header">
+        <span>main.py</span>
+        <span style="font-weight:400; text-transform:none;">Tab: Indent • Shift+Tab: Unindent • Ctrl+/: Comment</span>
+      </div>
+      <div id="editor-container"></div>
+    </section>
+
+    <!-- Right: Output Console + Live Variables -->
+    <section class="right-pane">
+      <div id="console-section">
+        <div class="pane-header">
+          <span>Console Output</span>
+          <button id="btn-clear-console" style="padding:2px 7px; font-size:11px;">Clear</button>
+        </div>
+        <div id="console-output"></div>
+        <div id="input-bar">
+          <span id="input-prompt-label">Input:</span>
+          <input type="text" id="input-field" placeholder="Type answer and press Enter..." />
+          <button id="input-submit" class="btn-run" style="padding:4px 10px;">Enter</button>
+        </div>
+      </div>
+
+      <div id="variables-section">
+        <div class="pane-header">
+          <span>Variables (Live Inspector)</span>
+          <span id="var-mode-label" style="font-weight:400; text-transform:none;">Shows variables after run or during steps</span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 30%;">Name</th>
+                <th style="width: 48%;">Value</th>
+                <th style="width: 22%;">Type</th>
+              </tr>
+            </thead>
+            <tbody id="variables-body">
+              <tr><td colspan="3" style="color:#7a7e85; font-style:italic;">Run or Step through code to inspect variables...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast">Copied!</div>
+
+  <!-- Load Monaco Editor via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+
+  <script>
+    /*****************************************************************
+     * 1. STARTER SNIPPETS & LOCAL STORAGE
+     *****************************************************************/
+    const EXAMPLES = {
+      hello: `# Welcome to Python!
+# Try clicking "Run" or "Step Through" above.
+
+name = "Alex"
+age = 19
+next_year = age + 1
+
+print("Hello,", name)
+print("Next year you will be", next_year)`,
+
+      loops: `# Counting down with a loop
+total = 0
+
+for number in range(1, 6):
+    total = total + number
+    print("Added", number, "-> total is now", total)
+
+print("Final total:", total)`,
+
+      conditionals: `# Checking temperature
+temperature = 24
+
+if temperature > 28:
+    weather = "Hot"
+elif temperature >= 18:
+    weather = "Pleasant"
+else:
+    weather = "Chilly"
+
+print("Today feels:", weather)`,
+
+      lists: `# Working with a list of scores
+scores = [72, 85, 91, 68]
+highest = scores[0]
+
+for s in scores:
+    if s > highest:
+        highest = s
+
+print("Highest score:", highest)`
+    };
+
+    const STORAGE_KEY = "intro_python_playground_code_v1";
+    let editor = null;
+    let currentDecorations = [];
+
+    /*****************************************************************
+     * 2. PYODIDE WEB WORKER (PREVENTS INFINITE LOOP FREEZES)
+     *****************************************************************/
+    const workerCode = `
+      importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js");
+
+      let pyodide = null;
+
+      async function init() {
+        pyodide = await loadPyodide();
+        self.postMessage({ type: "ready" });
+      }
+      init();
+
+      self.onmessage = async (event) => {
+        const { type, code, inputs } = event.data;
+        if (!pyodide) return;
+
+        // Setup Python environment with custom input() queue & tracer
+        pyodide.globals.set("_js_inputs", pyodide.toPy(inputs || []));
+        pyodide.globals.set("_user_code", code);
+
+        if (type === "run") {
+          try {
+            const resultJson = await pyodide.runPythonAsync(\`
+import sys, io, json
+
+_stdout_buf = io.StringIO()
+_stderr_buf = io.StringIO()
+sys.stdout = _stdout_buf
+sys.stderr = _stderr_buf
+
+_input_iter = iter(_js_inputs)
+def _custom_input(prompt=""):
+    if prompt:
+        print(prompt, end="")
+    try:
+        val = next(_input_iter)
+        print(val)
+        return val
+    except StopIteration:
+        raise EOFError("NEED_INPUT:" + str(prompt))
+
+_user_ns = {"__name__": "__main__", "input": _custom_input}
+_error_info = None
+
+try:
+    exec(compile(_user_code, "<student_code>", "exec"), _user_ns)
+except EOFError as e:
+    if str(e).startswith("NEED_INPUT:"):
+        _error_info = {"need_input": True, "prompt": str(e)[11:]}
+    else:
+        import traceback
+        _error_info = {"traceback": traceback.format_exc()}
+except Exception:
+    import traceback
+    _error_info = {"traceback": traceback.format_exc()}
+
+_vars = []
+for k, v in _user_ns.items():
+    if not k.startswith("__") and k != "input" and not callable(v) and type(v).__name__ != "module":
+        _vars.append({"name": k, "value": repr(v), "type": type(v).__name__})
+
+json.dumps({
+    "stdout": _stdout_buf.getvalue(),
+    "error": _error_info,
+    "vars": _vars
+})
+            \`);
+            self.postMessage({ type: "run_result", payload: JSON.parse(resultJson) });
+          } catch (err) {
+            self.postMessage({ type: "run_result", payload: { stdout: "", error: { traceback: String(err) }, vars: [] } });
+          }
+        }
+
+        if (type === "trace") {
+          try {
+            const traceJson = await pyodide.runPythonAsync(\`
+import sys, io, json, traceback
+
+_stdout_buf = io.StringIO()
+sys.stdout = _stdout_buf
+
+_input_iter = iter(_js_inputs)
+def _custom_input(prompt=""):
+    if prompt:
+        print(prompt, end="")
+    try:
+        val = next(_input_iter)
+        print(val)
+        return val
+    except StopIteration:
+        raise EOFError("NEED_INPUT:" + str(prompt))
+
+_steps = []
+_MAX_STEPS = 400
+
+def _capture_vars(frame_locals):
+    out = []
+    for k, v in frame_locals.items():
+        if not k.startswith("__") and k != "input" and not callable(v) and type(v).__name__ != "module":
+            out.append({"name": k, "value": repr(v), "type": type(v).__name__})
+    return out
+
+def _tracer(frame, event, arg):
+    if frame.f_code.co_filename != "<student_code>":
+        return _tracer
+    if event == "line":
+        if len(_steps) >= _MAX_STEPS:
+            raise RuntimeError("Step limit reached (400 steps). Check for an infinite loop!")
+        _steps.append({
+            "line": frame.f_lineno,
+            "stdout": _stdout_buf.getvalue(),
+            "vars": _capture_vars(frame.f_locals)
+        })
+    return _tracer
+
+_user_ns = {"__name__": "__main__", "input": _custom_input}
+_error_info = None
+
+sys.settrace(_tracer)
+try:
+    exec(compile(_user_code, "<student_code>", "exec"), _user_ns)
+except EOFError as e:
+    if str(e).startswith("NEED_INPUT:"):
+        _error_info = {"need_input": True, "prompt": str(e)[11:]}
+    else:
+        _error_info = {"traceback": traceback.format_exc()}
+except Exception:
+    _error_info = {"traceback": traceback.format_exc()}
+finally:
+    sys.settrace(None)
+
+# Record final state after last line executes
+if not _error_info:
+    _steps.append({
+        "line": None,
+        "stdout": _stdout_buf.getvalue(),
+        "vars": _capture_vars(_user_ns)
+    })
+
+json.dumps({
+    "steps": _steps,
+    "error": _error_info
+})
+            \`);
+            self.postMessage({ type: "trace_result", payload: JSON.parse(traceJson) });
+          } catch (err) {
+            self.postMessage({ type: "trace_result", payload: { steps: [], error: { traceback: String(err) } } });
+          }
+        }
+      };
+    `;
+
+    let worker = null;
+    let isPythonReady = false;
+    let pendingMode = "run";
+    let collectedInputs = [];
+    let traceSteps = [];
+    let currentStepIdx = 0;
+
+    function createWorker() {
+      if (worker) worker.terminate();
+      const blob = new Blob([workerCode], { type: "application/javascript" });
+      worker = new Worker(URL.createObjectURL(blob));
+
+      worker.onmessage = (e) => {
+        const { type, payload } = e.data;
+        if (type === "ready") {
+          isPythonReady = true;
+          setStatus("Python Ready", "ready");
+          setRunningState(false);
+        } else if (type === "run_result") {
+          handleRunResult(payload);
+        } else if (type === "trace_result") {
+          handleTraceResult(payload);
+        }
+      };
+    }
+
+    createWorker();
+
+    /*****************************************************************
+     * 3. MONACO EDITOR SETUP (PYCHARM DARCULA THEME)
+     *****************************************************************/
+    require.config({ paths: { vs: "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs" } });
+
+    require(["vs/editor/editor.main"], function () {
+      // Custom PyCharm Darcula-inspired theme
+      monaco.editor.defineTheme("pycharm-darcula", {
+        base: "vs-dark",
+        inherit: true,
+        rules: [
+          { token: "keyword", foreground: "cf8e6d", fontStyle: "bold" },
+          { token: "string", foreground: "6aab73" },
+          { token: "number", foreground: "2aacb8" },
+          { token: "comment", foreground: "7a7e85", fontStyle: "italic" },
+          { token: "identifier", foreground: "bcbec4" },
+          { token: "delimiter", foreground: "bcbec4" }
+        ],
+        colors: {
+          "editor.background": "#1e1f22",
+          "editor.lineHighlightBackground": "#26282e",
+          "editorLineNumber.foreground": "#4e5157",
+          "editorLineNumber.activeForeground": "#a1a3ab",
+          "editorIndentGuide.background": "#31343a"
+        }
+      });
+
+      const savedCode = localStorage.getItem(STORAGE_KEY);
+
+      editor = monaco.editor.create(document.getElementById("editor-container"), {
+        value: savedCode !== null ? savedCode : EXAMPLES.hello,
+        language: "python",
+        theme: "pycharm-darcula",
+        fontSize: 15,
+        fontFamily: "'JetBrains Mono', 'Fira Code', Consolas, monospace",
+        automaticLayout: true,
+        minimap: { enabled: false },
+        tabSize: 4,
+        insertSpaces: true,
+        renderWhitespace: "boundary",
+        guides: { indentation: true },
+        scrollBeyondLastLine: false,
+        padding: { top: 12 }
+      });
+
+      // Auto-save to localStorage
+      editor.onDidChangeModelContent(() => {
+        localStorage.setItem(STORAGE_KEY, editor.getValue());
+        clearHighlights();
+      });
+
+      // Shortcut: Ctrl+Enter / Cmd+Enter to Run
+      editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
+        if (isPythonReady) startExecution("run");
+      });
+    });
+
+    /*****************************************************************
+     * 4. EXECUTION, INPUT() HANDLING & ERROR TRANSLATION
+     *****************************************************************/
+    const consoleEl = document.getElementById("console-output");
+    const inputBar = document.getElementById("input-bar");
+    const inputField = document.getElementById("input-field");
+    const inputPromptLabel = document.getElementById("input-prompt-label");
+
+    function startExecution(mode, resetInputs = true) {
+      if (!isPythonReady || !editor) return;
+      exitStepMode(false);
+      clearHighlights();
+      inputBar.classList.remove("active");
+
+      if (resetInputs) {
+        collectedInputs = [];
+        consoleEl.innerHTML = "";
+      }
+
+      pendingMode = mode;
+      setRunningState(true);
+      setStatus("Running...", "running");
+
+      worker.postMessage({
+        type: mode,
+        code: editor.getValue(),
+        inputs: collectedInputs
+      });
+    }
+
+    function handleRunResult(payload) {
+      if (payload.error && payload.error.need_input) {
+        renderStdout(payload.stdout);
+        promptForInput(payload.error.prompt);
+        return;
+      }
+
+      setRunningState(false);
+      setStatus("Python Ready", "ready");
+      consoleEl.innerHTML = "";
+
+      if (payload.stdout) renderStdout(payload.stdout);
+      if (payload.error && payload.error.traceback) {
+        renderFriendlyError(payload.error.traceback);
+      } else if (!payload.stdout) {
+        appendConsole("(Program finished with no output)", "log-system");
+      }
+
+      renderVariablesTable(payload.vars, []);
+    }
+
+    function handleTraceResult(payload) {
+      if (payload.error && payload.error.need_input) {
+        const lastStdout = payload.steps.length ? payload.steps[payload.steps.length - 1].stdout : "";
+        renderStdout(lastStdout);
+        promptForInput(payload.error.prompt);
+        return;
+      }
+
+      setRunningState(false);
+      setStatus("Python Ready", "ready");
+
+      if (payload.error && payload.error.traceback && payload.steps.length === 0) {
+        consoleEl.innerHTML = "";
+        renderFriendlyError(payload.error.traceback);
+        return;
+      }
+
+      traceSteps = payload.steps;
+      if (payload.error && payload.error.traceback) {
+        traceSteps.push({
+          line: extractErrorLine(payload.error.traceback),
+          stdout: (traceSteps[traceSteps.length - 1]?.stdout || ""),
+          vars: (traceSteps[traceSteps.length - 1]?.vars || []),
+          error: payload.error.traceback
+        });
+      }
+
+      if (traceSteps.length === 0) {
+        appendConsole("(Nothing to step through — add some code first!)", "log-system");
+        return;
+      }
+
+      currentStepIdx = 0;
+      document.getElementById("stepper-bar").classList.add("active");
+      renderCurrentStep();
+    }
+
+    function promptForInput(promptText) {
+      setStatus("Waiting for input...", "running");
+      inputPromptLabel.textContent = promptText || "Input:";
+      inputField.value = "";
+      inputBar.classList.add("active");
+      inputField.focus();
+    }
+
+    function submitUserInput() {
+      const val = inputField.value;
+      collectedInputs.push(val);
+      inputBar.classList.remove("active");
+      startExecution(pendingMode, false);
+    }
+
+    document.getElementById("input-submit").addEventListener("click", submitUserInput);
+    inputField.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitUserInput();
+    });
+
+    /*****************************************************************
+     * 5. THONNY-STYLE STEPPER UI & VARIABLE INSPECTOR
+     *****************************************************************/
+    function renderCurrentStep() {
+      const step = traceSteps[currentStepIdx];
+      const prevVars = currentStepIdx > 0 ? traceSteps[currentStepIdx - 1].vars : [];
+
+      document.getElementById("step-counter").textContent =
+        `Step ${currentStepIdx + 1} / ${traceSteps.length}`;
+
+      document.getElementById("step-first").disabled = currentStepIdx === 0;
+      document.getElementById("step-prev").disabled = currentStepIdx === 0;
+      document.getElementById("step-next").disabled = currentStepIdx === traceSteps.length - 1;
+      document.getElementById("step-last").disabled = currentStepIdx === traceSteps.length - 1;
+
+      // Console up to this step
+      consoleEl.innerHTML = "";
+      if (step.stdout) renderStdout(step.stdout);
+      if (step.error) {
+        renderFriendlyError(step.error);
+      } else if (step.line === null) {
+        appendConsole("\n✓ Program finished.", "log-system");
+      }
+
+      // Highlight line in Monaco
+      if (step.line) {
+        highlightLine(step.line, step.error ? "error-step-line" : "active-step-line");
+      } else {
+        clearHighlights();
+      }
+
+      // Update variable table (highlighting changed values)
+      renderVariablesTable(step.vars, prevVars);
+    }
+
+    function exitStepMode(clear = true) {
+      document.getElementById("stepper-bar").classList.remove("active");
+      if (clear) clearHighlights();
+    }
+
+    document.getElementById("step-first").addEventListener("click", () => { currentStepIdx = 0; renderCurrentStep(); });
+    document.getElementById("step-prev").addEventListener("click", () => { if (currentStepIdx > 0) { currentStepIdx--; renderCurrentStep(); } });
+    document.getElementById("step-next").addEventListener("click", () => { if (currentStepIdx < traceSteps.length - 1) { currentStepIdx++; renderCurrentStep(); } });
+    document.getElementById("step-last").addEventListener("click", () => { currentStepIdx = traceSteps.length - 1; renderCurrentStep(); });
+    document.getElementById("step-exit").addEventListener("click", () => exitStepMode(true));
+
+    function renderVariablesTable(vars, prevVars) {
+      const tbody = document.getElementById("variables-body");
+      if (!vars || vars.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" style="color:#7a7e85; font-style:italic;">No variables created yet.</td></tr>`;
+        return;
+      }
+
+      const prevMap = new Map((prevVars || []).map(v => [v.name, v.value]));
+
+      tbody.innerHTML = vars.map(v => {
+        const changed = !prevMap.has(v.name) || prevMap.get(v.name) !== v.value;
+        return `
+          <tr class="${changed ? "var-changed" : ""}">
+            <td><strong>${escapeHtml(v.name)}</strong></td>
+            <td>${escapeHtml(v.value)}</td>
+            <td><span class="type-pill">${escapeHtml(v.type)}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    /*****************************************************************
+     * 6. BEGINNER-FRIENDLY ERROR HINTS & LINE HIGHLIGHTING
+     *****************************************************************/
+    function extractErrorLine(traceback) {
+      const matches = [...traceback.matchAll(/File "<student_code>", line (\d+)/g)];
+      return matches.length ? parseInt(matches[matches.length - 1][1], 10) : null;
+    }
+
+    function getBeginnerHint(traceback) {
+      if (traceback.includes("SyntaxError")) {
+        return "Hint: Python couldn't understand the grammar on that line. Check for missing colons (:), unclosed quotes (\" or '), or missing closing parentheses ).";
+      }
+      if (traceback.includes("IndentationError")) {
+        return "Hint: Check your spaces at the start of the line. Lines inside an if, for, or while block must be indented evenly (4 spaces).";
+      }
+      if (traceback.includes("NameError")) {
+        return "Hint: Python doesn't recognize a variable or function name. Check for typos, capitalization differences, or using a variable before creating it.";
+      }
+      if (traceback.includes("TypeError")) {
+        return "Hint: You tried to combine incompatible types (for example, adding text and a number with +). Try str() or int() to convert them.";
+      }
+      if (traceback.includes("ZeroDivisionError")) {
+        return "Hint: You tried to divide a number by zero.";
+      }
+      return null;
+    }
+
+    function renderFriendlyError(traceback) {
+      // Clean internal wrapper frames so students only see their own code's traceback
+      const idx = traceback.indexOf('File "<student_code>"');
+      const cleanTrace = idx !== -1 ? "Traceback (most recent call last):\n  " + traceback.slice(idx) : traceback;
+
+      appendConsole(cleanTrace, "log-stderr");
+
+      const hint = getBeginnerHint(cleanTrace);
+      if (hint) {
+        const hintEl = document.createElement("div");
+        hintEl.className = "log-hint";
+        hintEl.textContent = "💡 " + hint;
+        consoleEl.appendChild(hintEl);
+      }
+
+      const errLine = extractErrorLine(cleanTrace);
+      if (errLine) highlightLine(errLine, "error-step-line");
+    }
+
+    function highlightLine(lineNumber, className) {
+      if (!editor) return;
+      editor.revealLineInCenter(lineNumber);
+      currentDecorations = editor.deltaDecorations(currentDecorations, [
+        {
+          range: new monaco.Range(lineNumber, 1, lineNumber, 1),
+          options: {
+            isWholeLine: true,
+            className: className,
+            linesDecorationsClassName: "active-step-glyph"
+          }
+        }
+      ]);
+    }
+
+    function clearHighlights() {
+      if (editor) {
+        currentDecorations = editor.deltaDecorations(currentDecorations, []);
+      }
+    }
+
+    /*****************************************************************
+     * 7. TOOLBAR ACTIONS (DOWNLOAD .PY, IMPORT, COPY, STOP, EXAMPLES)
+     *****************************************************************/
+    document.getElementById("btn-run").addEventListener("click", () => startExecution("run"));
+    document.getElementById("btn-step").addEventListener("click", () => startExecution("trace"));
+
+    // Kill runaway infinite loops by restarting worker
+    document.getElementById("btn-stop").addEventListener("click", () => {
+      isPythonReady = false;
+      inputBar.classList.remove("active");
+      setRunningState(false);
+      setStatus("Restarting Python...", "");
+      appendConsole("\n⏹ Execution stopped by user.", "log-stderr");
+      createWorker();
+    });
+
+    // Download .py file with timestamp so teacher Downloads folder stays organized
+    document.getElementById("btn-download").addEventListener("click", () => {
+      const code = editor.getValue();
+      const now = new Date();
+      const stamp = `${String(now.getHours()).padStart(2, "0")}-${String(now.getMinutes()).padStart(2, "0")}`;
+      const filename = `python_code_${stamp}.py`;
+
+      const blob = new Blob([code], { type: "text/x-python;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${filename}`);
+    });
+
+    // Import .py file
+    const fileInput = document.getElementById("file-input");
+    document.getElementById("btn-import").addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        editor.setValue(ev.target.result);
+        exitStepMode(true);
+        showToast(`Loaded ${file.name}`);
+      };
+      reader.readAsText(file);
+      fileInput.value = "";
+    });
+
+    // Copy Code
+    document.getElementById("btn-copy").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(editor.getValue());
+      showToast("Code copied to clipboard!");
+    });
+
+    // Reset Code
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      if (confirm("Reset editor back to the starting code?")) {
+        editor.setValue(EXAMPLES.hello);
+        exitStepMode(true);
+        consoleEl.innerHTML = "";
+      }
+    });
+
+    // Starter Examples Dropdown
+    document.getElementById("starter-select").addEventListener("change", (e) => {
+      const key = e.target.value;
+      if (key && EXAMPLES[key]) {
+        editor.setValue(EXAMPLES[key]);
+        exitStepMode(true);
+        consoleEl.innerHTML = "";
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-clear-console").addEventListener("click", () => {
+      consoleEl.innerHTML = "";
+    });
+
+    /*****************************************************************
+     * 8. HELPERS
+     *****************************************************************/
+    function setStatus(text, cls) {
+      const el = document.getElementById("py-status");
+      el.textContent = text;
+      el.className = "status-badge " + cls;
+    }
+
+    function setRunningState(running) {
+      document.getElementById("btn-run").disabled = running || !isPythonReady;
+      document.getElementById("btn-step").disabled = running || !isPythonReady;
+      document.getElementById("btn-stop").style.display = running ? "inline-flex" : "none";
+    }
+
+    function renderStdout(text) {
+      if (!text) return;
+      appendConsole(text, "log-stdout");
+    }
+
+    function appendConsole(text, className) {
+      const span = document.createElement("span");
+      span.className = className;
+      span.textContent = text;
+      consoleEl.appendChild(span);
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+  </script>
+</body>
+</html>
