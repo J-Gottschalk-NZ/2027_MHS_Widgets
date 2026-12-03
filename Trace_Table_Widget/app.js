@@ -531,6 +531,7 @@
 
     const ast = buildAst(lines);
     const env = {};
+    const condState = {};
     const varOrder = [];
     const condOrder = [];
     const steps = [];
@@ -558,10 +559,21 @@
       for (const v of varOrder) {
         state[v] = v in env ? formatPythonValue(env[v]) : "undefined";
       }
+      const changedConds = new Set();
+      if (condEval) {
+        condState[condEval.expr] = condEval.value;
+        changedConds.add(condEval.expr);
+      }
+      const cState = {};
+      for (const c of condOrder) {
+        cState[c] = c in condState ? condState[c] : "undefined";
+      }
       steps.push({
         lineNo,
         state,
+        condState: cState,
         changedVars: new Set(changedVars),
+        changedConds,
         condEval,
         output: outputVal
       });
@@ -660,6 +672,9 @@
     for (const step of steps) {
       for (const v of varOrder) {
         if (!(v in step.state)) step.state[v] = "undefined";
+      }
+      for (const c of condOrder) {
+        if (!(c in step.condState)) step.condState[c] = "undefined";
       }
     }
 
@@ -853,10 +868,14 @@
     }
 
     if (colType === "cond") {
-      if (step.condEval?.expr === colKey) {
-        return studentNorm === step.condEval.value;
+      const actualCond = step.condState[colKey];
+      if (actualCond === "undefined") {
+        return studentNorm === "undefined";
       }
-      return studentNorm === "" || studentNorm === "undefined";
+      if (step.changedConds.has(colKey)) {
+        return studentNorm === actualCond;
+      }
+      return studentNorm === actualCond || studentNorm === "";
     }
 
     // Variable column
@@ -934,7 +953,7 @@
         if (colType === "output") {
           val = step.output ?? "";
         } else if (colType === "cond") {
-          val = step.condEval?.expr === colKey ? step.condEval.value : "";
+          val = step.condState[colKey];
         } else {
           val = step.state[colKey];
         }
