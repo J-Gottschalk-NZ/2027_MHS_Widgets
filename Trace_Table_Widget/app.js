@@ -244,11 +244,10 @@
     const s = String(raw).trim();
     if (!s) return "";
 
-    const lower = s.toLowerCase();
-    if (lower === "undefined") return "undefined";
-    if (lower === "true") return "True";
-    if (lower === "false") return "False";
-    if (lower === "none") return "None";
+    if (s.toLowerCase() === "undefined") return "undefined";
+    if (s === "True") return "True";
+    if (s === "False") return "False";
+    if (s === "None") return "None";
 
     let out = "";
     scanWithQuotes(s, ({ ch, state }) => {
