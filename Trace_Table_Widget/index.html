@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Code Trace Table Widget</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="widget-shell">
+    <header class="topbar">
+      <div class="topbar-title">
+        <span>Python Trace Table Studio</span>
+        <span class="badge">Interactive Worksheet</span>
+      </div>
+      <div class="topbar-actions">
+        <select id="presetSelect" class="preset-select" aria-label="Select tracing exercise"></select>
+        <button type="button" class="btn btn-dark" id="copyEmbedBtn" title="Copy standalone HTML for Google Sites">
+          Copy Embed HTML
+        </button>
+      </div>
+    </header>
+
+    <section class="instructions" aria-label="Exercise instructions">
+      <div class="exercise-task" id="exerciseTaskBanner"></div>
+      <div class="table-rules">
+        <strong>Table Rules:</strong> Before a variable is created, leave it as <code>undefined</code>. Once a variable exists, never leave it as <code>undefined</code>—either repeat its current value or leave the cell blank. For decision columns, enter <code>True</code> or <code>False</code> when checked.
+      </div>
+    </section>
+
+    <div id="diagnosticBanner" class="diagnostic-banner" role="alert"></div>
+
+    <main class="workspace">
+      <!-- Left: Python Code Panel -->
+      <section class="panel" aria-label="Python code editor">
+        <div class="panel-header">
+          <span>Python Code</span>
+          <span class="panel-hint">Click any table row to highlight line</span>
+        </div>
+
+        <div class="editor-wrapper">
+          <div class="line-gutter" id="lineGutter" aria-hidden="true"></div>
+          <div class="editor-stack">
+            <div class="highlight-overlay" id="highlightOverlay" aria-hidden="true"></div>
+            <textarea id="codeInput" spellcheck="false" aria-label="Python code input"></textarea>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <button type="button" class="btn btn-primary" id="runCodeBtn">Generate Trace Table</button>
+          <button type="button" class="btn btn-secondary" id="clearCodeBtn">Clear Code</button>
+        </div>
+      </section>
+
+      <!-- Right: Trace Table Panel -->
+      <section class="panel" aria-label="Trace table">
+        <div class="panel-header">
+          <span>Trace Table</span>
+          <span id="scoreBadge" class="score-pill">Ready</span>
+        </div>
+
+        <div class="table-scroll" id="tableContainer"></div>
+
+        <div class="panel-footer">
+          <div class="btn-group">
+            <button type="button" class="btn btn-success" id="checkBtn">Check Answers</button>
+            <button type="button" class="btn btn-secondary" id="hintBtn">Reveal Next Row</button>
+            <button type="button" class="btn btn-secondary" id="resetTableBtn">Reset Table</button>
+          </div>
+          <button type="button" class="btn btn-secondary" id="copyTableBtn">Copy Table</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
