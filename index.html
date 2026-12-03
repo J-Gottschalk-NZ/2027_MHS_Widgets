@@ -125,23 +125,28 @@
     const REPO = '2027_MHS_Widgets';
     const API_URL = `https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
 
-    function formatTitle(filename) {
-      return filename
+    function formatTitle(name) {
+      return name
         .replace(/\.html$/i, '')
         .replace(/[_-]+/g, ' ')
         .replace(/\b\w/g, char => char.toUpperCase());
     }
 
-    async function fetchMetaDescription(fileUrl) {
+    async function inspectWidgetHtml(htmlPath) {
       try {
-        const res = await fetch(fileUrl);
-        if (!res.ok) return '';
+        const res = await fetch(htmlPath);
+        if (!res.ok) return { exists: false, description: '' };
+
         const html = await res.text();
         const doc = new DOMParser().parseFromString(html, 'text/html');
         const meta = doc.querySelector('meta[name="description"]');
-        return meta ? meta.getAttribute('content').trim() : '';
+        const description = meta && meta.getAttribute('content')
+          ? meta.getAttribute('content').trim()
+          : '';
+
+        return { exists: true, description };
       } catch {
-        return '';
+        return { exists: false, description: '' };
       }
     }
 
@@ -153,40 +158,62 @@
         const response = await fetch(API_URL);
         if (!response.ok) throw new Error(`GitHub API error: ${response.status}`);
 
-        const files = await response.json();
-        const htmlFiles = files
-          .filter(file =>
-            file.type === 'file' &&
-            file.name.toLowerCase().endsWith('.html') &&
-            file.name.toLowerCase() !== 'index.html'
-          )
+        const items = await response.json();
+        const candidates = items
+          .filter(item => {
+            if (item.name.startsWith('.')) return false;
+            if (item.type === 'dir') return true;
+            return (
+              item.type === 'file' &&
+              item.name.toLowerCase().endsWith('.html') &&
+              item.name.toLowerCase() !== 'index.html'
+            );
+          })
           .sort((a, b) => a.name.localeCompare(b.name));
 
-        if (htmlFiles.length === 0) {
+        // Resolve paths and verify folders actually contain an index.html
+        const resolvedWidgets = await Promise.all(
+          candidates.map(async item => {
+            const encodedName = encodeURIComponent(item.name);
+            const isDir = item.type === 'dir';
+            const href = isDir ? `./${encodedName}/` : `./${encodedName}`;
+            const htmlPath = isDir ? `./${encodedName}/index.html` : `./${encodedName}`;
+
+            const { exists, description } = await inspectWidgetHtml(htmlPath);
+            return {
+              exists,
+              title: formatTitle(item.name),
+              href,
+              description
+            };
+          })
+        );
+
+        const validWidgets = resolvedWidgets.filter(widget => widget.exists);
+
+        if (validWidgets.length === 0) {
           statusEl.textContent = 'No widgets found in this repository yet.';
           return;
         }
 
         statusEl.remove();
 
-        for (const file of htmlFiles) {
+        for (const widget of validWidgets) {
           const li = document.createElement('li');
           li.className = 'widget-card';
 
           const link = document.createElement('a');
-          link.href = `./${encodeURIComponent(file.name)}`;
+          link.href = widget.href;
 
           const titleSpan = document.createElement('span');
           titleSpan.className = 'widget-title';
-          titleSpan.textContent = formatTitle(file.name);
+          titleSpan.textContent = widget.title;
           link.appendChild(titleSpan);
 
-          // Check if the widget HTML has a <meta name="description"> tag
-          const description = await fetchMetaDescription(`./${encodeURIComponent(file.name)}`);
-          if (description) {
+          if (widget.description) {
             const descSpan = document.createElement('span');
             descSpan.className = 'widget-desc';
-            descSpan.textContent = description;
+            descSpan.textContent = widget.description;
             link.appendChild(descSpan);
           }
 
