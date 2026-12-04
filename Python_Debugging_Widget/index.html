@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Debugging Studio</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- Top Toolbar -->
+  <header>
+    <div class="brand">
+      <div class="brand-badge">Py</div>
+      <span>Python Debugging Studio</span>
+      <span id="py-status" class="status-badge">Loading Python...</span>
+    </div>
+
+    <div class="toolbar-group">
+      <button id="btn-run" class="btn-run" disabled title="Run full program (Ctrl+Enter)">&#9654; Run</button>
+      <button id="btn-step" class="btn-step" disabled title="Step through line by line (Thonny style)">&#128099; Step Through</button>
+      <button id="btn-stop" class="btn-stop" style="display:none;">&#9209; Stop</button>
+    </div>
+
+    <div class="toolbar-group">
+      <select id="exercise-select" title="Select a debugging exercise">
+        <option value="">Loading exercises...</option>
+      </select>
+      <button id="btn-copy" title="Copy code to clipboard">&#128203; Copy</button>
+      <button id="btn-download" title="Download as .py file">&#11015; Download .py</button>
+      <button id="btn-import" title="Open a .py file from your computer">&#11014; Import .py</button>
+      <input type="file" id="file-input" accept=".py,.txt" style="display:none;" />
+      <button id="btn-reset" title="Reset exercise back to starting buggy code">&#8634; Reset Exercise</button>
+    </div>
+  </header>
+
+  <!-- Exercise Brief & Hint Banner -->
+  <section id="exercise-banner" class="exercise-banner">
+    <div class="exercise-info">
+      <span id="exercise-title" class="exercise-tag">Try Python</span>
+      <span id="exercise-instructions" class="exercise-desc">Write some Python code and click Run.</span>
+    </div>
+    <div class="exercise-actions">
+      <button id="btn-toggle-hint" class="btn-hint" style="display:none;">&#128161; Show Hint</button>
+    </div>
+  </section>
+  <div id="exercise-hint-drawer" class="exercise-hint-drawer"></div>
+
+  <!-- Thonny-Style Stepper Controls -->
+  <div id="stepper-bar">
+    <div class="stepper-controls">
+      <button id="step-first" title="First step">&#9198;</button>
+      <button id="step-prev" title="Step back (Left Arrow)">&#9664; Back</button>
+      <span id="step-counter" class="step-counter">Step 1 / 1</span>
+      <button id="step-next" title="Step forward (Right Arrow)">Next &#9654;</button>
+      <button id="step-last" title="Last step">&#9197;</button>
+    </div>
+    <div id="step-explanation" class="step-explanation">
+      Watch the highlighted line in the editor and the <strong>Variables</strong> table on the right.
+    </div>
+    <button id="step-exit" class="btn-exit-step" title="Exit step mode (Esc)">&#10005; Exit Step Mode <kbd>Esc</kbd></button>
+  </div>
+
+  <!-- Main Split Workspace -->
+  <main>
+    <!-- Left: Monaco Editor -->
+    <section class="pane">
+      <div class="pane-header">
+        <span id="editor-filename">main.py</span>
+        <span class="shortcut-hint">Tab: Indent &bull; Shift+Tab: Unindent &bull; Ctrl+/: Comment &bull; Esc: Exit Step</span>
+      </div>
+      <div id="editor-container"></div>
+    </section>
+
+    <!-- Right: Output Console + Live Variables -->
+    <section class="right-pane">
+      <div id="console-section">
+        <div class="pane-header">
+          <span>Console Output</span>
+          <button id="btn-clear-console" class="btn-mini">Clear</button>
+        </div>
+        <div id="console-output"></div>
+        <div id="input-bar">
+          <span id="input-prompt-label">Input:</span>
+          <input type="text" id="input-field" placeholder="Type answer and press Enter..." />
+          <button id="input-submit" class="btn-run btn-mini">Enter</button>
+        </div>
+      </div>
+
+      <div id="variables-section">
+        <div class="pane-header">
+          <span>Variables (Live Inspector)</span>
+          <span id="var-mode-label" class="shortcut-hint">Shows variables after run or during steps</span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 30%;">Name</th>
+                <th style="width: 48%;">Value</th>
+                <th style="width: 22%;">Type</th>
+              </tr>
+            </thead>
+            <tbody id="variables-body">
+              <tr><td colspan="3" class="empty-vars">Run or Step through code to inspect variables...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast">Copied!</div>
+
+  <!-- Load Monaco Editor via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+
+  <!-- Classic modular scripts (compatible with both file:// and http(s)://) -->
+  <script src="js/exercises_fallback.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/worker_builder.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

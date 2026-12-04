@@ -1,0 +1,520 @@
+/* ==========================================================================
+   PYCHARM DARCULA THEME & WORKSPACE LAYOUT
+   ========================================================================== */
+:root {
+  --bg-dark: #1e1f22;
+  --bg-panel: #2b2d30;
+  --bg-editor: #2b2b2b;
+  --bg-header: #313335;
+  --border: #3c3f41;
+  --text-main: #bcbec4;
+  --text-bright: #ffffff;
+
+  /* PyCharm Darcula Accents */
+  --accent-green: #499c54;
+  --accent-green-hover: #3d8547;
+  --accent-blue: #3574f0;
+  --accent-blue-hover: #2b60c9;
+  --accent-red: #c75450;
+  --accent-amber: #d9a343;
+
+  /* Thonny Step Highlights */
+  --highlight-line: rgba(255, 213, 79, 0.16);
+  --highlight-border: #ffd54f;
+  --error-line: rgba(199, 84, 80, 0.28);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg-dark);
+  color: var(--text-main);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   TOP TOOLBAR
+   ========================================================================== */
+header {
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: var(--text-bright);
+  font-size: 15px;
+}
+
+.brand-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #3776ab 0%, #ffd43b 100%);
+  color: #1e1f22;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-weight: 800;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-badge {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: #3c3f41;
+  color: #a9b7c6;
+}
+
+.status-badge.ready {
+  background: rgba(73, 156, 84, 0.2);
+  color: #6aab73;
+}
+
+.status-badge.running {
+  background: rgba(217, 163, 67, 0.2);
+  color: #e5b567;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+button, select {
+  background: #3c3f41;
+  color: var(--text-bright);
+  border: 1px solid #4e5254;
+  border-radius: 5px;
+  padding: 6px 11px;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+button:hover:not(:disabled), select:hover {
+  background: #4c5052;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button.btn-run {
+  background: var(--accent-green);
+  border-color: var(--accent-green);
+  font-weight: 600;
+}
+
+button.btn-run:hover:not(:disabled) {
+  background: var(--accent-green-hover);
+}
+
+button.btn-step {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+  font-weight: 600;
+}
+
+button.btn-step:hover:not(:disabled) {
+  background: var(--accent-blue-hover);
+}
+
+button.btn-stop {
+  background: var(--accent-red);
+  border-color: var(--accent-red);
+  font-weight: 600;
+}
+
+button.btn-mini {
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+/* ==========================================================================
+   EXERCISE INSTRUCTIONS & HINT BANNER
+   ========================================================================== */
+.exercise-banner {
+  background: #25272b;
+  border-bottom: 1px solid var(--border);
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.exercise-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+}
+
+.exercise-tag {
+  background: rgba(86, 168, 245, 0.18);
+  border: 1px solid rgba(86, 168, 245, 0.4);
+  color: #6ab0f3;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.exercise-desc {
+  color: #dfe1e5;
+}
+
+.btn-hint {
+  background: rgba(217, 163, 67, 0.16);
+  border-color: rgba(217, 163, 67, 0.45);
+  color: #f0c674;
+  font-size: 12px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.btn-hint:hover:not(:disabled) {
+  background: rgba(217, 163, 67, 0.28);
+}
+
+.exercise-hint-drawer {
+  display: none;
+  background: rgba(217, 163, 67, 0.12);
+  border-bottom: 1px solid rgba(217, 163, 67, 0.35);
+  padding: 7px 14px;
+  font-size: 13px;
+  color: #f0c674;
+}
+
+.exercise-hint-drawer.visible {
+  display: block;
+}
+
+/* ==========================================================================
+   THONNY-STYLE STEPPER BAR
+   ========================================================================== */
+#stepper-bar {
+  display: none;
+  background: #232834;
+  border-bottom: 1px solid #3c4b66;
+  padding: 7px 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#stepper-bar.active {
+  display: flex;
+}
+
+.stepper-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.step-counter {
+  font-size: 13px;
+  color: #ffd54f;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-weight: 600;
+  min-width: 115px;
+  text-align: center;
+}
+
+.step-explanation {
+  font-size: 12.5px;
+  color: #cfd6e6;
+  flex: 1;
+  text-align: center;
+}
+
+.step-explanation code {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: #ffd54f;
+  font-family: "JetBrains Mono", Consolas, monospace;
+}
+
+.btn-exit-step {
+  background: rgba(255, 213, 79, 0.15);
+  border-color: rgba(255, 213, 79, 0.45);
+  color: #ffd54f;
+  font-weight: 600;
+}
+
+.btn-exit-step:hover {
+  background: rgba(255, 213, 79, 0.28);
+}
+
+kbd {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 213, 79, 0.4);
+  border-radius: 3px;
+  padding: 0 4px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+}
+
+/* ==========================================================================
+   MAIN SPLIT WORKSPACE
+   ========================================================================== */
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  overflow: hidden;
+}
+
+@media (max-width: 850px) {
+  main {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid var(--border);
+}
+
+.pane-header {
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #8c8f94;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.shortcut-hint {
+  font-weight: 400;
+  text-transform: none;
+  font-size: 11.5px;
+  color: #7d8187;
+}
+
+#editor-container {
+  flex: 1;
+  width: 100%;
+}
+
+/* ==========================================================================
+   RIGHT PANE: CONSOLE & VARIABLE INSPECTOR
+   ========================================================================== */
+.right-pane {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-dark);
+}
+
+#console-section {
+  flex: 1.15;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+#console-output {
+  flex: 1;
+  padding: 12px;
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.5;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.log-stdout {
+  color: #dfe1e5;
+}
+
+.log-stderr {
+  color: #f75464;
+}
+
+.log-hint {
+  display: block;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: rgba(217, 163, 67, 0.14);
+  border-left: 3px solid var(--accent-amber);
+  color: #f0c674;
+  border-radius: 3px;
+}
+
+.log-system {
+  color: #7a7e85;
+  font-style: italic;
+}
+
+/* Inline Input Prompt */
+#input-bar {
+  display: none;
+  padding: 8px 12px;
+  background: #2b2d30;
+  border-top: 1px solid var(--accent-blue);
+  gap: 8px;
+  align-items: center;
+}
+
+#input-bar.active {
+  display: flex;
+}
+
+#input-prompt-label {
+  color: #6aab73;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+#input-field {
+  flex: 1;
+  background: #1e1f22;
+  border: 1px solid #4e5254;
+  color: #fff;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+/* Variables Table (Thonny Style) */
+#variables-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #232528;
+}
+
+.table-wrapper {
+  flex: 1;
+  overflow-y: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 13px;
+}
+
+th {
+  text-align: left;
+  padding: 7px 12px;
+  background: #2b2d30;
+  color: #9da0a6;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+td {
+  padding: 6px 12px;
+  border-bottom: 1px solid #2f3136;
+  color: #dfe1e5;
+}
+
+td.empty-vars {
+  color: #7a7e85;
+  font-style: italic;
+}
+
+tr.var-changed {
+  background: rgba(106, 135, 89, 0.28);
+  transition: background 0.35s;
+}
+
+.type-pill {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(136, 136, 198, 0.16);
+  color: #9876aa;
+}
+
+/* ==========================================================================
+   MONACO LINE & THONNY EXPRESSION HIGHLIGHTS
+   ========================================================================== */
+.active-step-line {
+  background: var(--highlight-line);
+  border-left: 3px solid var(--highlight-border);
+}
+
+.active-step-glyph {
+  background: var(--highlight-border);
+  width: 4px !important;
+  margin-left: 3px;
+}
+
+.error-step-line {
+  background: var(--error-line);
+  border-left: 3px solid var(--accent-red);
+}
+
+.thonny-expr-focus {
+  background: rgba(86, 168, 245, 0.24);
+  border: 1px solid #56A8F5;
+  border-radius: 3px;
+}
+
+/* Toast Notification */
+#toast {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  background: var(--accent-blue);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  z-index: 999;
+}
+
+#toast.show {
+  opacity: 1;
+}
