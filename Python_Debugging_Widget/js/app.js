@@ -19,10 +19,11 @@
   };
 
   const el = {
-    status: document.getElementById("py-status"),
     btnRun: document.getElementById("btn-run"),
     btnStep: document.getElementById("btn-step"),
     btnStop: document.getElementById("btn-stop"),
+    btnReset: document.getElementById("btn-reset"),
+    btnClearConsole: document.getElementById("btn-clear-console"),
     exerciseSelect: document.getElementById("exercise-select"),
     exerciseTitle: document.getElementById("exercise-title"),
     exerciseInstructions: document.getElementById("exercise-instructions"),
@@ -48,9 +49,39 @@
   let editorManager = null;
 
   /* ==========================================================================
+     SAFE STORAGE HELPERS (Avoids SecurityError on strict file:// origins)
+     ========================================================================== */
+  function safeGetStorage(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function safeSetStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (_) {
+      // Ignore storage errors under restricted file:// policies
+    }
+  }
+
+  function safeRemoveStorage(key) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch (_) {
+      // Ignore storage errors under restricted file:// policies
+    }
+  }
+
+  /* ==========================================================================
      1. INITIALIZATION & EXERCISE LOADER
      ========================================================================== */
   async function bootstrap() {
+    // Bind UI controls immediately so buttons are always responsive
+    bindUIEvents();
+
     await loadExercises();
 
     const initialKey = state.exercises.debug01 ? "debug01" : Object.keys(state.exercises)[0];
@@ -69,7 +100,7 @@
         if (state.isStepMode) exitStepMode();
       },
       onContentChange: (newCode) => {
-        localStorage.setItem(STORAGE_KEY_PREFIX + state.currentExerciseKey, newCode);
+        safeSetStorage(STORAGE_KEY_PREFIX + state.currentExerciseKey, newCode);
       }
     });
 
@@ -77,12 +108,9 @@
     selectExercise(initialKey, false);
 
     initWorker();
-    bindUIEvents();
   }
 
   async function loadExercises() {
-    // Use fetch('exercises.json') when served over http/https;
-    // use window.EXERCISES_FALLBACK when double-clicked directly from file://
     if (window.location.protocol !== "file:") {
       try {
         const res = await fetch("exercises.json");
@@ -115,6 +143,8 @@
     if (!ex) return;
 
     exitStepMode();
+    el.inputBar.classList.remove("active");
+    state.collectedInputs = [];
     state.currentExerciseKey = key;
     el.exerciseSelect.value = key;
     el.exerciseTitle.textContent = ex.title;
@@ -130,11 +160,37 @@
       el.hintDrawer.textContent = "";
     }
 
-    const saved = useSavedDraft ? localStorage.getItem(STORAGE_KEY_PREFIX + key) : null;
-    editorManager.setValue(saved !== null ? saved : ex.code);
+    const saved = useSavedDraft ? safeGetStorage(STORAGE_KEY_PREFIX + key) : null;
+    if (editorManager) {
+      editorManager.setValue(saved !== null ? saved : ex.code);
+    }
 
-    el.consoleOutput.innerHTML = "";
-    el.variablesBody.innerHTML = `<tr><td colspan="3" class="empty-vars">Run or Step through code to inspect variables...</td></tr>`;
+    clearConsole();
+    resetVariablesTable();
+  }
+
+  function resetCurrentExercise() {
+    const key = state.currentExerciseKey || el.exerciseSelect.value;
+    if (!key || !state.exercises[key]) return;
+
+    safeRemoveStorage(STORAGE_KEY_PREFIX + key);
+    selectExercise(key, false);
+    showToast("Exercise reset to original code");
+  }
+
+  function clearConsole() {
+    if (el.consoleOutput) {
+      el.consoleOutput.innerHTML = "";
+    }
+    if (el.inputBar) {
+      el.inputBar.classList.remove("active");
+    }
+  }
+
+  function resetVariablesTable() {
+    if (el.variablesBody) {
+      el.variablesBody.innerHTML = `<tr><td colspan="3" class="empty-vars">Run or Step through code to inspect variables...</td></tr>`;
+    }
   }
 
   /* ==========================================================================
@@ -148,10 +204,8 @@
       const { type, payload, error } = event.data;
       if (type === "ready") {
         state.isPythonReady = true;
-        setStatus("Python Ready", "ready");
         setRunningState(false);
       } else if (type === "init_error") {
-        setStatus("Init Failed", "");
         appendConsole(`Failed to initialize Python runtime: ${error}`, "log-stderr");
       } else if (type === "run_result") {
         handleRunResult(payload);
@@ -168,12 +222,11 @@
 
     if (resetInputs) {
       state.collectedInputs = [];
-      el.consoleOutput.innerHTML = "";
+      clearConsole();
     }
 
     state.pendingMode = mode;
     setRunningState(true);
-    setStatus("Running...", "running");
 
     state.worker.postMessage({
       type: mode,
@@ -193,8 +246,7 @@
     }
 
     setRunningState(false);
-    setStatus("Python Ready", "ready");
-    el.consoleOutput.innerHTML = "";
+    clearConsole();
 
     if (payload.stdout) renderStdout(payload.stdout);
 
@@ -218,10 +270,9 @@
     }
 
     setRunningState(false);
-    setStatus("Python Ready", "ready");
 
     if (payload.error && payload.error.traceback && payload.steps.length === 0) {
-      el.consoleOutput.innerHTML = "";
+      clearConsole();
       renderFriendlyError(payload.error.traceback);
       return;
     }
@@ -264,7 +315,7 @@
     el.stepNext.disabled = state.currentStepIdx === state.traceSteps.length - 1;
     el.stepLast.disabled = state.currentStepIdx === state.traceSteps.length - 1;
 
-    el.consoleOutput.innerHTML = "";
+    clearConsole();
     if (step.stdout) renderStdout(step.stdout);
     if (step.error) {
       renderFriendlyError(step.error);
@@ -315,7 +366,6 @@
      4. INPUT HANDLING, VARIABLES TABLE & ERROR TRANSLATION
      ========================================================================== */
   function promptForInput(promptText) {
-    setStatus("Waiting for input...", "running");
     el.inputPromptLabel.textContent = promptText || "Input:";
     el.inputField.value = "";
     el.inputBar.classList.add("active");
@@ -410,7 +460,6 @@
       state.isPythonReady = false;
       el.inputBar.classList.remove("active");
       setRunningState(false);
-      setStatus("Restarting Python...", "");
       appendConsole("\n⏹ Execution stopped by user.", "log-stderr");
       initWorker();
     });
@@ -457,18 +506,25 @@
       if (e.key === "Enter") submitUserInput();
     });
 
-    el.btnReset.addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY_PREFIX + state.currentExerciseKey);
-      selectExercise(state.currentExerciseKey, false);
-      showToast("Exercise reset to original code");
-    });
+    if (el.btnReset) {
+      el.btnReset.addEventListener("click", resetCurrentExercise);
+    }
+
+    if (el.btnClearConsole) {
+      el.btnClearConsole.addEventListener("click", () => {
+        clearConsole();
+        showToast("Console cleared");
+      });
+    }
 
     document.getElementById("btn-copy").addEventListener("click", async () => {
+      if (!editorManager) return;
       await navigator.clipboard.writeText(editorManager.getValue());
       showToast("Code copied to clipboard!");
     });
 
     document.getElementById("btn-download").addEventListener("click", () => {
+      if (!editorManager) return;
       const code = editorManager.getValue();
       const filename = `${state.currentExerciseKey}.py`;
       const blob = new Blob([code], { type: "text/x-python;charset=utf-8" });
@@ -491,21 +547,12 @@
       const reader = new FileReader();
       reader.onload = (ev) => {
         exitStepMode();
-        editorManager.setValue(ev.target.result);
+        if (editorManager) editorManager.setValue(ev.target.result);
         showToast(`Loaded ${file.name}`);
       };
       reader.readAsText(file);
       fileInput.value = "";
     });
-
-    document.getElementById("btn-clear-console").addEventListener("click", () => {
-      el.consoleOutput.innerHTML = "";
-    });
-  }
-
-  function setStatus(text, cls) {
-    el.status.textContent = text;
-    el.status.className = "status-badge " + cls;
   }
 
   function setRunningState(running) {
