@@ -63,10 +63,6 @@ function renderTests(root, tests, result = null, onDebug = null) {
     // Column 2: Expected Value
     const tdExpected = el("td", "tp-expected");
     tdExpected.append(el("div", "tp-expect-text", formatExpected(test)));
-    if (test.reject) {
-      const rejected = [].concat(test.reject).join(", ");
-      tdExpected.append(el("div", "tp-reject", `Must not contain: ${rejected}`));
-    }
     tr.append(tdExpected);
 
     // Column 3: Results (blank until tested)

@@ -24,6 +24,7 @@
 
 .ce-test { border: 1px solid var(--border); border-radius: 8px; padding: 4px 12px 12px; margin-top: 10px; }
 .ce-test-head { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-weight: 600; }
+.ce-test-actions { display: flex; gap: 4px; align-items: center; }
 .ce-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 
 .banner { padding: 8px 12px; font-size: 14px; background: rgba(214, 69, 69, .2); border-bottom: 1px solid var(--border); }

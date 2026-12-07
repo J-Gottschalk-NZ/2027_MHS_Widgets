@@ -5,14 +5,6 @@ window.CHALLENGES_DATA = [
     "tests": [
       {
         "inputs": [
-          "20"
-        ],
-        "description": "Say you are old enough to vote",
-        "expect": "you are old enough to vote",
-        "reject": "too young"
-      },
-      {
-        "inputs": [
           "17"
         ],
         "description": "Say you are too young to vote",
@@ -26,6 +18,13 @@ window.CHALLENGES_DATA = [
         "description": "Say you are old enough to vote (18 is old enough!)",
         "expect": "you are old enough to vote",
         "reject": "too young"
+      },
+      {
+        "inputs": [
+          "19"
+        ],
+        "expect": "you are old enough to vote",
+        "reject": "too young"
       }
     ]
   },
@@ -33,6 +32,14 @@ window.CHALLENGES_DATA = [
     "name": "Guess the Number",
     "code": "# Make a variable called secret and set it to 7\n# Ask the user to guess the number and store it in a variable called guess\n# Remember: input gives you text, so turn it into a whole number\n# If guess is equal to secret\n#     print \"You got it!\"\n# Otherwise\n#     print \"Not this time. The number was\" and then the secret number\n\n",
     "tests": [
+      {
+        "inputs": [
+          "6"
+        ],
+        "description": "Say \"Not this time. The number was 7\"",
+        "expect": "not this time the number was 7",
+        "reject": "you got it"
+      },
       {
         "inputs": [
           "7"
@@ -43,15 +50,7 @@ window.CHALLENGES_DATA = [
       },
       {
         "inputs": [
-          "3"
-        ],
-        "description": "Say \"Not this time. The number was 7\"",
-        "expect": "not this time the number was 7",
-        "reject": "you got it"
-      },
-      {
-        "inputs": [
-          "10"
+          "8"
         ],
         "description": "Say \"Not this time. The number was 7\"",
         "expect": "not this time the number was 7",
@@ -107,19 +106,11 @@ window.CHALLENGES_DATA = [
     "tests": [
       {
         "inputs": [
-          "4"
+          "-2"
         ],
         "description": "Say Even",
         "expect": "even",
         "reject": "odd"
-      },
-      {
-        "inputs": [
-          "7"
-        ],
-        "description": "Say Odd",
-        "expect": "odd",
-        "reject": "even"
       },
       {
         "inputs": [
@@ -128,6 +119,14 @@ window.CHALLENGES_DATA = [
         "description": "Say Even (0 is even!)",
         "expect": "even",
         "reject": "odd"
+      },
+      {
+        "inputs": [
+          "1"
+        ],
+        "description": "Say Odd",
+        "expect": "odd",
+        "reject": "even"
       }
     ]
   },
@@ -137,15 +136,7 @@ window.CHALLENGES_DATA = [
     "tests": [
       {
         "inputs": [
-          "5"
-        ],
-        "description": "Say Positive",
-        "expect": "positive",
-        "reject": "negative"
-      },
-      {
-        "inputs": [
-          "-3"
+          "-1"
         ],
         "description": "Say Negative",
         "expect": "negative",
@@ -157,6 +148,14 @@ window.CHALLENGES_DATA = [
         ],
         "description": "Say Zero",
         "expect": "zero"
+      },
+      {
+        "inputs": [
+          "1"
+        ],
+        "description": "Say Positive",
+        "expect": "positive",
+        "reject": "negative"
       }
     ]
   },
@@ -192,25 +191,25 @@ window.CHALLENGES_DATA = [
   },
   {
     "name": "Which Is Bigger?",
-    "code": "# Get a whole number from the user and store it in a variable called first\n# Get a second whole number and store it in a variable called second\n# If first is bigger than second\n#     print first\n# Otherwise\n#     print second\n\n",
+    "code": "# Get a whole number from the user and store it in a variable called first\n# Get a second whole number and store it in a variable called second\n# If first is bigger than second\n#     print first\n# If first is smaller than second\n#     print second\n# If the numbers are the same\n#     print equal!\n\n",
     "tests": [
       {
         "inputs": [
-          "3",
-          "8"
+          "4",
+          "5"
         ],
         "description": "Print the bigger number, 8",
-        "expect": "8",
-        "reject": "3"
+        "expect": "5",
+        "reject": "4"
       },
       {
         "inputs": [
-          "9",
-          "2"
+          "8",
+          "7"
         ],
         "description": "Print the bigger number, 9",
-        "expect": "9",
-        "reject": "2"
+        "expect": "8",
+        "reject": "7"
       },
       {
         "inputs": [
@@ -218,7 +217,15 @@ window.CHALLENGES_DATA = [
           "6"
         ],
         "description": "Print 6 when both numbers are the same",
-        "expect": "6"
+        "expect": "equal"
+      },
+      {
+        "inputs": [
+          "-5",
+          "-2"
+        ],
+        "expect": "-2",
+        "reject": "-5"
       }
     ]
   },
@@ -241,7 +248,10 @@ window.CHALLENGES_DATA = [
           "9",
           "10"
         ],
-        "reject": "11"
+        "reject": [
+          "0",
+          "11"
+        ]
       }
     ]
   },
@@ -343,23 +353,49 @@ window.CHALLENGES_DATA = [
   },
   {
     "name": "Pass or Fail",
-    "code": "# Get a whole number from the user (their score) and store it in a variable called score\n# If score is 50 or more\n#     print \"Pass\"\n# Otherwise\n#     print \"Fail\"\n\n",
+    "code": "# Get a whole number from the user that is between 0 and 100 (their score) and store it in a variable called score\n# If score is 50 or more\n#     print \"Pass\"\n# If the score is less than 50\n#     print \"Fail\"\n# If the score is invalid (ie: not between 0 and 100 inclusive)\n#     print \"Invalid\"\n\n",
     "tests": [
       {
         "inputs": [
-          "75"
+          "-1"
         ],
-        "description": "Say Pass",
-        "expect": "pass",
-        "reject": "fail"
+        "description": "Say Invalid",
+        "expect": "invalid",
+        "reject": [
+          "pass",
+          "fail"
+        ]
       },
       {
         "inputs": [
-          "30"
+          "0"
+        ],
+        "expect": "fail",
+        "reject": [
+          "pass",
+          "invalid"
+        ]
+      },
+      {
+        "inputs": [
+          "1"
+        ],
+        "expect": "fail",
+        "reject": [
+          "pass ",
+          "invalid"
+        ]
+      },
+      {
+        "inputs": [
+          "49"
         ],
         "description": "Say Fail",
         "expect": "fail",
-        "reject": "pass"
+        "reject": [
+          "pass",
+          "invalid"
+        ]
       },
       {
         "inputs": [
@@ -367,7 +403,51 @@ window.CHALLENGES_DATA = [
         ],
         "description": "Say Pass (50 is a pass!)",
         "expect": "pass",
-        "reject": "fail"
+        "reject": [
+          "fail",
+          "invalid"
+        ]
+      },
+      {
+        "inputs": [
+          "51"
+        ],
+        "description": "Say Pass",
+        "expect": "pass",
+        "reject": [
+          "fail",
+          "invalid"
+        ]
+      },
+      {
+        "inputs": [
+          "99"
+        ],
+        "expect": "pass",
+        "reject": [
+          "fail",
+          "invalid"
+        ]
+      },
+      {
+        "inputs": [
+          "100"
+        ],
+        "expect": "pass",
+        "reject": [
+          "fail",
+          "invalid"
+        ]
+      },
+      {
+        "inputs": [
+          "101"
+        ],
+        "expect": "invalid",
+        "reject": [
+          "pass",
+          "fail"
+        ]
       }
     ]
   },
@@ -377,27 +457,66 @@ window.CHALLENGES_DATA = [
     "tests": [
       {
         "inputs": [
-          "30"
-        ],
-        "description": "Say It is hot",
-        "expect": "it is hot",
-        "reject": "cold"
-      },
-      {
-        "inputs": [
-          "5"
+          "9"
         ],
         "description": "Say It is cold",
         "expect": "it is cold",
-        "reject": "hot"
+        "reject": [
+          "hot",
+          "nice"
+        ]
       },
       {
         "inputs": [
-          "18"
+          "10"
+        ],
+        "expect": "it is nice",
+        "reject": [
+          "hot",
+          "cold"
+        ]
+      },
+      {
+        "inputs": [
+          "11"
         ],
         "description": "Say It is nice",
         "expect": "it is nice",
-        "reject": "hot"
+        "reject": [
+          "hot",
+          "cold"
+        ]
+      },
+      {
+        "inputs": [
+          "24"
+        ],
+        "expect": "it is nice",
+        "reject": [
+          "hot",
+          "cold"
+        ]
+      },
+      {
+        "inputs": [
+          "25"
+        ],
+        "description": "Say It is hot",
+        "expect": "it is nice",
+        "reject": [
+          "hot",
+          "cold"
+        ]
+      },
+      {
+        "inputs": [
+          "26"
+        ],
+        "expect": "it is hot",
+        "reject": [
+          "cold",
+          "nice"
+        ]
       }
     ]
   },
@@ -435,8 +554,22 @@ window.CHALLENGES_DATA = [
   },
   {
     "name": "Hello Again",
-    "code": "# Get a whole number from the user and store it in a variable called times\n# Repeat that many times (use for i in range(times))\n#     print \"Hello!\"\n\n",
+    "code": "# Get a whole number from the user and store it in a variable called times\n# if the user enters a number that is less than 1, print \"invalid\".\n# Otherwise repeat that many times (use for i in range(times))\n#     print \"Hello!\"\n\n",
     "tests": [
+      {
+        "inputs": [
+          "0"
+        ],
+        "expect": "Invalid",
+        "reject": "hello"
+      },
+      {
+        "inputs": [
+          "1"
+        ],
+        "expect": "hello",
+        "reject": "hello hello"
+      },
       {
         "inputs": [
           "2"
@@ -476,31 +609,119 @@ window.CHALLENGES_DATA = [
   },
   {
     "name": "Age Group",
-    "code": "# Get a whole number from the user and store it in a variable called age\n# If age is less than 13\n#     print \"Child\"\n# Otherwise, if age is less than 20\n#     print \"Teenager\"\n# Otherwise\n#     print \"Adult\"\n\n",
+    "code": "# Get a whole number from the user and store it in a variable called age\n# If age is less than 13\n#     print \"Child\"\n# Otherwise, if age is less than 20\n#     print \"Teenager\"\n# Otherwise\n#     print \"Adult\"\n\n#IMPORTANT: If the age is less than zero, it should say 'invalid'.\n# We assume an age of zero is a new-born (less than one year old).\n",
     "tests": [
       {
         "inputs": [
-          "8"
+          "-1"
+        ],
+        "expect": "invalid",
+        "reject": [
+          "child",
+          "teenager",
+          "adult"
+        ]
+      },
+      {
+        "inputs": [
+          "0"
+        ],
+        "expect": "child",
+        "reject": [
+          "invalid",
+          "teenager",
+          "adult"
+        ]
+      },
+      {
+        "inputs": [
+          "1"
+        ],
+        "expect": "child",
+        "reject": [
+          "invalid",
+          "teenager",
+          "adult"
+        ]
+      },
+      {
+        "inputs": [
+          "11"
         ],
         "description": "Say Child",
         "expect": "child",
-        "reject": "adult"
+        "reject": [
+          "adult",
+          "teenager"
+        ]
       },
       {
         "inputs": [
-          "15"
+          "12"
+        ],
+        "expect": "child",
+        "reject": [
+          "invalid",
+          "adult",
+          "teenager"
+        ]
+      },
+      {
+        "inputs": [
+          "13"
         ],
         "description": "Say Teenager",
         "expect": "teenager",
-        "reject": "child"
+        "reject": [
+          "invalid",
+          "child",
+          "adult"
+        ]
       },
       {
         "inputs": [
-          "40"
+          "14"
+        ],
+        "expect": "teenager",
+        "reject": [
+          "invalid",
+          "child",
+          "adult"
+        ]
+      },
+      {
+        "inputs": [
+          "19"
+        ],
+        "expect": "teenager",
+        "reject": [
+          "invalid",
+          "child",
+          "adult"
+        ]
+      },
+      {
+        "inputs": [
+          "20"
         ],
         "description": "Say Adult",
         "expect": "adult",
-        "reject": "teenager"
+        "reject": [
+          "invalid",
+          "teenager",
+          "child"
+        ]
+      },
+      {
+        "inputs": [
+          "21"
+        ],
+        "expect": "adult",
+        "reject": [
+          "invalid",
+          "teenager",
+          "child"
+        ]
       }
     ]
   }
