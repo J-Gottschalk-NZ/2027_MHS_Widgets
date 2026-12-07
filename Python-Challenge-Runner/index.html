@@ -15,6 +15,9 @@
       <button id="btn-stop" class="btn danger" disabled>■ Stop</button>
       <select id="examples" title="Choose a challenge"></select>
       <button id="btn-reset" class="btn small" title="Start this challenge again">↺ Reset</button>
+      <button id="btn-upload" class="btn small" title="Open a .py file from your computer">⬆ Open</button>
+      <button id="btn-download" class="btn small" title="Download your code as a .py file">⬇ Save</button>
+      <input id="file-upload" type="file" accept=".py,.txt,text/x-python,text/plain" hidden>
       <span id="status" class="status">Loading Python…</span>
       <span class="spacer"></span>
       <button id="btn-font-down" class="btn small" title="Smaller text">A−</button>
@@ -68,6 +71,7 @@
           <div id="tests-results" class="tests-results"></div>
         </div>
       </section>
+    </main>
   </div>
 
   <script src="js/challenges-data.js"></script>

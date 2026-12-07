@@ -78,6 +78,34 @@ for i in range(3):
     }
   }
 
+  function downloadCode() {
+    const slug = (current?.name || "main")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_|_$/g, "") || "main";
+    const blob = new Blob([editor.getValue()], { type: "text/x-python;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${slug}.py`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function uploadCode(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      editor.setValue(String(reader.result ?? ""));
+      dbg.clear();
+      errorMarks.clear();
+      $("tests-results").textContent = "";
+    };
+    reader.readAsText(file);
+  }
+
   async function execute(debug, presetInputs = []) {
     if (busy || !pythonReady) return;
     busy = true;
@@ -157,11 +185,25 @@ for i in range(3):
   $("btn-test").onclick = runTests;
   $("btn-stop").onclick = stop;
   $("btn-clear").onclick = clearActivePanel;
+  $("btn-download").onclick = downloadCode;
+  $("btn-upload").onclick = () => {
+    const input = $("file-upload");
+    input.value = "";
+    input.click();
+  };
+  $("file-upload").onchange = (e) => uploadCode(e.target.files?.[0]);
+
   $("tab-output").onclick = () => showTab("output");
   $("tab-debugger").onclick = () => showTab("debugger");
   $("tab-tests").onclick = () => showTab("tests");
 
   editor.addCommand(window.monaco.KeyMod.CtrlCmd | window.monaco.KeyCode.Enter, () => execute(false));
+  window.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      downloadCode();
+    }
+  });
 
   // Code is saved per challenge (keyed by name); unchanged starter code isn't stored,
   // so later edits to a challenge's starter text still reach students.
