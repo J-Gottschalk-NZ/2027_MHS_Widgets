@@ -64,6 +64,9 @@ for i in range(3):
       $("tab-" + t).classList.toggle("active", t === name);
       $("panel-" + t).classList.toggle("hidden", t !== name);
     }
+    if (name === "tests" && !$("tests-results").hasChildNodes()) {
+      renderTests($("tests-results"), current?.tests || [], null);
+    }
     dbg.setActive(name === "debugger");
   }
 
@@ -74,7 +77,7 @@ for i in range(3):
       dbg.clear();
       dbg.setActive(true);
     } else if (activeTab === "tests") {
-      $("tests-results").textContent = "";
+      renderTests($("tests-results"), current?.tests || [], null);
     }
   }
 
@@ -101,7 +104,7 @@ for i in range(3):
       editor.setValue(String(reader.result ?? ""));
       dbg.clear();
       errorMarks.clear();
-      $("tests-results").textContent = "";
+      renderTests($("tests-results"), current?.tests || [], null);
     };
     reader.readAsText(file);
   }
@@ -227,7 +230,7 @@ for i in range(3):
     editor.setValue(store.get(codeKey(current)) ?? current?.code ?? store.get("code") ?? DEFAULT_CODE);
     dbg.clear();
     errorMarks.clear();
-    $("tests-results").textContent = "";
+    renderTests($("tests-results"), current?.tests || [], null);
     updateUi();
   }
 

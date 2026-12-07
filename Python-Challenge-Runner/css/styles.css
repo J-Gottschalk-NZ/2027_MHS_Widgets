@@ -2,10 +2,12 @@
   --bg: #1e1e1e; --panel: #252526; --border: #3c3c3c; --text: #e6e6e6; --muted: #9aa0a6;
   --primary: #2e8b57; --accent: #7c4dff; --danger: #d64545; --btn: #3a3d41;
   --err: #ff6b6b; --info: #8ab4f8; --changed: rgba(255, 213, 79, .25); --line: rgba(124, 77, 255, .3);
+  --pass-bg: rgba(46, 139, 87, .22); --fail-bg: rgba(214, 69, 69, .18);
 }
 [data-theme="light"] {
   --bg: #ffffff; --panel: #f5f6f8; --border: #d0d4da; --text: #1f2328; --muted: #5f6b7a;
   --btn: #e4e7ec; --err: #c62828; --info: #1a5fb4; --changed: rgba(255, 193, 7, .35); --line: rgba(124, 77, 255, .18);
+  --pass-bg: rgba(46, 139, 87, .14); --fail-bg: rgba(198, 40, 40, .12);
 }
 
 * { box-sizing: border-box; }
@@ -58,6 +60,7 @@ body { background: var(--bg); color: var(--text); font-family: system-ui, "Segoe
   font: inherit; outline: none; width: 14ch; min-width: 4ch;
 }
 
+/* Debugger */
 .dbg-controls { display: flex; align-items: center; gap: 6px; padding: 8px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 #dbg-slider { flex: 1; min-width: 80px; }
 .dbg-count { font-size: 13px; color: var(--muted); min-width: 80px; text-align: right; }
@@ -81,20 +84,34 @@ body { background: var(--bg); color: var(--text); font-family: system-ui, "Segoe
 .dbg-next-line.error { border-left-color: var(--err); color: var(--err); }
 .dbg-output { margin: 0; font: 14px Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
 
-/* Monaco decorations */
+/* Test Plan */
 .tests-results { flex: 1; overflow: auto; padding: 10px 12px; }
-.tests-results:empty::before { content: "Press ✔ Test to check your code against the challenge."; color: var(--muted); }
-.test-summary { font-weight: 700; padding: 8px 12px; border-radius: 6px; margin-bottom: 10px; }
-.test-summary.pass { background: rgba(46, 139, 87, .25); }
-.test-summary.fail { background: rgba(214, 69, 69, .2); }
-.test-card { border: 1px solid var(--border); border-left-width: 5px; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
-.test-card.pass { border-left-color: var(--primary); }
-.test-card.fail { border-left-color: var(--err); }
-.test-head { display: flex; justify-content: space-between; font-weight: 600; }
-.test-inputs { font: 13px Consolas, monospace; color: var(--muted); font-weight: 400; }
-.test-want, .test-label { font-size: 13px; color: var(--muted); margin: 4px 0; }
-.test-detail { margin: 4px 0 8px; padding: 6px 8px; background: var(--panel); border-radius: 4px; font: 13px Consolas, monospace; white-space: pre-wrap; }
+.test-summary { font-weight: 600; padding: 8px 12px; border-radius: 6px; margin-bottom: 10px; background: var(--panel); border: 1px solid var(--border); }
+.test-summary.pass { background: var(--pass-bg); border-color: var(--primary); }
+.test-summary.fail { background: var(--fail-bg); border-color: var(--err); }
+
+.test-plan-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.test-plan-table th, .test-plan-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+.test-plan-table th { background: var(--panel); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.test-plan-table tr.pass { background: var(--pass-bg); }
+.test-plan-table tr.fail { background: var(--fail-bg); }
+
+.tp-case { width: 36%; }
+.tp-expected { width: 32%; }
+.tp-result { width: 32%; }
+.tp-title { font-weight: 600; }
+.tp-inputs, .tp-reject { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.tp-expect-text { font: 13px Consolas, monospace; }
+
+.tp-status { font-weight: 700; }
+.tp-status.pass { color: var(--primary); }
+.tp-status.fail { color: var(--err); }
+.tp-reason { font-size: 13px; color: var(--err); margin-top: 4px; }
+
+.test-detail { margin: 6px 0 8px; padding: 6px 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; font: 13px Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
 .test-detail.stderr { color: var(--err); }
+
+/* Monaco decorations */
 .debug-line { background: var(--line); }
-.debug-arrow::before { content: "▶"; color: #7c4dff; font-size: 12px; margin-left: 4px; }
-.error-line { background: rgba(214, 69, 69, .3); }
+.debug-arrow::before { content: "▶"; color: var(--accent); font-size: 12px; margin-left: 4px; }
+.error-line { background: var(--fail-bg); }
