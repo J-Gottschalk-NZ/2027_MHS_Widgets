@@ -6,7 +6,7 @@ function el(tag, className, text) {
   return node;
 }
 
-export function renderTests(root, tests, result, onDebug) {
+function renderTests(root, tests, result, onDebug) {
   root.textContent = "";
 
   if (result.error) {

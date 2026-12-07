@@ -1,5 +1,5 @@
 /* Simple output terminal with inline input() support. */
-export class Terminal {
+class Terminal {
   constructor(el) {
     this.el = el;
     this.inputWrap = null;

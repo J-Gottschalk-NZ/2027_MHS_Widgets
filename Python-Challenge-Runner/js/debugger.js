@@ -1,5 +1,5 @@
 /* Step-through debugger UI. Replays a recorded list of steps. */
-export class DebuggerView {
+class DebuggerView {
   constructor(editor) {
     this.editor = editor;
     this.decorations = editor.createDecorationsCollection();
