@@ -609,7 +609,7 @@ window.CHALLENGES_DATA = [
   },
   {
     "name": "Age Group",
-    "code": "# Get a whole number from the user and store it in a variable called age\n# If age is less than 13\n#     print \"Child\"\n# Otherwise, if age is less than 20\n#     print \"Teenager\"\n# Otherwise\n#     print \"Adult\"\n\n#IMPORTANT: If the age is less than zero, it should say 'invalid'.\n# We assume an age of zero is a new-born (less than one year old).\n",
+    "code": "# Get a whole number from the user and store it in a variable called age\n\n#IMPORTANT: We assume an age of zero is a new-born (less than one year old).\n\n# If age is less than zero, print \"invalid\"\n# If age is less than 13\n#     print \"Child\"\n# Otherwise, if age is less than 20\n#     print \"Teenager\"\n# Otherwise\n#     print \"Adult\"\n\n\n",
     "tests": [
       {
         "inputs": [
