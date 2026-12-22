@@ -120,17 +120,23 @@
     codeInput: document.getElementById("codeInput"),
     presetSelect: document.getElementById("presetSelect"),
     exerciseTaskBanner: document.getElementById("exerciseTaskBanner"),
+    tracePanelTitle: document.getElementById("tracePanelTitle"),
     lineGutter: document.getElementById("lineGutter"),
     highlightOverlay: document.getElementById("highlightOverlay"),
     tableContainer: document.getElementById("tableContainer"),
     diagnosticBanner: document.getElementById("diagnosticBanner"),
     scoreBadge: document.getElementById("scoreBadge"),
+    progressBtn: document.getElementById("progressBtn"),
+    progressModal: document.getElementById("progressModal"),
+    progressList: document.getElementById("progressList"),
+    closeProgressBtn: document.getElementById("closeProgressBtn"),
     toast: document.getElementById("toast")
   };
 
   let currentTrace = null;
   let activeLineNumber = null;
   let toastTimer = null;
+  const sessionProgress = {}; // { [exerciseId]: { selfSolved, hinted, total } }
 
   /* ---------------------------------------------------------
    * Shared Quote-Aware String Scanner
@@ -200,12 +206,22 @@
     dom.presetSelect.appendChild(customOpt);
   }
 
+  function formatShortTitle(ex) {
+    // Converts "Exercise 1: The Basics (Variable Updates)" -> "Ex 1: The Basics"
+    return ex.title
+      .replace(/^Exercise\s+/i, "Ex ")
+      .replace(/\s*\([^)]*\)\s*$/, "")
+      .trim();
+  }
+
   function updateExerciseBanner(key) {
     const ex = EXERCISE_MAP[key];
     if (ex) {
       dom.exerciseTaskBanner.innerHTML = `<strong>${ex.title}</strong> — ${ex.instructions}`;
+      dom.tracePanelTitle.textContent = formatShortTitle(ex);
     } else {
       dom.exerciseTaskBanner.innerHTML = `<strong>Custom Code</strong> — Paste or write Python code on the left, click <strong>Generate Trace Table</strong>, and trace each line of execution.`;
+      dom.tracePanelTitle.textContent = "Custom Code";
     }
   }
 
@@ -851,7 +867,7 @@
   }
 
   /* ---------------------------------------------------------
-   * 4. Cell Evaluation & Grading
+   * 4. Cell Evaluation, Grading & Session Progress
    * --------------------------------------------------------- */
   function evaluateSingleCell(input) {
     const rowIdx = Number(input.dataset.row);
@@ -919,6 +935,15 @@
     });
 
     const total = inputs.length;
+    const activeExId = dom.presetSelect.value;
+    if (EXERCISE_MAP[activeExId]) {
+      sessionProgress[activeExId] = {
+        selfSolved: studentCorrectCount,
+        hinted: hintedCount,
+        total
+      };
+    }
+
     dom.scoreBadge.classList.remove("perfect", "assisted");
 
     if (hintedCount > 0) {
@@ -933,6 +958,46 @@
         showToast("Great job! Every cell in the trace table is correct.");
       }
     }
+  }
+
+  function formatProgressText(entry) {
+    const base = `${entry.selfSolved}/${entry.total} self-solved`;
+    return entry.hinted > 0 ? `${base} (${entry.hinted} hinted)` : base;
+  }
+
+  function renderProgressModal() {
+    const frag = document.createDocumentFragment();
+
+    EXERCISES.forEach((ex) => {
+      const entry = sessionProgress[ex.id];
+      const row = document.createElement("div");
+      row.className = entry ? "progress-row" : "progress-row is-unattempted";
+
+      const title = document.createElement("span");
+      title.className = "progress-row-title";
+      title.textContent = formatShortTitle(ex);
+
+      const score = document.createElement("span");
+      score.className = "progress-row-score";
+
+      if (entry) {
+        score.textContent = formatProgressText(entry);
+        score.classList.add("score-pill");
+        if (entry.selfSolved === entry.total) {
+          score.classList.add("perfect");
+        } else if (entry.selfSolved + entry.hinted === entry.total) {
+          score.classList.add("assisted");
+        }
+      } else {
+        score.textContent = "Not attempted";
+      }
+
+      row.append(title, score);
+      frag.appendChild(row);
+    });
+
+    dom.progressList.replaceChildren(frag);
+    dom.progressModal.showModal();
   }
 
   function revealNextRow() {
@@ -1052,6 +1117,12 @@
   document.getElementById("resetTableBtn").addEventListener("click", buildTraceTable);
   document.getElementById("copyTableBtn").addEventListener("click", copyTableForClassroom);
   document.getElementById("copyEmbedBtn").addEventListener("click", copyStandaloneHtml);
+
+  dom.progressBtn.addEventListener("click", renderProgressModal);
+  dom.closeProgressBtn.addEventListener("click", () => dom.progressModal.close());
+  dom.progressModal.addEventListener("click", (e) => {
+    if (e.target === dom.progressModal) dom.progressModal.close();
+  });
 
   dom.presetSelect.addEventListener("change", (e) => loadExercise(e.target.value));
 

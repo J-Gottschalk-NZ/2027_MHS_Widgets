@@ -55,8 +55,11 @@
       <!-- Right: Trace Table Panel -->
       <section class="panel" aria-label="Trace table">
         <div class="panel-header">
-          <span>Trace Table</span>
-          <span id="scoreBadge" class="score-pill">Ready</span>
+          <span id="tracePanelTitle">Trace Table</span>
+          <div class="panel-header-actions">
+            <span id="scoreBadge" class="score-pill">Ready</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="progressBtn">Progress</button>
+          </div>
         </div>
 
         <div class="table-scroll" id="tableContainer"></div>
@@ -72,6 +75,14 @@
       </section>
     </main>
   </div>
+
+  <dialog id="progressModal" class="progress-modal" aria-labelledby="progressModalTitle">
+    <div class="progress-modal-header">
+      <h2 id="progressModalTitle">Session Progress</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="closeProgressBtn" aria-label="Close progress modal">Close</button>
+    </div>
+    <div id="progressList" class="progress-list"></div>
+  </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
