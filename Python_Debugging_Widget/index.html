@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Python Debugging Studio</title>
+  <title>Debugging Challenge</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -12,11 +12,12 @@
   <header>
     <div class="brand">
       <div class="brand-badge">Py</div>
-      <span>Python Debugging Studio</span>
+      <span>Debugging Challenge</span>
     </div>
 
     <div class="toolbar-group">
       <button id="btn-run" class="btn-run" disabled title="Run full program (Ctrl+Enter)">&#9654; Run</button>
+      <button id="btn-check" class="btn-check" disabled title="Check if your solution is correct">&#10004; Check</button>
       <button id="btn-step" class="btn-step" disabled title="Step through line by line (Thonny style)">&#128099; Step Through</button>
       <button id="btn-stop" class="btn-stop" style="display:none;">&#9209; Stop</button>
     </div>
@@ -25,19 +26,25 @@
       <select id="exercise-select" title="Select a debugging exercise">
         <option value="">Loading exercises...</option>
       </select>
-      <button id="btn-copy" title="Copy code to clipboard">&#128203; Copy</button>
-      <button id="btn-download" title="Download as .py file">&#11015; Download .py</button>
-      <button id="btn-import" title="Open a .py file from your computer">&#11014; Import .py</button>
-      <input type="file" id="file-input" accept=".py,.txt" style="display:none;" />
+      <button id="btn-progress" class="btn-progress" title="View your progress summary">
+        <span id="progress-label">0 / 0 Solved</span>
+      </button>
       <button id="btn-reset" title="Reset exercise back to starting buggy code">&#8634; Reset Exercise</button>
     </div>
   </header>
 
+  <!-- Progress Bar -->
+  <div class="progress-track" aria-label="Course progress">
+    <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+  </div>
+
   <!-- Exercise Brief & Hint Banner -->
   <section id="exercise-banner" class="exercise-banner">
     <div class="exercise-info">
-      <span id="exercise-title" class="exercise-tag">Try Python</span>
-      <span id="exercise-instructions" class="exercise-desc">Write some Python code and click Run.</span>
+      <span id="exercise-title" class="exercise-tag">Debug 1</span>
+      <span id="exercise-status" class="exercise-status" style="display:none;">&#10004; Solved</span>
+      <button type="button" id="btn-next-problem" class="btn-next-problem" title="Go to the next problem">Next Problem &#8594;</button>
+      <span id="exercise-instructions" class="exercise-desc">Loading problem...</span>
     </div>
     <div class="exercise-actions">
       <button id="btn-toggle-hint" class="btn-hint" style="display:none;">&#128161; Show Hint</button>
@@ -66,7 +73,7 @@
     <section class="pane">
       <div class="pane-header">
         <span id="editor-filename">main.py</span>
-        <span class="shortcut-hint">Tab: Indent &bull; Shift+Tab: Unindent &bull; Ctrl+/: Comment &bull; Esc: Exit Step</span>
+        <span class="shortcut-hint">Tab: Indent &bull; Shift+Tab: Unindent &bull; Ctrl+/: Comment &bull; Ctrl+Enter: Run</span>
       </div>
       <div id="editor-container"></div>
     </section>
@@ -108,6 +115,22 @@
       </div>
     </section>
   </main>
+
+  <!-- Progress Summary Modal -->
+  <div id="progress-modal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="progress-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="progress-modal-title">Student Progress Summary</h2>
+        <button type="button" id="btn-close-progress" class="btn-mini">&#10005;</button>
+      </div>
+      <p id="progress-summary-text" class="progress-summary-text"></p>
+      <div id="progress-grid" class="progress-grid"></div>
+      <div class="modal-footer">
+        <button type="button" id="btn-reset-progress" class="btn-stop btn-mini">Reset All Progress</button>
+        <button type="button" id="btn-done-progress" class="btn-run btn-mini">Done</button>
+      </div>
+    </div>
+  </div>
 
   <div id="toast">Copied!</div>
 

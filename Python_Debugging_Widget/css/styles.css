@@ -13,6 +13,8 @@
   /* PyCharm Darcula Accents */
   --accent-green: #499c54;
   --accent-green-hover: #3d8547;
+  --accent-teal: #2f8f83;
+  --accent-teal-hover: #257369;
   --accent-blue: #3574f0;
   --accent-blue-hover: #2b60c9;
   --accent-red: #c75450;
@@ -77,24 +79,6 @@ header {
   justify-content: center;
 }
 
-.status-badge {
-  font-size: 12px;
-  padding: 3px 8px;
-  border-radius: 12px;
-  background: #3c3f41;
-  color: #a9b7c6;
-}
-
-.status-badge.ready {
-  background: rgba(73, 156, 84, 0.2);
-  color: #6aab73;
-}
-
-.status-badge.running {
-  background: rgba(217, 163, 67, 0.2);
-  color: #e5b567;
-}
-
 .toolbar-group {
   display: flex;
   align-items: center;
@@ -135,6 +119,16 @@ button.btn-run:hover:not(:disabled) {
   background: var(--accent-green-hover);
 }
 
+button.btn-check {
+  background: var(--accent-teal);
+  border-color: var(--accent-teal);
+  font-weight: 600;
+}
+
+button.btn-check:hover:not(:disabled) {
+  background: var(--accent-teal-hover);
+}
+
 button.btn-step {
   background: var(--accent-blue);
   border-color: var(--accent-blue);
@@ -151,9 +145,47 @@ button.btn-stop {
   font-weight: 600;
 }
 
+button.btn-progress {
+  background: rgba(73, 156, 84, 0.18);
+  border-color: rgba(73, 156, 84, 0.55);
+  color: #8ee297;
+  font-weight: 600;
+}
+
+button.btn-progress:hover:not(:disabled) {
+  background: rgba(73, 156, 84, 0.3);
+}
+
+button.btn-next-problem {
+  background: rgba(53, 116, 240, 0.18);
+  border-color: rgba(53, 116, 240, 0.55);
+  color: #8db9ff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+
+button.btn-next-problem:hover:not(:disabled) {
+  background: rgba(53, 116, 240, 0.32);
+}
+
 button.btn-mini {
   padding: 2px 8px;
   font-size: 11px;
+}
+
+/* Thin Progress Track */
+.progress-track {
+  width: 100%;
+  height: 4px;
+  background: #232528;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #499c54, #6ee7b7);
+  transition: width 0.25s ease;
 }
 
 /* ==========================================================================
@@ -181,6 +213,17 @@ button.btn-mini {
   background: rgba(86, 168, 245, 0.18);
   border: 1px solid rgba(86, 168, 245, 0.4);
   color: #6ab0f3;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.exercise-status {
+  background: rgba(73, 156, 84, 0.22);
+  border: 1px solid rgba(73, 156, 84, 0.55);
+  color: #8ee297;
   font-weight: 600;
   font-size: 12px;
   padding: 2px 8px;
@@ -372,14 +415,30 @@ main {
   color: #f75464;
 }
 
-.log-hint {
+.log-hint, .log-check-pass, .log-check-fail {
   display: block;
-  margin-top: 8px;
+  margin-top: 10px;
   padding: 8px 10px;
+  border-radius: 3px;
+  white-space: pre-wrap;
+}
+
+.log-hint {
   background: rgba(217, 163, 67, 0.14);
   border-left: 3px solid var(--accent-amber);
   color: #f0c674;
-  border-radius: 3px;
+}
+
+.log-check-pass {
+  background: rgba(73, 156, 84, 0.18);
+  border-left: 3px solid var(--accent-green);
+  color: #9be8a4;
+}
+
+.log-check-fail {
+  background: rgba(199, 84, 80, 0.16);
+  border-left: 3px solid var(--accent-red);
+  color: #ffb3b0;
 }
 
 .log-system {
@@ -472,6 +531,92 @@ tr.var-changed {
   border-radius: 4px;
   background: rgba(136, 136, 198, 0.16);
   color: #9876aa;
+}
+
+/* ==========================================================================
+   PROGRESS SUMMARY MODAL (4-Column Compact Screenshot Layout)
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 14px;
+}
+
+.modal-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: min(720px, 100%);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  gap: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-bright);
+}
+
+.modal-header h2 {
+  font-size: 15px;
+}
+
+.progress-summary-text {
+  font-size: 13px;
+  color: #dfe1e5;
+}
+
+.progress-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  overflow-y: auto;
+}
+
+@media (max-width: 560px) {
+  .progress-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.progress-chip {
+  background: #232528;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.progress-chip.solved {
+  background: rgba(73, 156, 84, 0.16);
+  border-color: rgba(73, 156, 84, 0.55);
+  color: #9be8a4;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
 }
 
 /* ==========================================================================
