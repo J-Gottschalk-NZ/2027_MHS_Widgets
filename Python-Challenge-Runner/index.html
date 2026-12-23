@@ -14,6 +14,7 @@
       <button id="btn-test" class="btn test" disabled title="Pick a challenge to unlock tests">✔ Test</button>
       <button id="btn-stop" class="btn danger" disabled>■ Stop</button>
       <select id="examples" title="Choose a challenge"></select>
+      <button id="btn-progress" class="btn small" title="View your progress across all challenges">📊 Student Progress</button>
       <button id="btn-reset" class="btn small" title="Start this challenge again">↺ Reset</button>
       <button id="btn-upload" class="btn small" title="Open a .py file from your computer">⬆ Open</button>
       <button id="btn-download" class="btn small" title="Download your code as a .py file">⬇ Save</button>
@@ -73,6 +74,21 @@
       </section>
     </main>
   </div>
+
+  <dialog id="progress-dialog" class="progress-dialog">
+    <div class="dialog-header">
+      <h2>Student Progress</h2>
+      <span id="progress-summary" class="status"></span>
+    </div>
+    <div class="dialog-body">
+      <div id="progress-list" class="progress-grid"></div>
+    </div>
+    <div class="dialog-footer">
+      <button id="btn-progress-reset" class="btn danger">Reset</button>
+      <span class="spacer"></span>
+      <button id="btn-progress-done" class="btn primary">Done</button>
+    </div>
+  </dialog>
 
   <script src="js/challenges-data.js"></script>
   <script src="js/editor.js"></script>

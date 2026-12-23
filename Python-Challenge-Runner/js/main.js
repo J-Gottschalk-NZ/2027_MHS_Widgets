@@ -26,6 +26,18 @@ for i in range(3):
     remove(k) { try { localStorage.removeItem(k); } catch { /* storage blocked in iframe */ } },
   };
 
+  const PROGRESS_KEY = "solvedChallenges";
+  const loadSolved = () => {
+    try {
+      const parsed = JSON.parse(store.get(PROGRESS_KEY) || "[]");
+      return new Set(Array.isArray(parsed) ? parsed : []);
+    } catch {
+      return new Set();
+    }
+  };
+  const solved = loadSolved();
+  const saveSolved = () => store.set(PROGRESS_KEY, JSON.stringify([...solved]));
+
   const params = new URLSearchParams(location.search);
   let theme = params.get("theme") || store.get("theme") || "dark";
   let fontSize = Number(store.get("fontSize")) || 16;
@@ -167,6 +179,10 @@ for i in range(3):
           options: { isWholeLine: true, className: "error-line" },
         }]);
       }
+      if (!result.error && result.results?.every((r) => r.passed)) {
+        solved.add(current.name);
+        saveSolved();
+      }
       renderTests($("tests-results"), tests, result, (inputs) => execute(true, inputs));
     } catch (err) {
       $("tests-results").textContent = err.message === "stopped" ? "Tests stopped." : err.message;
@@ -233,6 +249,49 @@ for i in range(3):
     renderTests($("tests-results"), current?.tests || [], null);
     updateUi();
   }
+
+  function renderProgress() {
+    const list = $("progress-list");
+    list.textContent = "";
+    const solvedCount = challenges.filter((c) => solved.has(c.name)).length;
+    $("progress-summary").textContent = `${solvedCount} of ${challenges.length} solved`;
+
+    challenges.forEach((c) => {
+      const isSolved = solved.has(c.name);
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = isSolved ? "progress-item pass" : "progress-item";
+      item.title = `Jump to ${c.name}`;
+      item.onclick = () => {
+        showChallenge(c);
+        progressDialog.close();
+      };
+
+      const name = document.createElement("span");
+      name.className = "progress-name";
+      name.textContent = c.name;
+
+      const badge = document.createElement("span");
+      badge.className = isSolved ? "progress-badge tp-status pass" : "progress-badge status";
+      badge.textContent = isSolved ? "✔ Solved" : "Not solved";
+
+      item.append(name, badge);
+      list.appendChild(item);
+    });
+  }
+
+  const progressDialog = $("progress-dialog");
+  $("btn-progress").onclick = () => {
+    renderProgress();
+    progressDialog.showModal();
+  };
+  $("btn-progress-done").onclick = () => progressDialog.close();
+  $("btn-progress-reset").onclick = () => {
+    if (!confirm("Reset all student progress? This cannot be undone.")) return;
+    solved.clear();
+    store.remove(PROGRESS_KEY);
+    renderProgress();
+  };
 
   select.onchange = () => showChallenge(challenges[Number(select.value)] ?? null);
   $("btn-reset").onclick = () => {
