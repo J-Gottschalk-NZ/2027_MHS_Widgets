@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10TECC Web Design Folder Checker</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #f0fdfa;
+      --pass: #15803d;
+      --pass-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --fail: #b91c1c;
+      --fail-bg: #fee2e2;
+      --radius: 12px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #99f6e4;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .dropzone {
+      background: var(--surface);
+      border: 2.5px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 2.75rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone.dragover { transform: scale(1.01); }
+
+    .dropzone h2 {
+      font-size: 1.25rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .dropzone p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1.25rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn:hover { background: var(--accent-hover); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+    }
+
+    .btn-outline:hover { background: var(--accent-soft); }
+
+    #fileInput { display: none; }
+
+    .privacy-note {
+      margin-top: 0.85rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+      background: #f1f5f9;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+    }
+
+    #inlineAlert {
+      display: none;
+      margin-top: 1rem;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 0.85rem 1.1rem;
+      font-size: 0.9rem;
+    }
+
+    #loadingPanel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid #e2e8f0;
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      margin: 0 auto 1rem;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #loadingTitle {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+    }
+
+    #loadingDetail {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    #results {
+      margin-top: 1.5rem;
+      display: none;
+    }
+
+    .status-banner {
+      border-radius: var(--radius);
+      padding: 1.15rem 1.4rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .status-banner.pass {
+      background: var(--pass-bg);
+      color: var(--pass);
+      border: 1px solid #86efac;
+    }
+
+    .status-banner.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #fcd34d;
+    }
+
+    .status-banner.fail {
+      background: var(--fail-bg);
+      color: var(--fail);
+      border: 1px solid #fca5a5;
+    }
+
+    .status-meta {
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+
+    .summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.4rem;
+      margin-bottom: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 0.1rem;
+    }
+
+    .stat-val.pass { color: var(--pass); }
+    .stat-val.warn { color: var(--warn); }
+    .stat-val.fail { color: var(--fail); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 1.15rem;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid #e2e8f0;
+      font-weight: 700;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .card-header small {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .check-list { list-style: none; }
+
+    .check-item {
+      padding: 0.75rem 1.25rem;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      gap: 0.85rem;
+      align-items: flex-start;
+      font-size: 0.92rem;
+    }
+
+    .check-item:last-child { border-bottom: none; }
+
+    .pill {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+      margin-top: 0.1rem;
+      min-width: 56px;
+      text-align: center;
+      display: inline-block;
+    }
+
+    .pill.pass { background: var(--pass-bg); color: var(--pass); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .pill.fail { background: var(--fail-bg); color: var(--fail); }
+
+    .check-detail {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 0.2rem;
+      font-family: var(--mono);
+      word-break: break-word;
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+
+    table.img-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    table.img-table th,
+    table.img-table td {
+      text-align: left;
+      padding: 0.65rem 1.1rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    table.img-table th {
+      background: #f8fafc;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    table.img-table tr:last-child td { border-bottom: none; }
+
+    .mono { font-family: var(--mono); font-size: 0.84rem; }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 1rem;
+    }
+
+    .note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 1.25rem;
+      padding: 0.9rem 1.1rem;
+      background: #f1f5f9;
+      border-radius: 8px;
+      border-left: 4px solid var(--accent);
+    }
+
+    @media print {
+      body { padding: 0.5rem; background: #fff; }
+      .dropzone, .privacy-note, #inlineAlert, #loadingPanel, .no-print { display: none !important; }
+      .card, .summary, .status-banner { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>10TECC Web Design Folder Checker</h1>
+        <p>Instant local check for Static &amp; Modular (Python + includes) student websites.</p>
+      </div>
+      <span class="badge">100% Local &bull; Zero Dependencies</span>
+    </header>
+
+    <div id="inputSection">
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Drop your website folder here">
+        <h2>Drag &amp; Drop Your Website Folder Here</h2>
+        <p>
+          Checks folder structure, <strong>4+ pages</strong>, <strong>all internal links</strong>,
+          <strong>image file sizes</strong>, alt text, and HTML5 basics.<br>
+          Custom colours, fonts, and file names are completely allowed.
+        </p>
+        <button type="button" class="btn" id="browseBtn">Choose Folder</button>
+        <input type="file" id="fileInput" webkitdirectory directory multiple>
+      </div>
+      <div id="inlineAlert" role="alert"></div>
+      <p class="privacy-note">
+        <strong>Privacy note:</strong> When you click <em>Choose Folder</em>, your browser may show a standard &ldquo;upload files&rdquo; confirmation pop-up.
+        Don&rsquo;t worry &mdash; <strong>100% of files stay local in your browser</strong> and nothing is uploaded anywhere.
+      </p>
+    </div>
+
+    <div id="loadingPanel" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <div id="loadingTitle">Scanning folder&hellip;</div>
+      <div id="loadingDetail">Preparing files</div>
+    </div>
+
+    <div id="results" aria-live="polite">
+      <div id="statusBanner" class="status-banner"></div>
+      <div class="summary" id="summaryBar"></div>
+      <div id="cardsContainer"></div>
+      <div class="actions no-print">
+        <button type="button" class="btn btn-outline" id="resetBtn">Check Another Folder</button>
+      </div>
+      <div class="note">
+        <strong>W3C Validation Reminder:</strong> This checker verifies structure, internal links, image optimisation, and basic HTML5 hygiene.
+        Please also run the official
+        <a href="https://validator.w3.org/" target="_blank" rel="noopener">W3C HTML Validator</a> and
+        <a href="https://jigsaw.w3.org/css-validator/" target="_blank" rel="noopener">W3C CSS Validator</a>.
+        If using the <strong>Modular Pathway</strong>, run <code>build.py</code> first and validate the <strong>generated root <code>.html</code> files</strong> (not raw files inside <code>includes/</code>).
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // DOM References
+      const inputSection = document.getElementById("inputSection");
+      const dropzone = document.getElementById("dropzone");
+      const browseBtn = document.getElementById("browseBtn");
+      const fileInput = document.getElementById("fileInput");
+      const inlineAlert = document.getElementById("inlineAlert");
+      const loadingPanel = document.getElementById("loadingPanel");
+      const loadingTitle = document.getElementById("loadingTitle");
+      const loadingDetail = document.getElementById("loadingDetail");
+      const resultsEl = document.getElementById("results");
+      const statusBanner = document.getElementById("statusBanner");
+      const summaryBar = document.getElementById("summaryBar");
+      const cardsContainer = document.getElementById("cardsContainer");
+      const resetBtn = document.getElementById("resetBtn");
+
+      // Configuration
+      const IGNORED_DIRS = ["00_raw_assets", "00_raw_assets_multi_page", "__pycache__", ".git", "__macosx"];
+      const IGNORED_FILES = new Set([".ds_store", "thumbs.db", "desktop.ini"]);
+      const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "webp", "gif", "svg"]);
+      const REQUIRED_INCLUDES = ["head.html", "header.html", "nav.html", "footer.html"];
+
+      const IMG_PASS_MAX = 300 * 1024; // <= 300 KB
+      const IMG_WARN_MAX = 500 * 1024; // > 300 KB and <= 500 KB
+
+      const yieldFrame = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+      function showAlert(msg) {
+        inlineAlert.textContent = msg;
+        inlineAlert.style.display = "block";
+      }
+
+      function clearAlert() {
+        inlineAlert.textContent = "";
+        inlineAlert.style.display = "none";
+      }
+
+      function showLoading(title, detail) {
+        clearAlert();
+        inputSection.style.display = "none";
+        resultsEl.style.display = "none";
+        loadingPanel.style.display = "block";
+        loadingTitle.textContent = title;
+        loadingDetail.textContent = detail;
+      }
+
+      function updateLoading(title, detail) {
+        if (title) loadingTitle.textContent = title;
+        if (detail) loadingDetail.textContent = detail;
+      }
+
+      function resetUI() {
+        clearAlert();
+        resultsEl.style.display = "none";
+        loadingPanel.style.display = "none";
+        fileInput.value = "";
+        inputSection.style.display = "block";
+      }
+
+      // Window-level dragover/drop guards to prevent browser navigating to dropped files
+      window.addEventListener("dragover", (e) => e.preventDefault());
+      window.addEventListener("drop", (e) => e.preventDefault());
+
+      browseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        clearAlert();
+        fileInput.click();
+      });
+
+      dropzone.addEventListener("click", () => {
+        clearAlert();
+        fileInput.click();
+      });
+
+      dropzone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          clearAlert();
+          fileInput.click();
+        }
+      });
+
+      resetBtn.addEventListener("click", resetUI);
+
+      // -----------------------------------------------------------------------
+      // UNIFIED PATH NORMALIZATION PIPELINE
+      // Both Choose Folder and Drag-and-Drop MUST pass { rawPath, file }[] here.
+      // -----------------------------------------------------------------------
+      function isIgnoredPath(segments) {
+        if (!segments.length) return true;
+        const fileName = segments[segments.length - 1].toLowerCase();
+        if (IGNORED_FILES.has(fileName)) return true;
+        return segments.some((seg) => IGNORED_DIRS.includes(seg.toLowerCase()));
+      }
+
+      function normalizeFileBatch(rawItems) {
+        // Steps 1–4: normalize slashes, strip leading slashes, split & remove empty, filter junk
+        const cleaned = [];
+        for (const item of rawItems) {
+          const pathStr = String(item.rawPath || "")
+            .replace(/\\/g, "/")        // 1. Convert backslashes to forward slashes
+            .replace(/^\/+/, "");       // 2. Strip ALL leading slashes
+          const parts = pathStr.split("/").filter(Boolean); // 3. Split & filter empty
+          if (isIgnoredPath(parts)) continue;               // 4. Filter OS junk / raw asset dirs
+          cleaned.push({ parts, file: item.file });
+        }
+
+        if (cleaned.length === 0) return new Map();
+
+        // Step 5: Strip single top-level wrapper folder ONCE for the whole batch
+        const firstSegments = new Set(cleaned.map((c) => c.parts[0]));
+        const allNested = cleaned.every((c) => c.parts.length > 1);
+        const stripTopFolder = firstSegments.size === 1 && allNested;
+
+        const map = new Map();
+        for (const c of cleaned) {
+          const relPath = stripTopFolder ? c.parts.slice(1).join("/") : c.parts.join("/");
+          if (relPath) map.set(relPath, c.file);
+        }
+        return map;
+      }
+
+      // -----------------------------------------------------------------------
+      // CHOOSE FOLDER HANDLER
+      // -----------------------------------------------------------------------
+      fileInput.addEventListener("change", async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+
+        showLoading("Scanning folder\u2026", `Found ${files.length} file(s)`);
+        await yieldFrame();
+
+        try {
+          const rawItems = files.map((file) => ({
+            rawPath: file.webkitRelativePath || file.name,
+            file
+          }));
+          const fileMap = normalizeFileBatch(rawItems);
+
+          if (fileMap.size === 0) {
+            resetUI();
+            showAlert("No website files were found in that folder.");
+            return;
+          }
+          await runChecks(fileMap);
+        } catch (err) {
+          console.error(err);
+          resetUI();
+          showAlert("Something went wrong while reading the folder. Please try again.");
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // DRAG-AND-DROP HANDLER (Synchronous capture before any await)
+      // -----------------------------------------------------------------------
+      let dragCounter = 0;
+
+      dropzone.addEventListener("dragenter", (e) => {
+        e.preventDefault();
+        dragCounter++;
+        dropzone.classList.add("dragover");
+      });
+
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        if (e.dataTransfer) {
+          try { e.dataTransfer.dropEffect = "copy"; } catch (_) {}
+        }
+        dropzone.classList.add("dragover");
+      });
+
+      dropzone.addEventListener("dragleave", (e) => {
+        e.preventDefault();
+        dragCounter--;
+        if (dragCounter <= 0) {
+          dragCounter = 0;
+          dropzone.classList.remove("dragover");
+        }
+      });
+
+      dropzone.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        dragCounter = 0;
+        dropzone.classList.remove("dragover");
+
+        const dt = e.dataTransfer;
+        if (!dt) {
+          showAlert("No folder data detected. Please click \"Choose Folder\" instead.");
+          return;
+        }
+
+        // Synchronously capture DataTransferItem entries BEFORE any await
+        const entries = [];
+        if (dt.items && dt.items.length > 0) {
+          const items = Array.from(dt.items);
+          for (const item of items) {
+            if (typeof item.webkitGetAsEntry === "function") {
+              try {
+                const entry = item.webkitGetAsEntry();
+                if (entry) entries.push(entry);
+              } catch (err) {
+                console.warn("webkitGetAsEntry error:", err);
+              }
+            }
+          }
+        }
+
+        // Synchronously snapshot fallback FileList
+        const fallbackFiles = dt.files ? Array.from(dt.files) : [];
+
+        if (!entries.length && !fallbackFiles.length) {
+          showAlert("Drag-and-drop appears to be blocked by your browser preview. Please use \"Choose Folder\".");
+          return;
+        }
+
+        showLoading("Scanning dropped folder\u2026", "Reading folder structure");
+        await yieldFrame();
+
+        let rawItems = [];
+
+        if (entries.length > 0) {
+          try {
+            const counter = { count: 0 };
+            for (const entry of entries) {
+              await collectEntryItems(entry, rawItems, counter);
+            }
+          } catch (err) {
+            console.warn("Entry traversal failed; using fallback FileList:", err);
+            rawItems = [];
+          }
+        }
+
+        // Clean fallback to e.dataTransfer.files if webkitGetAsEntry is unavailable/empty
+        if (rawItems.length === 0 && fallbackFiles.length > 0) {
+          rawItems = fallbackFiles.map((file) => ({
+            rawPath: file.webkitRelativePath || file.name,
+            file
+          }));
+        }
+
+        const fileMap = normalizeFileBatch(rawItems);
+
+        if (fileMap.size === 0) {
+          resetUI();
+          showAlert("No website files could be read from that drop. Please try clicking \"Choose Folder\".");
+          return;
+        }
+
+        updateLoading("Checking links and images\u2026", `Analysing ${fileMap.size} file(s)`);
+        await yieldFrame();
+
+        try {
+          await runChecks(fileMap);
+        } catch (err) {
+          console.error(err);
+          resetUI();
+          showAlert("An error occurred while checking your files. Please try \"Choose Folder\".");
+        }
+      });
+
+      // Loop reader.readEntries() until it returns [] (bypasses Chrome's 100-entry limit)
+      function readAllEntries(reader) {
+        return new Promise((resolve, reject) => {
+          const collected = [];
+          function readNext() {
+            reader.readEntries(
+              (batch) => {
+                if (!batch.length) resolve(collected);
+                else {
+                  collected.push(...batch);
+                  readNext();
+                }
+              },
+              (err) => reject(err)
+            );
+          }
+          readNext();
+        });
+      }
+
+      async function collectEntryItems(entry, rawItems, counter) {
+        if (entry.isFile) {
+          const file = await new Promise((resolve, reject) => entry.file(resolve, reject));
+          // Pass entry.fullPath (may start with "/") directly to the shared normalizer
+          rawItems.push({ rawPath: entry.fullPath || entry.name, file });
+          counter.count++;
+          if (counter.count % 15 === 0) {
+            updateLoading("Scanning dropped folder\u2026", `Found ${counter.count} files`);
+            await yieldFrame();
+          }
+        } else if (entry.isDirectory) {
+          if (IGNORED_DIRS.includes(entry.name.toLowerCase())) return;
+          const reader = entry.createReader();
+          const children = await readAllEntries(reader);
+          for (const child of children) {
+            await collectEntryItems(child, rawItems, counter);
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // CHECK HELPERS
+      // -----------------------------------------------------------------------
+      function resolveRelative(fromFile, target) {
+        const clean = target.split("#")[0].split("?")[0].trim();
+        if (!clean) return null;
+        const baseParts = fromFile.split("/").slice(0, -1);
+        const segs = clean.replace(/\\/g, "/").split("/");
+        for (const seg of segs) {
+          if (!seg || seg === ".") continue;
+          if (seg === "..") baseParts.pop();
+          else baseParts.push(seg);
+        }
+        return baseParts.join("/");
+      }
+
+      function isExternalUrl(url) {
+        return /^(https?:|mailto:|tel:|data:|javascript:|#)/i.test(url.trim());
+      }
+
+      function formatSize(bytes) {
+        return bytes >= 1024 * 1024
+          ? `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+          : `${(bytes / 1024).toFixed(1)} KB`;
+      }
+
+      // -----------------------------------------------------------------------
+      // RUN ALL WEBSITE CHECKS
+      // -----------------------------------------------------------------------
+      async function runChecks(fileMap) {
+        const allPaths = Array.from(fileMap.keys());
+        const lowerLookup = new Map(allPaths.map((p) => [p.toLowerCase(), p]));
+
+        const rootHtml = allPaths.filter((p) => !p.includes("/") && p.toLowerCase().endsWith(".html"));
+        const cssFiles = allPaths.filter((p) => p.toLowerCase().endsWith(".css"));
+        const imageFilesInFolder = allPaths.filter((p) => IMAGE_EXTS.has(p.split(".").pop().toLowerCase()));
+
+        // Automatic pathway detection
+        const hasBuildPy = allPaths.some((p) => p.toLowerCase() === "build.py");
+        const hasIncludes = allPaths.some((p) => p.toLowerCase().startsWith("includes/"));
+        const hasTemplates = allPaths.some((p) => p.toLowerCase().startsWith("templates/"));
+        const isModular = hasBuildPy || hasIncludes || hasTemplates;
+        const pathwayLabel = isModular ? "Modular Pathway (Python + includes)" : "Static Pathway";
+
+        const sections = {
+          structure: { title: "1. Root & Page Structure", items: [] },
+          links: { title: "2. Internal Links & Case Sensitivity", items: [] },
+          images: { title: "3. Images, Relative Paths & Accessibility", items: [] },
+          html: { title: "4. Basic HTML5 Structural Hygiene", items: [] }
+        };
+
+        // 1. Structure
+        sections.structure.items.push(
+          lowerLookup.has("index.html")
+            ? { status: "pass", msg: "Root index.html found." }
+            : { status: "fail", msg: "Missing index.html in the root folder.", detail: "Your homepage must be named index.html at the top level." }
+        );
+
+        if (rootHtml.length >= 4) {
+          sections.structure.items.push({
+            status: "pass",
+            msg: `${rootHtml.length} root HTML pages found (4+ required).`,
+            detail: rootHtml.join(", ")
+          });
+        } else {
+          sections.structure.items.push({
+            status: rootHtml.length >= 1 ? "warn" : "fail",
+            msg: `Found ${rootHtml.length} root HTML page(s) — expected at least 4.`,
+            detail: rootHtml.length ? rootHtml.join(", ") : "No .html files found in the root folder."
+          });
+        }
+
+        sections.structure.items.push(
+          cssFiles.length >= 1
+            ? { status: "pass", msg: `External CSS stylesheet found (${cssFiles.length}).`, detail: cssFiles.join(", ") }
+            : { status: "fail", msg: "No .css stylesheet file found." }
+        );
+
+        const filesWithSpaces = allPaths.filter((p) => /\s/.test(p));
+        sections.structure.items.push(
+          filesWithSpaces.length === 0
+            ? { status: "pass", msg: "No spaces in any filenames." }
+            : { status: "warn", msg: `${filesWithSpaces.length} file(s) contain spaces.`, detail: filesWithSpaces.join(" | ") }
+        );
+
+        if (isModular) {
+          const missingIncludes = REQUIRED_INCLUDES.filter((name) => !lowerLookup.has(`includes/${name}`));
+          sections.structure.items.push(
+            missingIncludes.length === 0 && hasIncludes
+              ? { status: "pass", msg: "Modular includes/ contains head.html, header.html, nav.html, and footer.html." }
+              : {
+                  status: "warn",
+                  msg: "Modular pathway detected — check includes/ files.",
+                  detail: `Missing: ${missingIncludes.join(", ")}`
+                }
+          );
+        }
+
+        // Parse root HTML files
+        const parser = new DOMParser();
+        let totalInternalLinks = 0;
+        const brokenLinks = [];
+        const caseMismatches = [];
+        const missingCssLinks = [];
+        let linkedCssCount = 0;
+
+        let totalImagesChecked = 0;
+        const brokenImages = [];
+        const missingAlt = [];
+        const absoluteLocalPaths = [];
+        const referencedImages = new Set();
+
+        const missingDoctype = [];
+        const missingTitle = [];
+        const missingCharset = [];
+        const missingSemantic = { nav: [], header: [], main: [], footer: [] };
+
+        for (const htmlPath of rootHtml) {
+          updateLoading("Checking links and images\u2026", `Inspecting ${htmlPath}`);
+          await yieldFrame();
+
+          const text = await fileMap.get(htmlPath).text();
+          if (!/^\s*<!doctype\s+html>/i.test(text)) missingDoctype.push(htmlPath);
+
+          const doc = parser.parseFromString(text, "text/html");
+          if (!doc.querySelector("title") || !doc.querySelector("title").textContent.trim()) {
+            missingTitle.push(htmlPath);
+          }
+          if (!doc.querySelector("meta[charset]")) missingCharset.push(htmlPath);
+
+          for (const tag of Object.keys(missingSemantic)) {
+            if (!doc.querySelector(tag)) missingSemantic[tag].push(htmlPath);
+          }
+
+          // Stylesheet links
+          for (const link of doc.querySelectorAll('link[rel="stylesheet"][href]')) {
+            const href = link.getAttribute("href").trim();
+            if (isExternalUrl(href)) continue;
+            linkedCssCount++;
+            const resolved = resolveRelative(htmlPath, href);
+            if (!resolved || !fileMap.has(resolved)) {
+              const lower = resolved && lowerLookup.get(resolved.toLowerCase());
+              if (lower) caseMismatches.push(`${htmlPath} -> ${href} (actual: ${lower})`);
+              else missingCssLinks.push(`${htmlPath} -> ${href}`);
+            }
+          }
+
+          // Internal <a> links
+          for (const a of doc.querySelectorAll("a[href]")) {
+            const href = a.getAttribute("href").trim();
+            if (!href || isExternalUrl(href)) continue;
+            if (/^[a-zA-Z]:\\|^file:\/\//i.test(href)) {
+              absoluteLocalPaths.push(`${htmlPath} -> ${href}`);
+              continue;
+            }
+            totalInternalLinks++;
+            const resolved = resolveRelative(htmlPath, href);
+            if (!resolved || !fileMap.has(resolved)) {
+              const lower = resolved && lowerLookup.get(resolved.toLowerCase());
+              if (lower) caseMismatches.push(`${htmlPath} -> ${href} (actual: ${lower})`);
+              else brokenLinks.push(`${htmlPath} -> ${href}`);
+            }
+          }
+
+          // <img> tags
+          for (const img of doc.querySelectorAll("img")) {
+            totalImagesChecked++;
+            const src = (img.getAttribute("src") || "").trim();
+            const alt = img.getAttribute("alt");
+
+            if (alt === null || alt.trim() === "") {
+              missingAlt.push(`${htmlPath} -> ${src || "(no src)"}`);
+            }
+            if (!src) {
+              brokenImages.push(`${htmlPath} -> (empty src)`);
+              continue;
+            }
+            if (isExternalUrl(src)) continue;
+            if (/^[a-zA-Z]:\\|^file:\/\//i.test(src)) {
+              absoluteLocalPaths.push(`${htmlPath} -> ${src}`);
+              continue;
+            }
+            const resolved = resolveRelative(htmlPath, src);
+            if (!resolved || !fileMap.has(resolved)) {
+              const lower = resolved && lowerLookup.get(resolved.toLowerCase());
+              if (lower) {
+                caseMismatches.push(`${htmlPath} -> ${src} (actual: ${lower})`);
+                referencedImages.add(lower);
+              } else {
+                brokenImages.push(`${htmlPath} -> ${src}`);
+              }
+            } else {
+              referencedImages.add(resolved);
+            }
+          }
+        }
+
+        // 2. Internal Links & Case Sensitivity
+        sections.links.items.push(
+          brokenLinks.length === 0
+            ? { status: "pass", msg: `All ${totalInternalLinks} internal link(s) point to existing files.` }
+            : { status: "fail", msg: `${brokenLinks.length} broken internal link(s).`, detail: brokenLinks.join(" | ") }
+        );
+
+        if (caseMismatches.length) {
+          sections.links.items.push({
+            status: "fail",
+            msg: `${caseMismatches.length} case-sensitivity mismatch(es) found.`,
+            detail: "GitHub Pages is case-sensitive: " + caseMismatches.join(" | ")
+          });
+        }
+
+        sections.links.items.push(
+          linkedCssCount > 0 && missingCssLinks.length === 0
+            ? { status: "pass", msg: `All ${linkedCssCount} stylesheet link(s) resolve correctly.` }
+            : missingCssLinks.length > 0
+              ? { status: "fail", msg: `${missingCssLinks.length} missing stylesheet link(s).`, detail: missingCssLinks.join(" | ") }
+              : { status: "warn", msg: "No local <link rel=\"stylesheet\"> tags found." }
+        );
+
+        // 3. Images & Accessibility
+        sections.images.items.push(
+          brokenImages.length === 0
+            ? { status: "pass", msg: `All ${totalImagesChecked} image reference(s) found.` }
+            : { status: "fail", msg: `${brokenImages.length} broken image path(s).`, detail: brokenImages.join(" | ") }
+        );
+
+        sections.images.items.push(
+          missingAlt.length === 0
+            ? { status: "pass", msg: "Every <img> has a non-empty alt attribute." }
+            : { status: "warn", msg: `${missingAlt.length} image(s) missing descriptive alt text.`, detail: missingAlt.join(" | ") }
+        );
+
+        if (absoluteLocalPaths.length) {
+          sections.images.items.push({
+            status: "fail",
+            msg: `${absoluteLocalPaths.length} local drive path(s) detected (C:\\ or file:///).`,
+            detail: "Use relative paths instead: " + absoluteLocalPaths.join(" | ")
+          });
+        }
+
+        // 4. HTML5 Hygiene
+        sections.html.items.push(
+          missingDoctype.length === 0
+            ? { status: "pass", msg: "All root pages start with <!DOCTYPE html>." }
+            : { status: "fail", msg: `Missing <!DOCTYPE html> in: ${missingDoctype.join(", ")}` }
+        );
+
+        sections.html.items.push(
+          missingTitle.length === 0
+            ? { status: "pass", msg: "All root pages have a <title> tag." }
+            : { status: "fail", msg: `Missing <title> in: ${missingTitle.join(", ")}` }
+        );
+
+        sections.html.items.push(
+          missingCharset.length === 0
+            ? { status: "pass", msg: "All root pages declare <meta charset>." }
+            : { status: "warn", msg: `Missing <meta charset> in: ${missingCharset.join(", ")}` }
+        );
+
+        const missingTags = ["nav", "header", "main", "footer"]
+          .filter((tag) => missingSemantic[tag].length > 0)
+          .map((tag) => `<${tag}> (${missingSemantic[tag].join(", ")})`);
+
+        sections.html.items.push(
+          missingTags.length === 0 && rootHtml.length > 0
+            ? { status: "pass", msg: "All root pages include <nav>, <header>, <main>, and <footer>." }
+            : { status: "warn", msg: "Missing semantic HTML5 tag(s).", detail: missingTags.join(" | ") }
+        );
+
+        // 5. Image File Size Optimisation Audit (ignore raw asset folders already stripped)
+        updateLoading("Auditing image sizes\u2026", "Checking live site images");
+        await yieldFrame();
+
+        const liveImages = new Set(referencedImages);
+        for (const p of imageFilesInFolder) {
+          if (p.toLowerCase().startsWith("images/") || !p.includes("/")) {
+            liveImages.add(p);
+          }
+        }
+
+        const imageAuditRows = [];
+        for (const imgPath of Array.from(liveImages).sort()) {
+          const file = fileMap.get(imgPath);
+          if (!file) continue;
+          const bytes = file.size;
+          let status = "pass";
+          if (bytes > IMG_WARN_MAX) status = "fail";
+          else if (bytes > IMG_PASS_MAX) status = "warn";
+
+          imageAuditRows.push({
+            path: imgPath,
+            format: imgPath.split(".").pop().toUpperCase(),
+            bytes,
+            sizeLabel: formatSize(bytes),
+            status
+          });
+        }
+        imageAuditRows.sort((a, b) => b.bytes - a.bytes);
+
+        renderResults(sections, imageAuditRows, pathwayLabel, allPaths.length, rootHtml.length);
+      }
+
+      function renderResults(sections, imageAuditRows, pathwayLabel, fileCount, pageCount) {
+        let pass = 0, warn = 0, fail = 0;
+        cardsContainer.innerHTML = "";
+
+        for (const key of Object.keys(sections)) {
+          const sec = sections[key];
+          const card = document.createElement("div");
+          card.className = "card";
+
+          const header = document.createElement("div");
+          header.className = "card-header";
+          header.textContent = sec.title;
+          card.appendChild(header);
+
+          const ul = document.createElement("ul");
+          ul.className = "check-list";
+
+          for (const item of sec.items) {
+            if (item.status === "pass") pass++;
+            else if (item.status === "warn") warn++;
+            else fail++;
+
+            const li = document.createElement("li");
+            li.className = "check-item";
+            li.innerHTML = `
+              <span class="pill ${item.status}">${item.status}</span>
+              <div>
+                <div>${escapeHtml(item.msg)}</div>
+                ${item.detail ? `<div class="check-detail">${escapeHtml(item.detail)}</div>` : ""}
+              </div>
+            `;
+            ul.appendChild(li);
+          }
+
+          card.appendChild(ul);
+          cardsContainer.appendChild(card);
+        }
+
+        // Image File Size Card
+        const imgCard = document.createElement("div");
+        imgCard.className = "card";
+        const imgHeader = document.createElement("div");
+        imgHeader.className = "card-header";
+        imgHeader.innerHTML = `
+          <span>5. Image File Size Optimisation</span>
+          <small>Pass &le; 300 KB &bull; Warn 300&ndash;500 KB &bull; Fail &gt; 500 KB</small>
+        `;
+        imgCard.appendChild(imgHeader);
+
+        if (imageAuditRows.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "check-item";
+          empty.textContent = "No live site images found to audit (00_Raw_Assets folders are ignored).";
+          imgCard.appendChild(empty);
+        } else {
+          const wrap = document.createElement("div");
+          wrap.className = "table-wrap";
+          const table = document.createElement("table");
+          table.className = "img-table";
+          table.innerHTML = `
+            <thead>
+              <tr>
+                <th>Image File</th>
+                <th>Format</th>
+                <th>File Size</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          `;
+          const tbody = table.querySelector("tbody");
+
+          for (const row of imageAuditRows) {
+            if (row.status === "pass") pass++;
+            else if (row.status === "warn") warn++;
+            else fail++;
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td class="mono">${escapeHtml(row.path)}</td>
+              <td>${escapeHtml(row.format)}</td>
+              <td class="mono">${escapeHtml(row.sizeLabel)}</td>
+              <td><span class="pill ${row.status}">${row.status}</span></td>
+            `;
+            tbody.appendChild(tr);
+          }
+
+          wrap.appendChild(table);
+          imgCard.appendChild(wrap);
+        }
+
+        cardsContainer.appendChild(imgCard);
+
+        const totalIssues = fail + warn;
+        if (fail === 0 && warn === 0) {
+          statusBanner.className = "status-banner pass";
+          statusBanner.innerHTML = `<span>\u2713 ALL CHECKS PASSED</span><span class="status-meta">${pathwayLabel} &bull; ${pageCount} pages &bull; ${fileCount} files</span>`;
+        } else if (fail === 0) {
+          statusBanner.className = "status-banner warn";
+          statusBanner.innerHTML = `<span>${warn} Issue${warn === 1 ? "" : "s"} Found (Warnings Only)</span><span class="status-meta">${pathwayLabel} &bull; ${pageCount} pages &bull; ${fileCount} files</span>`;
+        } else {
+          statusBanner.className = "status-banner fail";
+          statusBanner.innerHTML = `<span>${totalIssues} Issue${totalIssues === 1 ? "" : "s"} Found (${fail} Error${fail === 1 ? "" : "s"})</span><span class="status-meta">${pathwayLabel} &bull; ${pageCount} pages &bull; ${fileCount} files</span>`;
+        }
+
+        summaryBar.innerHTML = `
+          <div><div class="stat-label">Pathway</div><div class="stat-val" style="font-size:1rem;">${pathwayLabel}</div></div>
+          <div><div class="stat-label">Passed</div><div class="stat-val pass">${pass}</div></div>
+          <div><div class="stat-label">Warnings</div><div class="stat-val warn">${warn}</div></div>
+          <div><div class="stat-label">Errors</div><div class="stat-val fail">${fail}</div></div>
+        `;
+
+        loadingPanel.style.display = "none";
+        resultsEl.style.display = "block";
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, (ch) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[ch]));
+      }
+    })();
+  </script>
+</body>
+</html>
