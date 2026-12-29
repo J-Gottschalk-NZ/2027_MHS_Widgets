@@ -3,795 +3,317 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Image Optimiser Widget — 10TECC Web Design</title>
+  <title>10TECC Web Image Optimiser</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --border: #cbd5e1;
-      --border-strong: #94a3b8;
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #0f766e;
-      --accent-hover: #115e59;
-      --accent-soft: #f0fdfa;
-      --pass: #15803d;
-      --pass-bg: #dcfce7;
-      --warn: #b45309;
-      --warn-bg: #fef3c7;
-      --skip: #334155;
-      --skip-bg: #e2e8f0;
-      --danger: #b91c1c;
-      --danger-bg: #fee2e2;
-      --radius: 12px;
-      --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
-      font-family: var(--font);
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 2rem 1rem 4rem;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
-
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-    }
-
-    /* Header */
-    header {
-      margin-bottom: 1.5rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    header h1 {
-      font-size: 1.75rem;
-      color: var(--accent);
-      letter-spacing: -0.02em;
-    }
-
-    header p {
-      color: var(--muted);
-      font-size: 0.95rem;
-      max-width: 680px;
-    }
-
-    .badge {
-      display: inline-block;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid #99f6e4;
-      padding: 0.25rem 0.7rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    /* 3-Column Preset Drop Zones Grid */
-    .zones-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.25rem;
-    }
-
-    @media (max-width: 860px) {
-      .zones-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .zone-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      transition: box-shadow 0.15s;
-    }
-
-    .zone-header {
-      padding: 0.9rem 1rem;
-      background: #f8fafc;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    .zone-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.25rem;
-    }
-
-    .zone-title {
-      font-weight: 700;
-      font-size: 1rem;
-      color: var(--text);
-    }
-
-    .zone-spec {
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid #99f6e4;
-      padding: 0.15rem 0.45rem;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-
-    .zone-desc {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .dropzone {
-      margin: 0.85rem;
-      padding: 1.35rem 0.9rem;
-      border: 2px dashed var(--border);
-      border-radius: 10px;
-      text-align: center;
-      background: #fbfdff;
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s, transform 0.1s;
-    }
-
-    .dropzone:hover,
-    .dropzone.dragover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .dropzone.dragover {
+    .drop-active {
+      border-color: #0f766e !important;
+      background-color: #f0fdfa !important;
       transform: scale(1.01);
     }
-
-    .dropzone-icon {
-      font-size: 1.5rem;
-      margin-bottom: 0.35rem;
-      color: var(--accent);
-      line-height: 1;
-    }
-
-    .dropzone-text {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 0.7rem;
-    }
-
-    .dropzone-text strong {
-      color: var(--text);
-    }
-
-    input[type="file"] { display: none; }
-
-    /* Queued File Chips */
-    .queue-area {
-      padding: 0 0.85rem 0.85rem;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-    }
-
-    .queue-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      padding-top: 0.15rem;
-    }
-
-    .queue-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-      max-height: 170px;
-      overflow-y: auto;
-    }
-
-    .queue-empty {
-      font-size: 0.8rem;
-      color: #94a3b8;
-      font-style: italic;
-      padding: 0.25rem 0;
-    }
-
-    .file-chip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
-      border-radius: 7px;
-      padding: 0.35rem 0.5rem;
-      font-size: 0.8rem;
-    }
-
-    .file-chip-info {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .file-chip-name {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: block;
-    }
-
-    .file-chip-size {
-      font-size: 0.72rem;
-      color: var(--muted);
-      font-family: var(--mono);
-    }
-
-    .chip-remove {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 1.05rem;
-      line-height: 1;
-      padding: 0.1rem 0.35rem;
-      border-radius: 5px;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .chip-remove:hover {
-      background: var(--danger-bg);
-      color: var(--danger);
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600;
-      font-size: 0.92rem;
-      border: none;
-      border-radius: 8px;
-      padding: 0.65rem 1.25rem;
-      cursor: pointer;
-      transition: background 0.15s, opacity 0.15s;
-      font-family: inherit;
-    }
-
-    .btn:hover:not(:disabled) { background: var(--accent-hover); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .btn-outline {
-      background: var(--surface);
-      color: var(--accent);
-      border: 1.5px solid var(--accent);
-    }
-
-    .btn-outline:hover:not(:disabled) { background: var(--accent-soft); }
-
-    .btn-muted {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1.5px solid var(--border);
-    }
-
-    .btn-muted:hover:not(:disabled) {
-      background: #f1f5f9;
-      color: var(--text);
-    }
-
-    .btn-sm {
-      padding: 0.35rem 0.7rem;
-      font-size: 0.8rem;
-      border-radius: 6px;
-    }
-
-    /* Master Action Bar */
-    .master-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1rem 1.25rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.85rem;
-      margin-bottom: 1rem;
-    }
-
-    .master-status {
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-
-    .master-status strong {
-      color: var(--text);
-    }
-
-    .master-actions {
-      display: flex;
-      gap: 0.65rem;
-      flex-wrap: wrap;
-    }
-
-    /* Alerts & Progress */
-    #inlineAlert {
-      display: none;
-      margin-bottom: 1rem;
-      background: var(--warn-bg);
-      color: var(--warn);
-      border: 1px solid #fcd34d;
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
-      font-size: 0.88rem;
-    }
-
-    #loadingPanel {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.5rem;
-      margin-bottom: 1.25rem;
-      text-align: center;
-    }
-
-    .spinner {
-      width: 34px;
-      height: 34px;
-      border: 3.5px solid #e2e8f0;
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      margin: 0 auto 0.65rem;
-      animation: spin 0.75s linear infinite;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .progress-track {
-      width: 100%;
-      max-width: 420px;
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 0.75rem auto 0;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.15s ease;
-    }
-
-    #loadingTitle {
-      font-size: 1rem;
-      font-weight: 700;
-    }
-
-    #loadingDetail {
-      font-size: 0.84rem;
-      color: var(--muted);
-      font-family: var(--mono);
-      margin-top: 0.15rem;
-    }
-
-    /* Results */
-    #results {
-      display: none;
-      margin-top: 1.25rem;
-    }
-
-    .summary {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.1rem 1.35rem;
-      margin-bottom: 1rem;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 1rem;
-      align-items: center;
-    }
-
-    .stat-label {
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .stat-val {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-top: 0.1rem;
-    }
-
-    .stat-val.pass { color: var(--pass); }
-
-    .download-bar {
-      background: var(--accent-soft);
-      border: 1px solid #99f6e4;
-      border-radius: var(--radius);
-      padding: 0.95rem 1.25rem;
-      margin-bottom: 1rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-
-    .download-tip {
-      font-size: 0.85rem;
-      color: var(--text);
-    }
-
-    .download-tip strong { color: var(--accent); }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
-
-    .card-header {
-      padding: 0.85rem 1.2rem;
-      border-bottom: 1px solid #e2e8f0;
-      font-weight: 700;
-      background: #f8fafc;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .card-header small {
-      font-weight: 500;
-      color: var(--muted);
-      font-size: 0.8rem;
-    }
-
-    .table-wrap { width: 100%; overflow-x: auto; }
-
-    table.results-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.87rem;
-    }
-
-    table.results-table th,
-    table.results-table td {
-      text-align: left;
-      padding: 0.7rem 0.95rem;
-      border-bottom: 1px solid #f1f5f9;
-      vertical-align: middle;
-    }
-
-    table.results-table th {
-      background: #f8fafc;
-      font-size: 0.73rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    table.results-table tr:last-child td { border-bottom: none; }
-
-    .thumb {
-      width: 50px;
-      height: 50px;
-      object-fit: cover;
-      border-radius: 6px;
-      border: 1px solid #e2e8f0;
-      background: #f1f5f9;
-      display: block;
-    }
-
-    .mono { font-family: var(--mono); font-size: 0.82rem; }
-    .dim { color: var(--muted); font-size: 0.77rem; font-family: var(--mono); }
-
-    .pill {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      padding: 0.2rem 0.55rem;
-      border-radius: 6px;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-    }
-
-    .pill.pass { background: var(--pass-bg); color: var(--pass); }
-    .pill.warn { background: var(--warn-bg); color: var(--warn); }
-    .pill.skip { background: var(--skip-bg); color: var(--skip); }
-
-    .preset-tag {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 0.18rem 0.5rem;
-      border-radius: 999px;
-      white-space: nowrap;
-      border: 1px solid transparent;
-    }
-
-    .preset-tag.hero { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; }
-    .preset-tag.standard { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
-    .preset-tag.logo { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
-
-    .note {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-top: 1.15rem;
-      padding: 0.85rem 1.05rem;
-      background: #f1f5f9;
-      border-radius: 8px;
-      border-left: 4px solid var(--accent);
+    .checker-bg {
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 0 6px, 6px -6px, -6px 0px;
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
-        <h1>Image Optimiser Widget</h1>
-        <p>Sort your website images into the right preset zones and optimise them all at once. All processing happens 100% locally in your browser &mdash; no files are uploaded to any server.</p>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#0f766e] text-white font-bold text-sm shadow-sm">
+            10T
+          </span>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+            Web Image Optimiser
+          </h1>
+        </div>
+        <p class="text-sm text-slate-600 mt-0.5">
+          Resize &amp; compress JPG, WebP, and transparent PNG images ready for your website.
+        </p>
       </div>
-      <span class="badge">100% Local &bull; Zero Dependencies</span>
-    </header>
-
-    <!-- Three Separate Preset Drop Zones -->
-    <section class="zones-grid" aria-label="Image preset drop zones">
-      <!-- Hero / Banner -->
-      <div class="zone-card" data-zone="hero">
-        <div class="zone-header">
-          <div class="zone-title-row">
-            <span class="zone-title">Hero / Banner</span>
-            <span class="zone-spec">1600px &bull; 80%</span>
-          </div>
-          <p class="zone-desc">Best for full-width backgrounds &amp; banners.</p>
-        </div>
-        <div class="dropzone" id="drop-hero" data-zone="hero" role="button" tabindex="0" aria-label="Drop Hero or Banner images here">
-          <div class="dropzone-icon" aria-hidden="true">&#128444;</div>
-          <div class="dropzone-text"><strong>Drag &amp; drop</strong> images here or</div>
-          <button type="button" class="btn btn-outline btn-sm choose-btn" data-zone="hero">Choose Files</button>
-          <input type="file" id="input-hero" data-zone="hero" multiple accept="image/jpeg,image/png,image/webp">
-        </div>
-        <div class="queue-area">
-          <div class="queue-header">
-            <span>Queued</span>
-            <span id="count-hero">0 files</span>
-          </div>
-          <ul class="queue-list" id="queue-hero">
-            <li class="queue-empty">No images added yet</li>
-          </ul>
-        </div>
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-[#0f766e] text-xs font-semibold w-fit">
+        <span class="w-2 h-2 rounded-full bg-[#0f766e]"></span>
+        100% Local &bull; Zero Server Uploads
       </div>
+    </div>
+  </header>
 
-      <!-- Standard Content -->
-      <div class="zone-card" data-zone="standard">
-        <div class="zone-header">
-          <div class="zone-title-row">
-            <span class="zone-title">Standard Content</span>
-            <span class="zone-spec">1200px &bull; 80%</span>
-          </div>
-          <p class="zone-desc">Best for main photos, cards &amp; galleries.</p>
-        </div>
-        <div class="dropzone" id="drop-standard" data-zone="standard" role="button" tabindex="0" aria-label="Drop Standard Content images here">
-          <div class="dropzone-icon" aria-hidden="true">&#128247;</div>
-          <div class="dropzone-text"><strong>Drag &amp; drop</strong> images here or</div>
-          <button type="button" class="btn btn-outline btn-sm choose-btn" data-zone="standard">Choose Files</button>
-          <input type="file" id="input-standard" data-zone="standard" multiple accept="image/jpeg,image/png,image/webp">
-        </div>
-        <div class="queue-area">
-          <div class="queue-header">
-            <span>Queued</span>
-            <span id="count-standard">0 files</span>
-          </div>
-          <ul class="queue-list" id="queue-standard">
-            <li class="queue-empty">No images added yet</li>
-          </ul>
-        </div>
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- Privacy Banner -->
+    <div class="rounded-xl bg-teal-50/80 border border-teal-200 px-4 py-3 flex items-start gap-3 text-sm text-teal-900">
+      <svg class="w-5 h-5 text-[#0f766e] shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+      </svg>
+      <p>
+        <strong>Privacy guaranteed:</strong> All resizing and compression happens 100% locally inside your browser using HTML5 Canvas. Your images are never uploaded to any server, and your <strong>exact original filenames and extensions</strong> are kept so your HTML links never break.
+      </p>
+    </div>
+
+    <!-- Inline Alert Box (replaces alert()) -->
+    <div id="alertBox" class="hidden rounded-xl border px-4 py-3 text-sm font-medium flex items-start justify-between gap-3" role="alert">
+      <span id="alertText"></span>
+      <button id="alertClose" type="button" class="text-current opacity-70 hover:opacity-100 font-bold leading-none px-1">&times;</button>
+    </div>
+
+    <!-- Step 1: Three Preset Drop Zones -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <h2 class="text-base sm:text-lg font-bold text-slate-800">
+          1. Sort your images into the matching zone
+        </h2>
+        <span class="text-xs text-slate-500">Supports .jpg, .jpeg, .png, and .webp</span>
       </div>
 
-      <!-- Logo / Small Icon -->
-      <div class="zone-card" data-zone="logo">
-        <div class="zone-header">
-          <div class="zone-title-row">
-            <span class="zone-title">Logo / Small Icon</span>
-            <span class="zone-spec">600px &bull; 85%</span>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+        <!-- Hero / Banner Zone -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Hero / Banner</h3>
+              <p class="text-xs text-slate-500">Max 1600px &bull; Target &le; 300 KB</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Wide</span>
           </div>
-          <p class="zone-desc">Best for logos, badges &amp; thumbnails. Preserves PNG transparency.</p>
-        </div>
-        <div class="dropzone" id="drop-logo" data-zone="logo" role="button" tabindex="0" aria-label="Drop Logo or Small Icon images here">
-          <div class="dropzone-icon" aria-hidden="true">&#11088;</div>
-          <div class="dropzone-text"><strong>Drag &amp; drop</strong> images here or</div>
-          <button type="button" class="btn btn-outline btn-sm choose-btn" data-zone="logo">Choose Files</button>
-          <input type="file" id="input-logo" data-zone="logo" multiple accept="image/jpeg,image/png,image/webp">
-        </div>
-        <div class="queue-area">
-          <div class="queue-header">
-            <span>Queued</span>
-            <span id="count-logo">0 files</span>
+          <div id="zone-hero" data-zone="hero" class="drop-zone m-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/60 hover:border-[#0f766e] hover:bg-teal-50/40 transition-all p-5 text-center cursor-pointer flex flex-col items-center justify-center min-h-[140px]">
+            <svg class="w-8 h-8 text-[#0f766e] mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" />
+            </svg>
+            <p class="text-sm font-semibold text-slate-700">Drop Banner Images</p>
+            <p class="text-xs text-slate-500 mt-0.5 mb-3">Full-width headers &amp; backgrounds</p>
+            <button type="button" data-pick="hero" class="px-3 py-1.5 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-semibold transition-colors">Choose Files</button>
+            <input id="input-hero" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple class="hidden">
           </div>
-          <ul class="queue-list" id="queue-logo">
-            <li class="queue-empty">No images added yet</li>
-          </ul>
+          <ul id="queue-hero" class="px-3 pb-3 space-y-2 flex-1"></ul>
         </div>
+
+        <!-- Standard Content Zone -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Standard Content</h3>
+              <p class="text-xs text-slate-500">Max 1200px &bull; Target &le; 300 KB</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-[#0f766e] border border-teal-200">Default</span>
+          </div>
+          <div id="zone-standard" data-zone="standard" class="drop-zone m-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/60 hover:border-[#0f766e] hover:bg-teal-50/40 transition-all p-5 text-center cursor-pointer flex flex-col items-center justify-center min-h-[140px]">
+            <svg class="w-8 h-8 text-[#0f766e] mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            </svg>
+            <p class="text-sm font-semibold text-slate-700">Drop Standard Photos</p>
+            <p class="text-xs text-slate-500 mt-0.5 mb-3">Main photos, cards &amp; galleries</p>
+            <button type="button" data-pick="standard" class="px-3 py-1.5 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-semibold transition-colors">Choose Files</button>
+            <input id="input-standard" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple class="hidden">
+          </div>
+          <ul id="queue-standard" class="px-3 pb-3 space-y-2 flex-1"></ul>
+        </div>
+
+        <!-- Logo / Small Icon Zone -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Logo / Small Icon</h3>
+              <p class="text-xs text-slate-500">Max 600px &bull; Target &le; 250 KB</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">PNG Safe</span>
+          </div>
+          <div id="zone-logo" data-zone="logo" class="drop-zone m-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/60 hover:border-[#0f766e] hover:bg-teal-50/40 transition-all p-5 text-center cursor-pointer flex flex-col items-center justify-center min-h-[140px]">
+            <svg class="w-8 h-8 text-[#0f766e] mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+            </svg>
+            <p class="text-sm font-semibold text-slate-700">Drop Logos &amp; Icons</p>
+            <p class="text-xs text-slate-500 mt-0.5 mb-3">Keeps PNG transparency crisp</p>
+            <button type="button" data-pick="logo" class="px-3 py-1.5 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-semibold transition-colors">Choose Files</button>
+            <input id="input-logo" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple class="hidden">
+          </div>
+          <ul id="queue-logo" class="px-3 pb-3 space-y-2 flex-1"></ul>
+        </div>
+
       </div>
     </section>
 
-    <div id="inlineAlert" role="alert"></div>
-
-    <!-- Single Master Action Bar -->
-    <div class="master-bar">
-      <div class="master-status" id="masterStatus">
-        <strong>0 images queued</strong> across all presets.
+    <!-- Action Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="text-sm text-slate-600">
+        <span id="queueCount" class="font-bold text-slate-900">0 images</span> queued across all zones.
       </div>
-      <div class="master-actions">
-        <button type="button" class="btn btn-muted" id="clearAllBtn" disabled>Clear All</button>
-        <button type="button" class="btn" id="optimiseAllBtn" disabled>Check &amp; Optimise All Images</button>
-      </div>
-    </div>
-
-    <!-- Progress Indicator -->
-    <div id="loadingPanel" role="status" aria-live="polite">
-      <div class="spinner" aria-hidden="true"></div>
-      <div id="loadingTitle">Optimising images&hellip;</div>
-      <div id="loadingDetail">Preparing canvas</div>
-      <div class="progress-track">
-        <div class="progress-fill" id="progressFill"></div>
+      <div class="flex items-center gap-3 flex-wrap">
+        <button id="clearAllBtn" type="button" disabled class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold transition-colors">
+          Clear Queue
+        </button>
+        <button id="optimiseAllBtn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-bold shadow-sm transition-colors flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+          </svg>
+          Check &amp; Optimise All Images
+        </button>
       </div>
     </div>
 
-    <!-- Results Section -->
-    <section id="results" aria-live="polite">
-      <div class="summary" id="summaryBar"></div>
+    <!-- Animated Progress Indicator -->
+    <div id="loadingPanel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 text-center space-y-3" role="status" aria-live="polite">
+      <div class="w-10 h-10 border-4 border-slate-200 border-t-[#0f766e] rounded-full animate-spin mx-auto"></div>
+      <div>
+        <p id="loadingTitle" class="font-bold text-slate-900">Optimising images&hellip;</p>
+        <p id="loadingDetail" class="text-xs font-mono text-slate-500 mt-0.5">Preparing files</p>
+      </div>
+      <div class="max-w-md mx-auto h-2.5 bg-slate-200 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-[#0f766e] transition-all duration-200" style="width: 0%;"></div>
+      </div>
+    </div>
 
-      <div class="download-bar">
-        <div class="download-tip">
-          <strong>Exact filenames preserved:</strong> When clicking <em>Download All</em>, allow &ldquo;multiple downloads&rdquo; if your browser asks. Save files directly into your site&rsquo;s <code>images/</code> folder.
-        </div>
-        <button type="button" class="btn" id="downloadAllBtn">Download All</button>
+    <!-- Step 2: Before / After Results Dashboard -->
+    <section id="resultsSection" class="hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <h2 class="text-base sm:text-lg font-bold text-slate-800">
+          2. Optimisation Results
+        </h2>
+        <button id="downloadAllBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-bold shadow-sm transition-colors inline-flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          Download All
+        </button>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <span>Optimisation Report</span>
-          <small>Images already within max width &amp; under 300 KB are skipped unchanged</small>
-        </div>
-        <div class="table-wrap">
-          <table class="results-table">
+      <!-- Summary Bar -->
+      <div id="summaryBar" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+
+      <!-- Results Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
             <thead>
-              <tr>
-                <th>Preview</th>
-                <th>Filename</th>
-                <th>Preset</th>
-                <th>Original</th>
-                <th>New</th>
-                <th>Saved</th>
-                <th>Status</th>
-                <th>Action</th>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                <th class="px-4 py-3 font-semibold">Preview</th>
+                <th class="px-4 py-3 font-semibold">File</th>
+                <th class="px-4 py-3 font-semibold">Preset</th>
+                <th class="px-4 py-3 font-semibold">Dimensions</th>
+                <th class="px-4 py-3 font-semibold">File Size</th>
+                <th class="px-4 py-3 font-semibold">Saved</th>
+                <th class="px-4 py-3 font-semibold">Status</th>
+                <th class="px-4 py-3 font-semibold text-right">Action</th>
               </tr>
             </thead>
-            <tbody id="resultsBody"></tbody>
+            <tbody id="resultsBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
 
-      <div class="note">
-        <strong>Next step:</strong> Copy the downloaded images into your website&rsquo;s <code>images/</code> folder (overwriting the large originals). Because every filename and extension stays identical, none of your <code>&lt;img src&gt;</code> links will break!
-      </div>
+      <p class="text-xs text-slate-500 bg-slate-100 border-l-4 border-[#0f766e] rounded-r-lg px-4 py-3">
+        <strong>How large PNGs are optimised:</strong> Browser PNG saving is lossless, so normal quality sliders do not shrink PNGs. For large, shaded PNG illustrations (like icons with transparency), this tool automatically runs a two-pass check: first resizing to your chosen preset width, then gently colour-optimising RGB channels while leaving transparent backgrounds untouched.
+      </p>
     </section>
-  </div>
+
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <span>Year 10 Digital Technology &bull; Web Design Toolkit</span>
+      <span>Tip: Replace the old images in your website&rsquo;s <code>images/</code> folder with your downloaded files.</span>
+    </div>
+  </footer>
 
   <script>
     (() => {
       "use strict";
 
+      // Preset definitions
       const PRESETS = {
-        hero:     { key: "hero",     label: "Hero / Banner",    maxWidth: 1600, quality: 0.80 },
-        standard: { key: "standard", label: "Standard Content", maxWidth: 1200, quality: 0.80 },
-        logo:     { key: "logo",     label: "Logo / Small Icon",maxWidth: 600,  quality: 0.85 }
+        hero: {
+          key: "hero",
+          label: "Hero / Banner",
+          badgeClass: "bg-indigo-50 text-indigo-700 border border-indigo-200",
+          maxWidth: 1600,
+          minWidth: 900,
+          quality: 0.80,
+          targetBytes: 300 * 1024
+        },
+        standard: {
+          key: "standard",
+          label: "Standard Content",
+          badgeClass: "bg-teal-50 text-[#0f766e] border border-teal-200",
+          maxWidth: 1200,
+          minWidth: 600,
+          quality: 0.80,
+          targetBytes: 300 * 1024
+        },
+        logo: {
+          key: "logo",
+          label: "Logo / Small Icon",
+          badgeClass: "bg-amber-50 text-amber-700 border border-amber-200",
+          maxWidth: 600,
+          minWidth: 380,
+          quality: 0.85,
+          targetBytes: 250 * 1024
+        }
       };
 
-      const SKIP_MAX_BYTES = 300 * 1024; // 300 KB
-      const WARN_MAX_BYTES = 500 * 1024; // 500 KB
       const VALID_EXTS = new Set(["jpg", "jpeg", "png", "webp"]);
-      const IGNORED_FILES = new Set([".ds_store", "thumbs.db", "desktop.ini"]);
+      const MAX_WARN_BYTES = 300 * 1024;
 
-      // Separate queues for each preset
-      const queues = {
-        hero: [],
-        standard: [],
-        logo: []
-      };
-
+      // State
+      const queues = { hero: [], standard: [], logo: [] };
+      const queueThumbUrls = new Map();
       let processedItems = [];
 
       // DOM elements
-      const inlineAlert = document.getElementById("inlineAlert");
-      const masterStatus = document.getElementById("masterStatus");
+      const alertBox = document.getElementById("alertBox");
+      const alertText = document.getElementById("alertText");
+      const alertClose = document.getElementById("alertClose");
+      const queueCount = document.getElementById("queueCount");
       const clearAllBtn = document.getElementById("clearAllBtn");
       const optimiseAllBtn = document.getElementById("optimiseAllBtn");
       const loadingPanel = document.getElementById("loadingPanel");
       const loadingTitle = document.getElementById("loadingTitle");
       const loadingDetail = document.getElementById("loadingDetail");
-      const progressFill = document.getElementById("progressFill");
-      const resultsEl = document.getElementById("results");
+      const progressBar = document.getElementById("progressBar");
+      const resultsSection = document.getElementById("resultsSection");
       const summaryBar = document.getElementById("summaryBar");
       const resultsBody = document.getElementById("resultsBody");
       const downloadAllBtn = document.getElementById("downloadAllBtn");
 
-      const yieldFrame = () => new Promise((r) => setTimeout(r, 16));
+      const yieldFrame = () => new Promise((r) => setTimeout(r, 20));
 
-      function showAlert(msg) {
-        inlineAlert.textContent = msg;
-        inlineAlert.style.display = "block";
+      function showAlert(msg, type = "warn") {
+        alertText.textContent = msg;
+        alertBox.className = "rounded-xl border px-4 py-3 text-sm font-medium flex items-start justify-between gap-3";
+        if (type === "error") {
+          alertBox.classList.add("bg-red-50", "border-red-200", "text-red-800");
+        } else {
+          alertBox.classList.add("bg-amber-50", "border-amber-200", "text-amber-800");
+        }
       }
 
-      function clearAlert() {
-        inlineAlert.textContent = "";
-        inlineAlert.style.display = "none";
+      function hideAlert() {
+        alertBox.classList.add("hidden");
       }
+
+      alertClose.addEventListener("click", hideAlert);
 
       function formatSize(bytes) {
-        return bytes >= 1024 * 1024
-          ? `${(bytes / (1024 * 1024)).toFixed(2)} MB`
-          : `${(bytes / 1024).toFixed(1)} KB`;
-      }
-
-      function getMimeFromFilename(name, fallbackType) {
-        const ext = name.split(".").pop().toLowerCase();
-        if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
-        if (ext === "png") return "image/png";
-        if (ext === "webp") return "image/webp";
-        return fallbackType || "image/jpeg";
-      }
-
-      function isSupportedImageFile(file) {
-        if (!file || !file.name) return false;
-        const lower = file.name.toLowerCase();
-        if (IGNORED_FILES.has(lower)) return false;
-        const ext = lower.includes(".") ? lower.split(".").pop() : "";
-        return VALID_EXTS.has(ext);
+        if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        return `${Math.round(bytes / 1024)} KB`;
       }
 
       function escapeHtml(str) {
-        return str.replace(/[&<>"']/g, (ch) => ({
+        return String(str).replace(/[&<>"']/g, (ch) => ({
           "&": "&amp;",
           "<": "&lt;",
           ">": "&gt;",
@@ -800,196 +322,177 @@
         }[ch]));
       }
 
-      // Check if a filename already exists in any queue
-      function findExistingZone(filename) {
-        const lower = filename.toLowerCase();
-        for (const key of Object.keys(queues)) {
-          if (queues[key].some((f) => f.name.toLowerCase() === lower)) {
-            return key;
-          }
-        }
-        return null;
+      function getMimeType(file) {
+        const ext = file.name.split(".").pop().toLowerCase();
+        if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
+        if (ext === "png") return "image/png";
+        if (ext === "webp") return "image/webp";
+        return file.type || "image/jpeg";
+      }
+
+      function isValidImageFile(file) {
+        const ext = file.name.split(".").pop().toLowerCase();
+        return VALID_EXTS.has(ext);
+      }
+
+      function hasFilenameAnywhere(name) {
+        const lower = name.toLowerCase();
+        return ["hero", "standard", "logo"].some((z) =>
+          queues[z].some((item) => item.file.name.toLowerCase() === lower)
+        );
       }
 
       function addFilesToZone(zoneKey, fileList) {
-        clearAlert();
+        hideAlert();
         const incoming = Array.from(fileList || []);
-        if (!incoming.length) return;
-
-        let added = 0;
         const duplicates = [];
-        const unsupported = [];
+        const skippedTypes = [];
 
         for (const file of incoming) {
-          if (!isSupportedImageFile(file)) {
-            unsupported.push(file.name);
+          if (!isValidImageFile(file)) {
+            skippedTypes.push(file.name);
             continue;
           }
-          const existingZone = findExistingZone(file.name);
-          if (existingZone) {
-            duplicates.push(`${file.name} (already in ${PRESETS[existingZone].label})`);
+          if (hasFilenameAnywhere(file.name)) {
+            duplicates.push(file.name);
             continue;
           }
-          queues[zoneKey].push(file);
-          added++;
+          const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+          const thumbUrl = URL.createObjectURL(file);
+          queueThumbUrls.set(id, thumbUrl);
+          queues[zoneKey].push({ id, file, thumbUrl });
         }
 
-        const messages = [];
+        const warnings = [];
         if (duplicates.length) {
-          messages.push(`Skipped duplicate file(s): ${duplicates.join(", ")}.`);
+          warnings.push(`Duplicate filename skipped (already queued): ${duplicates.join(", ")}`);
         }
-        if (unsupported.length) {
-          messages.push(`Ignored unsupported file(s): ${unsupported.join(", ")} (only JPG, PNG, and WebP are supported).`);
+        if (skippedTypes.length) {
+          warnings.push(`Unsupported file type skipped (use .jpg, .png, or .webp): ${skippedTypes.join(", ")}`);
         }
-        if (messages.length) {
-          showAlert(messages.join(" "));
-        }
+        if (warnings.length) showAlert(warnings.join(" • "));
 
-        if (added > 0) {
-          renderQueue(zoneKey);
-          updateMasterBar();
-        }
+        renderQueue(zoneKey);
+        updateMasterControls();
       }
 
-      function removeFileFromZone(zoneKey, index) {
-        queues[zoneKey].splice(index, 1);
+      function removeQueuedFile(zoneKey, id) {
+        const idx = queues[zoneKey].findIndex((item) => item.id === id);
+        if (idx === -1) return;
+        const url = queueThumbUrls.get(id);
+        if (url) {
+          URL.revokeObjectURL(url);
+          queueThumbUrls.delete(id);
+        }
+        queues[zoneKey].splice(idx, 1);
         renderQueue(zoneKey);
-        updateMasterBar();
+        updateMasterControls();
       }
 
       function renderQueue(zoneKey) {
         const listEl = document.getElementById(`queue-${zoneKey}`);
-        const countEl = document.getElementById(`count-${zoneKey}`);
-        const files = queues[zoneKey];
-
-        countEl.textContent = `${files.length} ${files.length === 1 ? "file" : "files"}`;
         listEl.innerHTML = "";
-
-        if (files.length === 0) {
-          const empty = document.createElement("li");
-          empty.className = "queue-empty";
-          empty.textContent = "No images added yet";
-          listEl.appendChild(empty);
-          return;
-        }
-
-        files.forEach((file, idx) => {
+        for (const item of queues[zoneKey]) {
           const li = document.createElement("li");
-          li.className = "file-chip";
+          li.className = "flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg p-2";
           li.innerHTML = `
-            <div class="file-chip-info">
-              <span class="file-chip-name" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</span>
-              <span class="file-chip-size">${formatSize(file.size)}</span>
+            <img src="${item.thumbUrl}" alt="${escapeHtml(item.file.name)}" class="w-9 h-9 rounded object-cover checker-bg border border-slate-200 shrink-0">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-mono font-semibold text-slate-800 truncate">${escapeHtml(item.file.name)}</div>
+              <div class="text-[11px] text-slate-500">${formatSize(item.file.size)}</div>
             </div>
-            <button type="button" class="chip-remove" title="Remove ${escapeHtml(file.name)}" aria-label="Remove ${escapeHtml(file.name)}">&times;</button>
+            <button type="button" data-remove="${item.id}" data-zone="${zoneKey}" title="Remove file" class="w-6 h-6 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center font-bold text-base leading-none shrink-0">&times;</button>
           `;
-          li.querySelector(".chip-remove").addEventListener("click", () => {
-            removeFileFromZone(zoneKey, idx);
-          });
           listEl.appendChild(li);
-        });
-      }
-
-      function getTotalQueued() {
-        return queues.hero.length + queues.standard.length + queues.logo.length;
-      }
-
-      function updateMasterBar() {
-        const total = getTotalQueued();
-        if (total === 0) {
-          masterStatus.innerHTML = `<strong>0 images queued</strong> across all presets.`;
-          optimiseAllBtn.disabled = true;
-          clearAllBtn.disabled = true;
-        } else {
-          const parts = [];
-          if (queues.hero.length) parts.push(`${queues.hero.length} Hero`);
-          if (queues.standard.length) parts.push(`${queues.standard.length} Standard`);
-          if (queues.logo.length) parts.push(`${queues.logo.length} Logo`);
-          masterStatus.innerHTML = `<strong>${total} ${total === 1 ? "image" : "images"} queued</strong> (${parts.join(", ")}).`;
-          optimiseAllBtn.disabled = false;
-          clearAllBtn.disabled = false;
         }
       }
 
-      // Wire up all 3 drop zones
+      function updateMasterControls() {
+        const total = queues.hero.length + queues.standard.length + queues.logo.length;
+        queueCount.textContent = `${total} image${total === 1 ? "" : "s"}`;
+        clearAllBtn.disabled = total === 0;
+        optimiseAllBtn.disabled = total === 0;
+      }
+
+      // Wire up remove buttons via delegation
+      document.addEventListener("click", (e) => {
+        const removeBtn = e.target.closest("[data-remove]");
+        if (removeBtn) {
+          removeQueuedFile(removeBtn.dataset.zone, removeBtn.dataset.remove);
+        }
+      });
+
+      // Prevent browser from opening dropped files outside zones
       window.addEventListener("dragover", (e) => e.preventDefault());
       window.addEventListener("drop", (e) => e.preventDefault());
 
-      Object.keys(PRESETS).forEach((zoneKey) => {
-        const dropzone = document.getElementById(`drop-${zoneKey}`);
-        const input = document.getElementById(`input-${zoneKey}`);
-        const chooseBtn = dropzone.querySelector(".choose-btn");
+      // Wire up all 3 drop zones
+      ["hero", "standard", "logo"].forEach((zoneKey) => {
+        const zoneEl = document.getElementById(`zone-${zoneKey}`);
+        const inputEl = document.getElementById(`input-${zoneKey}`);
+        const pickBtn = zoneEl.querySelector(`[data-pick="${zoneKey}"]`);
 
-        chooseBtn.addEventListener("click", (e) => {
+        pickBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          input.click();
+          inputEl.click();
         });
 
-        dropzone.addEventListener("click", () => input.click());
-        dropzone.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            input.click();
+        zoneEl.addEventListener("click", () => inputEl.click());
+
+        inputEl.addEventListener("change", (e) => {
+          if (e.target.files && e.target.files.length) {
+            addFilesToZone(zoneKey, e.target.files);
+          }
+          inputEl.value = "";
+        });
+
+        zoneEl.addEventListener("dragenter", (e) => {
+          e.preventDefault();
+          zoneEl.classList.add("drop-active");
+        });
+
+        zoneEl.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+          zoneEl.classList.add("drop-active");
+        });
+
+        zoneEl.addEventListener("dragleave", (e) => {
+          if (!zoneEl.contains(e.relatedTarget)) {
+            zoneEl.classList.remove("drop-active");
           }
         });
 
-        input.addEventListener("change", (e) => {
-          addFilesToZone(zoneKey, e.target.files);
-          input.value = "";
-        });
-
-        let dragCounter = 0;
-        dropzone.addEventListener("dragenter", (e) => {
+        zoneEl.addEventListener("drop", (e) => {
           e.preventDefault();
-          dragCounter++;
-          dropzone.classList.add("dragover");
-        });
-
-        dropzone.addEventListener("dragover", (e) => {
-          e.preventDefault();
-          if (e.dataTransfer) {
-            try { e.dataTransfer.dropEffect = "copy"; } catch (_) {}
-          }
-        });
-
-        dropzone.addEventListener("dragleave", (e) => {
-          e.preventDefault();
-          dragCounter--;
-          if (dragCounter <= 0) {
-            dragCounter = 0;
-            dropzone.classList.remove("dragover");
-          }
-        });
-
-        dropzone.addEventListener("drop", (e) => {
-          e.preventDefault();
-          dragCounter = 0;
-          dropzone.classList.remove("dragover");
-          if (e.dataTransfer && e.dataTransfer.files) {
+          zoneEl.classList.remove("drop-active");
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
             addFilesToZone(zoneKey, e.dataTransfer.files);
           }
         });
       });
 
-      function revokeThumbs() {
-        processedItems.forEach((item) => {
+      function revokeResultThumbs() {
+        for (const item of processedItems) {
           if (item.thumbUrl) URL.revokeObjectURL(item.thumbUrl);
-        });
+        }
       }
 
       clearAllBtn.addEventListener("click", () => {
-        clearAlert();
-        revokeThumbs();
+        ["hero", "standard", "logo"].forEach((z) => {
+          for (const item of queues[z]) {
+            const url = queueThumbUrls.get(item.id);
+            if (url) URL.revokeObjectURL(url);
+            queueThumbUrls.delete(item.id);
+          }
+          queues[z] = [];
+          renderQueue(z);
+        });
+        revokeResultThumbs();
         processedItems = [];
-        queues.hero = [];
-        queues.standard = [];
-        queues.logo = [];
-        Object.keys(PRESETS).forEach(renderQueue);
-        updateMasterBar();
-        resultsEl.style.display = "none";
-        loadingPanel.style.display = "none";
-        downloadAllBtn.disabled = false;
-        downloadAllBtn.textContent = "Download All";
+        resultsSection.classList.add("hidden");
+        hideAlert();
+        updateMasterControls();
       });
 
       function loadImage(file) {
@@ -1002,7 +505,7 @@
           };
           img.onerror = () => {
             URL.revokeObjectURL(url);
-            reject(new Error(`Could not decode image: ${file.name}`));
+            reject(new Error(`Could not read ${file.name}`));
           };
           img.src = url;
         });
@@ -1018,31 +521,188 @@
         });
       }
 
-      // Single Master Optimise Action
-      optimiseAllBtn.addEventListener("click", async () => {
-        const jobs = [];
-        for (const zoneKey of ["hero", "standard", "logo"]) {
-          for (const file of queues[zoneKey]) {
-            jobs.push({ preset: PRESETS[zoneKey], file });
+      /**
+       * Renders image onto a canvas with optional transparency-safe RGB colour quantization.
+       * Keeps alpha === 0 untouched and gently snaps near-opaque/fringe alpha for clean edges.
+       */
+      function renderCanvas(img, width, height, colorStep = 1) {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d", { willReadFrequently: colorStep > 1 });
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, width, height);
+
+        if (colorStep > 1) {
+          const imageData = ctx.getImageData(0, 0, width, height);
+          const data = imageData.data;
+          for (let i = 0; i < data.length; i += 4) {
+            const a = data[i + 3];
+            if (a === 0) continue; // Preserve transparent background completely
+            data[i]     = Math.min(255, Math.round(data[i]     / colorStep) * colorStep);
+            data[i + 1] = Math.min(255, Math.round(data[i + 1] / colorStep) * colorStep);
+            data[i + 2] = Math.min(255, Math.round(data[i + 2] / colorStep) * colorStep);
+            if (a < 14) data[i + 3] = 0;
+            else if (a > 242) data[i + 3] = 255;
+            else data[i + 3] = Math.min(255, Math.round(a / 16) * 16);
+          }
+          ctx.putImageData(imageData, 0, 0);
+        }
+        return canvas;
+      }
+
+      /**
+       * Two-pass adaptive optimisation for PNGs (handles large shaded illustrations like bell.png).
+       */
+      async function optimisePng(img, origFile, preset) {
+        const origW = img.naturalWidth;
+        const origH = img.naturalHeight;
+        const target = preset.targetBytes;
+        const startW = Math.min(origW, preset.maxWidth);
+        const minW = Math.min(origW, preset.minWidth);
+
+        let bestBlob = origFile;
+        let bestW = origW;
+        let bestH = origH;
+        let note = "Resized PNG";
+
+        // Pass 1: Resize proportionally down from maxWidth toward minWidth (full colour)
+        const scaleSteps = [1.0, 0.85, 0.72];
+        for (const s of scaleSteps) {
+          const w = Math.max(minW, Math.round(startW * s));
+          const h = Math.max(1, Math.round((origH * w) / origW));
+          const canvas = renderCanvas(img, w, h, 1);
+          const blob = await canvasToBlob(canvas, "image/png");
+          if (blob && blob.size < bestBlob.size) {
+            bestBlob = blob;
+            bestW = w;
+            bestH = h;
+            note = "Resized PNG (transparency kept)";
+          }
+          if (bestBlob.size <= target) {
+            return { blob: bestBlob, width: bestW, height: bestH, note };
+          }
+          if (w <= minW) break;
+        }
+
+        // Pass 2: Progressive transparency-safe colour quantization + gentle width step-down
+        const quantAttempts = [
+          { w: bestW, step: 8 },
+          { w: bestW, step: 16 },
+          { w: bestW, step: 24 },
+          { w: Math.max(minW, Math.round(bestW * 0.85)), step: 24 },
+          { w: Math.max(320, Math.round(minW * 0.88)), step: 28 }
+        ];
+
+        for (const attempt of quantAttempts) {
+          const w = Math.min(origW, attempt.w);
+          const h = Math.max(1, Math.round((origH * w) / origW));
+          const canvas = renderCanvas(img, w, h, attempt.step);
+          const blob = await canvasToBlob(canvas, "image/png");
+          if (blob && blob.size < bestBlob.size) {
+            bestBlob = blob;
+            bestW = w;
+            bestH = h;
+            note = "Resized & colour-optimised PNG (transparency kept)";
+          }
+          if (bestBlob.size <= target) break;
+        }
+
+        return { blob: bestBlob, width: bestW, height: bestH, note };
+      }
+
+      /**
+       * Adaptive optimisation for JPG / JPEG / WebP.
+       */
+      async function optimiseLossy(img, origFile, preset, mime) {
+        const origW = img.naturalWidth;
+        const origH = img.naturalHeight;
+        const target = preset.targetBytes;
+        const startW = Math.min(origW, preset.maxWidth);
+        const minW = Math.min(origW, preset.minWidth);
+
+        let bestBlob = origFile;
+        let bestW = origW;
+        let bestH = origH;
+        let usedQuality = preset.quality;
+
+        // First try preset width and step quality down (never below 0.65)
+        const qualities = [];
+        for (let q = preset.quality; q >= 0.65; q = Math.round((q - 0.05) * 100) / 100) {
+          qualities.push(q);
+        }
+        if (qualities[qualities.length - 1] !== 0.65) qualities.push(0.65);
+
+        let w = startW;
+        let h = Math.max(1, Math.round((origH * w) / origW));
+        let canvas = renderCanvas(img, w, h, 1);
+
+        for (const q of qualities) {
+          const blob = await canvasToBlob(canvas, mime, q);
+          if (blob && blob.size < bestBlob.size) {
+            bestBlob = blob;
+            bestW = w;
+            bestH = h;
+            usedQuality = q;
+          }
+          if (bestBlob.size <= target) {
+            return {
+              blob: bestBlob,
+              width: bestW,
+              height: bestH,
+              note: `Resized & compressed (${Math.round(usedQuality * 100)}% quality)`
+            };
           }
         }
-        if (jobs.length === 0) return;
 
-        clearAlert();
-        revokeThumbs();
+        // If still over target, gently nudge width down toward minWidth at 0.68 quality
+        for (const factor of [0.88, 0.76]) {
+          w = Math.max(minW, Math.round(startW * factor));
+          h = Math.max(1, Math.round((origH * w) / origW));
+          canvas = renderCanvas(img, w, h, 1);
+          const blob = await canvasToBlob(canvas, mime, 0.68);
+          if (blob && blob.size < bestBlob.size) {
+            bestBlob = blob;
+            bestW = w;
+            bestH = h;
+            usedQuality = 0.68;
+          }
+          if (bestBlob.size <= target || w <= minW) break;
+        }
+
+        return {
+          blob: bestBlob,
+          width: bestW,
+          height: bestH,
+          note: `Resized & compressed (${Math.round(usedQuality * 100)}% quality)`
+        };
+      }
+
+      // Main Optimise Handler
+      optimiseAllBtn.addEventListener("click", async () => {
+        const jobs = [];
+        for (const z of ["hero", "standard", "logo"]) {
+          for (const entry of queues[z]) {
+            jobs.push({ preset: PRESETS[z], file: entry.file });
+          }
+        }
+        if (!jobs.length) return;
+
+        hideAlert();
+        revokeResultThumbs();
         processedItems = [];
-        resultsEl.style.display = "none";
-        loadingPanel.style.display = "block";
-        progressFill.style.width = "0%";
+        resultsSection.classList.add("hidden");
+        loadingPanel.classList.remove("hidden");
+        progressBar.style.width = "0%";
         optimiseAllBtn.disabled = true;
         clearAllBtn.disabled = true;
 
         for (let i = 0; i < jobs.length; i++) {
           const { preset, file } = jobs[i];
-          const pct = Math.round(((i) / jobs.length) * 100);
-          loadingTitle.textContent = `Checking & optimising ${i + 1} of ${jobs.length}\u2026`;
+          loadingTitle.textContent = `Optimising ${i + 1} of ${jobs.length}\u2026`;
           loadingDetail.textContent = `${preset.label}: ${file.name}`;
-          progressFill.style.width = `${pct}%`;
+          progressBar.style.width = `${Math.round((i / jobs.length) * 100)}%`;
           await yieldFrame();
 
           try {
@@ -1050,192 +710,177 @@
             const origW = img.naturalWidth;
             const origH = img.naturalHeight;
             const origBytes = file.size;
-            const mime = getMimeFromFilename(file.name, file.type);
+            const mime = getMimeType(file);
 
-            // Smart Skip: already within preset max width AND under 300 KB
-            if (origW <= preset.maxWidth && origBytes < SKIP_MAX_BYTES) {
+            // Smart Skip: already within preset maxWidth AND under preset target
+            if (origW <= preset.maxWidth && origBytes <= preset.targetBytes) {
               processedItems.push({
                 name: file.name,
                 preset,
+                origW, origH,
+                newW: origW, newH: origH,
                 origBytes,
                 newBytes: origBytes,
-                origW,
-                origH,
-                newW: origW,
-                newH: origH,
+                savedPct: 0,
                 blob: file,
                 thumbUrl: URL.createObjectURL(file),
                 status: "skip",
-                statusText: "Skipped (Already optimised)",
-                savedPct: 0
+                statusLabel: "Skipped",
+                statusNote: "Already optimised — skipped"
               });
               continue;
             }
 
-            // Preserve aspect ratio & never upscale
-            const scale = origW > preset.maxWidth ? preset.maxWidth / origW : 1;
-            const newW = Math.max(1, Math.round(origW * scale));
-            const newH = Math.max(1, Math.round(origH * scale));
+            const result = mime === "image/png"
+              ? await optimisePng(img, file, preset)
+              : await optimiseLossy(img, file, preset, mime);
 
-            const canvas = document.createElement("canvas");
-            canvas.width = newW;
-            canvas.height = newH;
-            const ctx = canvas.getContext("2d");
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = "high";
-            ctx.drawImage(img, 0, 0, newW, newH);
-
-            let outBlob = await canvasToBlob(canvas, mime, preset.quality);
-
-            // If re-encoding didn't shrink AND dimensions didn't change, keep original
-            let keptOriginal = false;
-            if (!outBlob || (outBlob.size >= origBytes && scale === 1)) {
-              outBlob = file;
-              keptOriginal = true;
-            }
-
+            const outBlob = result.blob || file;
             const newBytes = outBlob.size;
-            const savedPct = origBytes > 0 ? Math.max(0, Math.round(((origBytes - newBytes) / origBytes) * 100)) : 0;
+            const savedPct = origBytes > 0
+              ? Math.max(0, Math.round(((origBytes - newBytes) / origBytes) * 100))
+              : 0;
 
             let status = "pass";
-            let statusText = "Optimised";
-            if (newBytes > WARN_MAX_BYTES) {
+            let statusLabel = "Optimised";
+            if (newBytes > MAX_WARN_BYTES) {
               status = "warn";
-              statusText = "Still > 500 KB";
-            } else if (keptOriginal) {
-              status = "skip";
-              statusText = "Skipped (Already optimised)";
+              statusLabel = "Still > 300 KB";
             }
 
             processedItems.push({
               name: file.name,
               preset,
+              origW, origH,
+              newW: result.width, newH: result.height,
               origBytes,
               newBytes,
-              origW,
-              origH,
-              newW: keptOriginal ? origW : newW,
-              newH: keptOriginal ? origH : newH,
+              savedPct,
               blob: outBlob,
               thumbUrl: URL.createObjectURL(outBlob),
               status,
-              statusText,
-              savedPct
+              statusLabel,
+              statusNote: result.note
             });
           } catch (err) {
-            console.warn(err);
+            console.error(err);
+            showAlert(`Could not process "${file.name}". Please make sure it is a valid image.`, "error");
           }
         }
 
-        progressFill.style.width = "100%";
+        progressBar.style.width = "100%";
         await yieldFrame();
-        loadingPanel.style.display = "none";
-        updateMasterBar();
+        loadingPanel.classList.add("hidden");
+        updateMasterControls();
 
-        if (processedItems.length === 0) {
-          showAlert("None of the queued images could be processed. Please check your files and try again.");
-          return;
+        if (processedItems.length > 0) {
+          renderResults();
         }
-
-        renderResults();
       });
 
       function renderResults() {
-        const totalFiles = processedItems.length;
-        const totalSkipped = processedItems.filter((item) => item.status === "skip").length;
-        const totalOrig = processedItems.reduce((sum, item) => sum + item.origBytes, 0);
-        const totalNew = processedItems.reduce((sum, item) => sum + item.newBytes, 0);
+        const countOpt = processedItems.filter((x) => x.status === "pass").length;
+        const countSkip = processedItems.filter((x) => x.status === "skip").length;
+        const countWarn = processedItems.filter((x) => x.status === "warn").length;
+        const totalOrig = processedItems.reduce((s, x) => s + x.origBytes, 0);
+        const totalNew = processedItems.reduce((s, x) => s + x.newBytes, 0);
         const totalSavedBytes = Math.max(0, totalOrig - totalNew);
         const totalSavedPct = totalOrig > 0 ? Math.max(0, Math.round((totalSavedBytes / totalOrig) * 100)) : 0;
 
         summaryBar.innerHTML = `
-          <div>
-            <div class="stat-label">Images Processed</div>
-            <div class="stat-val">${totalFiles}</div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Images Optimised</div>
+            <div class="text-2xl font-extrabold text-[#0f766e] mt-1">${countOpt}</div>
           </div>
-          <div>
-            <div class="stat-label">Skipped</div>
-            <div class="stat-val">${totalSkipped}</div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Skipped (Already OK)</div>
+            <div class="text-2xl font-extrabold text-slate-700 mt-1">${countSkip}</div>
           </div>
-          <div>
-            <div class="stat-label">Original Size</div>
-            <div class="stat-val">${formatSize(totalOrig)}</div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Still &gt; 300 KB</div>
+            <div class="text-2xl font-extrabold ${countWarn ? "text-amber-600" : "text-emerald-600"} mt-1">${countWarn}</div>
           </div>
-          <div>
-            <div class="stat-label">New Size</div>
-            <div class="stat-val pass">${formatSize(totalNew)}</div>
-          </div>
-          <div>
-            <div class="stat-label">Total Saved</div>
-            <div class="stat-val pass">${totalSavedPct}% <span style="font-size:0.85rem;font-weight:600;">(${formatSize(totalSavedBytes)})</span></div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Saved</div>
+            <div class="text-2xl font-extrabold text-emerald-600 mt-1">${totalSavedPct}% <span class="text-sm font-semibold text-slate-500">(${formatSize(totalSavedBytes)})</span></div>
           </div>
         `;
 
         resultsBody.innerHTML = "";
-        processedItems.forEach((item, index) => {
+        processedItems.forEach((item, idx) => {
+          const badgeColors = item.status === "pass"
+            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+            : item.status === "skip"
+              ? "bg-slate-100 text-slate-700 border border-slate-200"
+              : "bg-amber-50 text-amber-700 border border-amber-200";
+
           const tr = document.createElement("tr");
+          tr.className = "hover:bg-slate-50/70";
           tr.innerHTML = `
-            <td><img class="thumb" src="${item.thumbUrl}" alt="${escapeHtml(item.name)}"></td>
-            <td class="mono">${escapeHtml(item.name)}</td>
-            <td><span class="preset-tag ${item.preset.key}">${escapeHtml(item.preset.label)}</span></td>
-            <td>
-              <div class="mono">${formatSize(item.origBytes)}</div>
-              <div class="dim">${item.origW}&times;${item.origH}px</div>
+            <td class="px-4 py-3">
+              <img src="${item.thumbUrl}" alt="${escapeHtml(item.name)}" class="w-12 h-12 rounded-lg object-contain checker-bg border border-slate-200">
             </td>
-            <td>
-              <div class="mono">${formatSize(item.newBytes)}</div>
-              <div class="dim">${item.newW}&times;${item.newH}px</div>
+            <td class="px-4 py-3 font-mono text-xs font-semibold text-slate-800">${escapeHtml(item.name)}</td>
+            <td class="px-4 py-3">
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${item.preset.badgeClass}">${escapeHtml(item.preset.label)}</span>
             </td>
-            <td>
+            <td class="px-4 py-3 font-mono text-xs text-slate-600 whitespace-nowrap">
+              ${item.origW}&times;${item.origH} &rarr; <strong class="text-slate-900">${item.newW}&times;${item.newH}</strong>
+            </td>
+            <td class="px-4 py-3 font-mono text-xs text-slate-600 whitespace-nowrap">
+              ${formatSize(item.origBytes)} &rarr; <strong class="text-slate-900">${formatSize(item.newBytes)}</strong>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
               ${item.savedPct > 0
-                ? `<span class="pill pass">-${item.savedPct}%</span>`
-                : `<span class="dim">0%</span>`}
+                ? `<span class="text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">-${item.savedPct}%</span>`
+                : `<span class="text-xs text-slate-400">0%</span>`}
             </td>
-            <td><span class="pill ${item.status}">${escapeHtml(item.statusText)}</span></td>
-            <td><button type="button" class="btn btn-outline btn-sm" data-idx="${index}">Download</button></td>
+            <td class="px-4 py-3 min-w-[200px]">
+              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md ${badgeColors}">${escapeHtml(item.statusLabel)}</span>
+              <div class="text-xs text-slate-500 mt-1">${escapeHtml(item.statusNote)}</div>
+            </td>
+            <td class="px-4 py-3 text-right">
+              <button type="button" data-dl="${idx}" class="px-3 py-1.5 rounded-lg border border-[#0f766e] text-[#0f766e] hover:bg-teal-50 text-xs font-semibold transition-colors">
+                Download
+              </button>
+            </td>
           `;
           resultsBody.appendChild(tr);
         });
 
-        resultsBody.querySelectorAll("button[data-idx]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const item = processedItems[Number(btn.dataset.idx)];
-            if (item) triggerDownload(item.blob, item.name);
-          });
-        });
-
-        resultsEl.style.display = "block";
-        resultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        resultsSection.classList.remove("hidden");
+        resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
       }
 
-      function triggerDownload(blob, filename) {
-        const url = URL.createObjectURL(blob);
+      function triggerDownload(item) {
+        const url = URL.createObjectURL(item.blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = filename; // Exact original filename & extension
+        a.download = item.name;
         document.body.appendChild(a);
         a.click();
-        document.body.removeChild(a);
+        a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
 
-      // Sequential "Download All" with a tiny delay so browsers don't block downloads
+      resultsBody.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-dl]");
+        if (!btn) return;
+        const item = processedItems[Number(btn.dataset.dl)];
+        if (item) triggerDownload(item);
+      });
+
       downloadAllBtn.addEventListener("click", async () => {
         if (!processedItems.length) return;
         downloadAllBtn.disabled = true;
-
-        for (let i = 0; i < processedItems.length; i++) {
-          const item = processedItems[i];
-          downloadAllBtn.textContent = `Downloading ${i + 1}/${processedItems.length}\u2026`;
-          triggerDownload(item.blob, item.name);
+        const originalText = downloadAllBtn.innerHTML;
+        downloadAllBtn.textContent = "Downloading\u2026";
+        for (const item of processedItems) {
+          triggerDownload(item);
           await new Promise((r) => setTimeout(r, 250));
         }
-
-        downloadAllBtn.textContent = "All Downloaded!";
-        setTimeout(() => {
-          downloadAllBtn.disabled = false;
-          downloadAllBtn.textContent = "Download All";
-        }, 2000);
+        downloadAllBtn.innerHTML = originalText;
+        downloadAllBtn.disabled = false;
       });
     })();
   </script>
