@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Search Lab: Linear vs. Binary Search</title>
   <style>
-    /* Clean, classroom-friendly design tokens */
     :root {
       --bg: #f1f5f9;
       --surface: #ffffff;
@@ -30,7 +29,6 @@
       --pink-border: #ec4899;
       --pink-text: #9d174d;
       --sort-grey: #9ca3af;
-      --search-blue: #2563eb;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
       --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
       --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
@@ -40,13 +38,8 @@
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
 
     body {
       margin: 0;
@@ -59,7 +52,7 @@
       flex-direction: column;
     }
 
-    /* Header & Level Tabs */
+    /* Header & Tabs */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -99,21 +92,11 @@
       box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
     }
 
-    .brand h1 {
-      font-size: 1.15rem;
-      margin: 0;
-      line-height: 1.2;
-      letter-spacing: -0.01em;
-    }
-
-    .brand p {
-      font-size: 0.78rem;
-      margin: 0;
-      color: var(--text-muted);
-    }
+    .brand h1 { font-size: 1.15rem; margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.78rem; margin: 0; color: var(--text-muted); }
 
     .wallet-badge {
-      display: inline-flex;
+      display: none;
       align-items: center;
       gap: 0.45rem;
       background: linear-gradient(135deg, #fef3c7, #fde68a);
@@ -125,38 +108,10 @@
       font-size: 0.9rem;
       box-shadow: var(--shadow-sm);
     }
+    .wallet-badge.visible { display: inline-flex; }
+    .wallet-badge .wallet-val { font-family: var(--mono); font-size: 1.05rem; color: #92400e; }
 
-    .wallet-badge .wallet-val {
-      font-family: var(--mono);
-      font-size: 1.05rem;
-      color: #92400e;
-    }
-
-    .paid-rounds-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      margin-top: 0.35rem;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-      background: var(--success-soft);
-      color: #166534;
-      border: 1px solid #86efac;
-    }
-
-    .paid-rounds-pill.exhausted {
-      background: var(--surface-muted);
-      color: var(--text-muted);
-      border-color: var(--border);
-    }
-
-    .level-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-    }
+    .level-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
     .tab-btn {
       appearance: none;
@@ -166,26 +121,23 @@
       font-family: inherit;
       font-size: 0.82rem;
       font-weight: 600;
-      padding: 0.45rem 0.75rem;
+      padding: 0.45rem 0.8rem;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.15s ease;
     }
-
-    .tab-btn:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-      background: var(--primary-soft);
-    }
-
+    .tab-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
     .tab-btn.active {
       background: var(--primary);
       border-color: var(--primary);
-      color: #ffffff;
+      color: #fff;
       box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
     }
+    .tab-btn.compete-tab { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
+    .tab-btn.compete-tab:hover { background: #fef3c7; border-color: #d97706; }
+    .tab-btn.compete-tab.active { background: #d97706; border-color: #d97706; color: #fff; }
 
-    /* Main Container */
+    /* Layout & Panels */
     main {
       max-width: 1180px;
       width: 100%;
@@ -197,62 +149,64 @@
       gap: 1rem;
     }
 
-    /* Panels */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 1rem 1.25rem;
       box-shadow: var(--shadow-sm);
-      transition: background 0.28s ease, border-color 0.28s ease;
+      transition: background 0.25s ease, border-color 0.25s ease;
     }
 
-    /* Visual cue when boxes are sorted */
-    .boxes-panel.is-sorted {
-      background: var(--sorted-bg);
-      border-color: var(--sorted-border);
+    .boxes-panel.is-sorted { background: var(--sorted-bg); border-color: var(--sorted-border); }
+
+    .boxes-panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
     }
+    .boxes-panel-header:empty { display: none; }
 
     .sorted-cue-label {
       display: none;
       font-size: 0.78rem;
       font-weight: 700;
       color: #6b21a8;
-      margin-bottom: 0.5rem;
       align-items: center;
       gap: 0.35rem;
     }
+    .boxes-panel.is-sorted .sorted-cue-label { display: inline-flex; }
 
-    .boxes-panel.is-sorted .sorted-cue-label {
-      display: inline-flex;
+    .boxes-limit-heading {
+      display: none;
+      font-size: 0.85rem;
+      font-weight: 800;
+      font-family: var(--mono);
+      align-items: center;
+      gap: 0.35rem;
     }
+    .boxes-limit-heading.visible { display: inline-flex; }
+    .boxes-limit-heading.limit-green { color: #166534; }
+    .boxes-limit-heading.limit-orange { color: #b45309; }
+    .boxes-limit-heading.limit-red { color: #b91c1c; }
 
     .top-bar {
       display: grid;
-      grid-template-columns: 1.2fr auto 1fr;
+      grid-template-columns: 1.25fr auto 1fr;
       align-items: center;
       gap: 1rem;
     }
-
     @media (max-width: 820px) {
-      .top-bar {
-        grid-template-columns: 1fr;
-        text-align: center;
-      }
+      .top-bar { grid-template-columns: 1fr; text-align: center; }
+      .stats-grid { justify-content: center; }
     }
 
-    .level-summary h2 {
-      margin: 0 0 0.2rem;
-      font-size: 1.1rem;
-    }
+    .level-summary h2 { margin: 0 0 0.2rem; font-size: 1.1rem; }
+    .level-summary p { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
 
-    .level-summary p {
-      margin: 0;
-      font-size: 0.88rem;
-      color: var(--text-muted);
-    }
-
-    /* Target Badge */
     .target-badge {
       display: inline-flex;
       flex-direction: column;
@@ -265,80 +219,35 @@
       box-shadow: var(--shadow-md);
       min-width: 165px;
     }
+    .target-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: #94a3b8; font-weight: 700; }
+    .target-value { font-size: 2rem; font-weight: 800; line-height: 1.15; font-family: var(--mono); color: #fbbf24; }
 
-    .target-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: #94a3b8;
-      font-weight: 700;
-    }
-
-    .target-value {
-      font-size: 2rem;
-      font-weight: 800;
-      line-height: 1.15;
-      font-family: var(--mono);
-      color: #fbbf24;
-    }
-
-    /* Live Stats */
-    .stats-grid {
-      display: flex;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-    }
-
-    @media (max-width: 820px) {
-      .stats-grid {
-        justify-content: center;
-      }
-    }
+    .stats-grid { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.6rem; }
 
     .stat-pill {
       background: var(--surface-muted);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 0.45rem 0.75rem;
-      min-width: 92px;
+      min-width: 96px;
       text-align: center;
+      transition: background 0.25s ease, border-color 0.25s ease;
     }
+    .stat-pill .label { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; }
+    .stat-pill .val { font-size: 1.15rem; font-weight: 800; font-family: var(--mono); color: var(--text); }
+    .stat-pill.sorted { background: var(--sorted-bg); border-color: var(--sorted-border); }
+    .stat-pill.sorted .val { color: #6b21a8; }
+    .stat-pill.unsorted .val { color: var(--warning); }
 
-    .stat-pill .label {
-      display: block;
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
+    /* Dynamic Guess Limit Traffic-Light States */
+    .stat-pill.limit-green { background: var(--success-soft); border-color: #22c55e; }
+    .stat-pill.limit-green .label, .stat-pill.limit-green .val { color: #166534; }
+    .stat-pill.limit-orange { background: var(--warning-soft); border-color: #f59e0b; }
+    .stat-pill.limit-orange .label, .stat-pill.limit-orange .val { color: #92400e; }
+    .stat-pill.limit-red { background: var(--danger-soft); border-color: #f87171; }
+    .stat-pill.limit-red .label, .stat-pill.limit-red .val { color: #991b1b; }
 
-    .stat-pill .val {
-      font-size: 1.15rem;
-      font-weight: 800;
-      font-family: var(--mono);
-      color: var(--text);
-    }
-
-    .stat-pill.sorted {
-      background: var(--sorted-bg);
-      border-color: var(--sorted-border);
-    }
-
-    .stat-pill.sorted .val {
-      color: #6b21a8;
-    }
-
-    .stat-pill.unsorted .val {
-      color: var(--warning);
-    }
-
-    .stat-pill.danger .val {
-      color: var(--danger);
-    }
-
-    /* Action Toolbar */
+    /* Toolbar & Buttons */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -349,13 +258,7 @@
       padding-top: 0.9rem;
       border-top: 1px solid #e2e8f0;
     }
-
-    .btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-    }
+    .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 
     .btn {
       appearance: none;
@@ -373,60 +276,15 @@
       gap: 0.4rem;
       transition: all 0.15s ease;
     }
-
-    .btn:hover:not(:disabled) {
-      background: var(--surface-muted);
-      border-color: #94a3b8;
-    }
-
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
-      border-color: var(--primary-hover);
-    }
-
-    .btn-warning {
-      background: var(--warning-soft);
-      border-color: #f59e0b;
-      color: #92400e;
-    }
-
-    .btn-warning:hover:not(:disabled) {
-      background: #fde68a;
-    }
-
-    .btn-middle {
-      background: #fef3c7;
-      border-color: #f59e0b;
-      color: #92400e;
-      font-weight: 700;
-    }
-
-    .btn-middle:hover:not(:disabled) {
-      background: #fde68a;
-      border-color: #d97706;
-    }
-
-    .btn-history {
-      background: #ede9fe;
-      border-color: #a78bfa;
-      color: #5b21b6;
-      font-weight: 700;
-    }
-
-    .btn-history:hover:not(:disabled) {
-      background: #ddd6fe;
-    }
+    .btn-sm { font-size: 0.78rem; padding: 0.32rem 0.68rem; }
+    .btn:hover:not(:disabled) { background: var(--surface-muted); border-color: #94a3b8; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-warning, .btn-middle { background: var(--warning-soft); border-color: #f59e0b; color: #92400e; font-weight: 700; }
+    .btn-warning:hover:not(:disabled), .btn-middle:hover:not(:disabled) { background: #fde68a; border-color: #d97706; }
+    .btn-history { background: #ede9fe; border-color: #a78bfa; color: #5b21b6; font-weight: 700; }
+    .btn-history:hover:not(:disabled) { background: #ddd6fe; }
 
     .toggle-label {
       display: inline-flex;
@@ -438,15 +296,9 @@
       cursor: pointer;
       user-select: none;
     }
+    .toggle-label input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
 
-    .toggle-label input {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-
-    /* Explore Mode Controls */
+    /* Explore Controls */
     .explore-controls {
       display: none;
       flex-wrap: wrap;
@@ -458,24 +310,8 @@
       border-radius: var(--radius-sm);
       margin-top: 0.85rem;
     }
-
-    .explore-controls.visible {
-      display: flex;
-    }
-
-    .slider-wrap {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    .slider-wrap input[type="range"] {
-      width: 180px;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
+    .explore-controls.visible { display: flex; }
+    .slider-wrap { display: flex; align-items: center; gap: 0.6rem; font-size: 0.85rem; font-weight: 600; }
 
     .explore-input {
       width: 90px;
@@ -487,108 +323,58 @@
       font-weight: 700;
       color: var(--text);
       background: var(--surface);
-      transition: background 0.15s ease, border-color 0.15s ease;
     }
-
-    .explore-input.input-error {
-      background: #fce7f3;
-      border-color: #ec4899;
-      color: #9d174d;
-    }
+    .explore-input.input-error { background: var(--pink-bg); border-color: var(--pink-border); color: var(--pink-text); }
 
     .explore-error-msg {
       display: none;
       width: 100%;
       font-size: 0.82rem;
       font-weight: 700;
-      color: #9d174d;
-      background: #fce7f3;
+      color: var(--pink-text);
+      background: var(--pink-bg);
       border: 1px solid #f472b6;
       border-radius: var(--radius-sm);
       padding: 0.35rem 0.65rem;
     }
-
-    .explore-error-msg.visible {
-      display: block;
-    }
-
-    .tab-btn.compete-tab {
-      border-color: #f59e0b;
-      background: #fffbeb;
-      color: #92400e;
-    }
-
-    .tab-btn.compete-tab:hover {
-      background: #fef3c7;
-      border-color: #d97706;
-    }
-
-    .tab-btn.compete-tab.active {
-      background: #d97706;
-      border-color: #d97706;
-      color: #ffffff;
-    }
-
-    .compete-rules-list {
-      margin: 0.6rem 0 1rem;
-      padding-left: 1.25rem;
-      font-size: 0.88rem;
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-    }
-
-    .compete-warning {
-      background: #fce7f3;
-      border: 1px solid #f472b6;
-      color: #9d174d;
-      border-radius: var(--radius-sm);
-      padding: 0.55rem 0.8rem;
-      font-size: 0.86rem;
-      font-weight: 700;
-      margin-bottom: 0.85rem;
-    }
+    .explore-error-msg.visible { display: block; }
 
     /* Feedback Banner */
     .feedback-banner {
-      min-height: 2.2rem;
+      min-height: 2.35rem;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: center;
+      gap: 0.5rem 0.85rem;
       text-align: center;
       font-size: 0.92rem;
       font-weight: 600;
       color: var(--text-muted);
-      padding: 0.4rem 0.85rem;
+      padding: 0.48rem 0.9rem;
       border-radius: var(--radius-sm);
       background: var(--surface-muted);
       border: 1px dashed var(--border);
     }
+    .feedback-banner.low { background: var(--info-soft); border-color: #38bdf8; color: #0369a1; }
+    .feedback-banner.high { background: var(--warning-soft); border-color: #f59e0b; color: #92400e; }
+    .feedback-banner.found { background: var(--success-soft); border-color: var(--success); color: #166534; }
+    .feedback-banner.miss { background: var(--danger-soft); border-color: #f87171; color: #991b1b; }
 
-    .feedback-banner.low {
-      background: var(--info-soft);
-      border-color: #38bdf8;
-      color: #0369a1;
+    .feedback-limit-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
     }
-
-    .feedback-banner.high {
-      background: var(--warning-soft);
-      border-color: #f59e0b;
-      color: #92400e;
-    }
-
-    .feedback-banner.found {
-      background: var(--success-soft);
-      border-color: var(--success);
-      color: #166534;
-    }
-
-    .feedback-banner.miss {
-      background: var(--danger-soft);
-      border-color: #f87171;
-      color: #991b1b;
-    }
+    .feedback-limit-badge.limit-green { background: var(--success-soft); border-color: #22c55e; color: #166534; }
+    .feedback-limit-badge.limit-orange { background: var(--warning-soft); border-color: #f59e0b; color: #92400e; }
+    .feedback-limit-badge.limit-red { background: var(--danger-soft); border-color: #f87171; color: #991b1b; }
 
     /* Mystery Boxes Grid */
     .boxes-grid {
@@ -598,70 +384,17 @@
       padding: 0.25rem 0;
       width: 100%;
     }
+    .boxes-grid.compact { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 0.38rem; }
+    .boxes-grid.micro { grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 0.24rem; }
 
-    .boxes-grid.compact {
-      grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
-      gap: 0.38rem;
-    }
-
-    .boxes-grid.micro {
-      grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
-      gap: 0.24rem;
-    }
-
-    .boxes-grid.compact .mystery-box {
-      font-size: 0.9rem;
-      border-width: 1.5px;
-      aspect-ratio: 1 / 0.88;
-    }
-
-    .boxes-grid.compact .mystery-box.closed .box-val {
-      font-size: 1.05rem;
-    }
-
-    .boxes-grid.compact .box-hint-dir {
-      font-size: 0.5rem;
-      margin-top: 0.08rem;
-    }
-
-    .boxes-grid.compact .box-index {
-      font-size: 0.56rem;
-    }
-
-    .boxes-grid.micro .mystery-box {
-      font-size: 0.68rem;
-      border-width: 1.5px;
-      border-radius: 5px;
-      aspect-ratio: 1 / 0.92;
-      padding: 0.06rem;
-    }
-
-    .boxes-grid.micro .mystery-box.closed .box-val {
-      font-size: 0.72rem;
-    }
-
-    .boxes-grid.micro .box-hint-dir {
-      display: none;
-    }
-
-    .boxes-grid.micro .box-index {
-      font-size: 0.48rem;
-      line-height: 1;
-    }
-
-    .box-slot {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-width: 0;
-    }
+    .box-slot { display: flex; flex-direction: column; align-items: center; min-width: 0; }
 
     .mystery-box {
       width: 100%;
       aspect-ratio: 1 / 0.92;
       border-radius: var(--radius-sm);
       border: 2px solid #94a3b8;
-      background: linear-gradient(145deg, #ffffff, #e2e8f0);
+      background: linear-gradient(145deg, #fff, #e2e8f0);
       color: var(--text);
       font-family: var(--mono);
       font-size: 1.35rem;
@@ -677,46 +410,18 @@
       user-select: none;
       padding: 0.2rem;
     }
-
     .mystery-box:hover:not(:disabled):not(.eliminated) {
       transform: translateY(-3px);
       border-color: var(--primary);
       box-shadow: var(--shadow-md);
-      background: linear-gradient(145deg, #ffffff, #eff6ff);
+      background: linear-gradient(145deg, #fff, #eff6ff);
     }
-
-    .mystery-box:active:not(:disabled) {
-      transform: scale(0.95);
-    }
-
-    .mystery-box.closed .box-val {
-      color: #64748b;
-      font-size: 1.5rem;
-    }
-
-    .mystery-box.open {
-      animation: popReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-      cursor: default;
-    }
-
-    .mystery-box.checked-miss {
-      background: #f1f5f9;
-      border-color: #cbd5e1;
-      color: #64748b;
-    }
-
-    .mystery-box.too-low {
-      background: var(--info-soft);
-      border-color: #0284c7;
-      color: #0369a1;
-    }
-
-    .mystery-box.too-high {
-      background: var(--warning-soft);
-      border-color: #d97706;
-      color: #92400e;
-    }
-
+    .mystery-box:active:not(:disabled) { transform: scale(0.95); }
+    .mystery-box.closed .box-val { color: #64748b; font-size: 1.5rem; }
+    .mystery-box.open { animation: popReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1); cursor: default; }
+    .mystery-box.checked-miss { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; }
+    .mystery-box.too-low { background: var(--info-soft); border-color: #0284c7; color: #0369a1; }
+    .mystery-box.too-high { background: var(--warning-soft); border-color: #d97706; color: #92400e; }
     .mystery-box.found {
       background: var(--success-soft);
       border-color: var(--success);
@@ -725,15 +430,7 @@
       transform: scale(1.06);
       z-index: 2;
     }
-
-    .mystery-box.eliminated {
-      opacity: 0.28;
-      background: #e2e8f0;
-      border-color: #cbd5e1;
-      border-style: dashed;
-      box-shadow: none;
-    }
-
+    .mystery-box.eliminated { opacity: 0.28; background: #e2e8f0; border-color: #cbd5e1; border-style: dashed; box-shadow: none; }
     .mystery-box.hint-mid {
       border-color: #f59e0b !important;
       background: linear-gradient(145deg, #fffbeb, #fde68a) !important;
@@ -741,6 +438,17 @@
       animation: pulseHint 1.05s infinite;
       z-index: 3;
     }
+    .mystery-box.sorting { animation: shuffleBox 0.38s ease; }
+
+    .boxes-grid.compact .mystery-box { font-size: 0.9rem; border-width: 1.5px; aspect-ratio: 1 / 0.88; }
+    .boxes-grid.compact .mystery-box.closed .box-val { font-size: 1.05rem; }
+    .boxes-grid.compact .box-hint-dir { font-size: 0.5rem; margin-top: 0.08rem; }
+    .boxes-grid.compact .box-index { font-size: 0.56rem; }
+
+    .boxes-grid.micro .mystery-box { font-size: 0.68rem; border-width: 1.5px; border-radius: 5px; aspect-ratio: 1 / 0.92; padding: 0.06rem; }
+    .boxes-grid.micro .mystery-box.closed .box-val { font-size: 0.72rem; }
+    .boxes-grid.micro .box-hint-dir { display: none; }
+    .boxes-grid.micro .box-index { font-size: 0.48rem; line-height: 1; }
 
     .mid-badge {
       position: absolute;
@@ -757,10 +465,6 @@
       letter-spacing: 0.04em;
       white-space: nowrap;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    }
-
-    .mystery-box.sorting {
-      animation: shuffleBox 0.38s ease;
     }
 
     .box-hint-dir {
@@ -783,60 +487,46 @@
       white-space: nowrap;
     }
 
-    .box-index {
-      font-size: 0.7rem;
-      font-family: var(--mono);
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
     @keyframes popReveal {
       0% { transform: scale(0.84) rotateY(45deg); }
       70% { transform: scale(1.06) rotateY(0deg); }
       100% { transform: scale(1) rotateY(0deg); }
     }
-
-    @keyframes pulseHint {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-
+    @keyframes pulseHint { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
     @keyframes shuffleBox {
       0% { transform: scale(1); opacity: 1; }
       45% { transform: scale(0.75) translateY(6px); opacity: 0.4; }
       100% { transform: scale(1) translateY(0); opacity: 1; }
     }
 
-    /* Trace Log Panel */
-    .trace-panel {
+    /* Trace Log & History */
+    .trace-panel, .history-panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow: hidden;
       box-shadow: var(--shadow-sm);
     }
+    .history-panel { scroll-margin-top: 90px; }
 
-    .trace-header {
+    .trace-header, .history-header {
       padding: 0.65rem 1rem;
       background: var(--surface-muted);
-      border-bottom: 1px solid transparent;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .trace-header.open {
-      border-bottom-color: var(--border);
-    }
-
-    .trace-header h3 {
-      margin: 0;
-      font-size: 0.9rem;
-      display: flex;
-      align-items: center;
+      flex-wrap: wrap;
       gap: 0.5rem;
+    }
+    .trace-header { cursor: pointer; user-select: none; border-bottom: 1px solid transparent; }
+    .trace-header.open, .history-header { border-bottom-color: var(--border); }
+    .trace-header h3, .history-header h3 { margin: 0; font-size: 0.92rem; display: flex; align-items: center; gap: 0.5rem; }
+
+    .history-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
     }
 
     .trace-body {
@@ -849,134 +539,31 @@
       background: #0f172a;
       color: #e2e8f0;
     }
+    .trace-body.open { display: block; }
+    .trace-entry { padding: 0.22rem 0; border-bottom: 1px solid rgba(148, 163, 184, 0.16); }
+    .trace-entry:last-child { border-bottom: none; }
+    .tag-low { color: #38bdf8; }
+    .tag-high { color: #fbbf24; }
+    .tag-found { color: #4ade80; font-weight: 700; }
+    .tag-sort { color: #c084fc; font-weight: 700; }
+    .tag-miss { color: #f87171; }
 
-    .trace-body.open {
-      display: block;
-    }
+    .history-legend { display: flex; flex-wrap: wrap; gap: 0.65rem; font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 0.25rem; vertical-align: middle; }
+    .history-scroll { overflow-x: auto; }
 
-    .trace-entry {
-      padding: 0.22rem 0;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-    }
+    .history-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 720px; }
+    .history-table th, .history-table td { padding: 0.55rem 0.7rem; border-bottom: 1px solid #cbd5e1; text-align: center; }
+    .history-table th { background: #f8fafc; color: var(--text-muted); font-weight: 700; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .history-table td.left { text-align: left; font-weight: 600; }
+    .history-table tr.row-better { background: #dcfce7; color: #14532d; }
+    .history-table tr.row-same { background: #e2e8f0; color: #1e293b; }
+    .history-table tr.row-worse { background: #fce7f3; color: #831843; }
+    .history-table .pos { color: #15803d; font-weight: 700; font-family: var(--mono); }
+    .history-table .neg { color: #be123c; font-weight: 700; font-family: var(--mono); }
+    .history-table .mono { font-family: var(--mono); }
 
-    .trace-entry:last-child {
-      border-bottom: none;
-    }
-
-    .trace-entry .tag-low { color: #38bdf8; }
-    .trace-entry .tag-high { color: #fbbf24; }
-    .trace-entry .tag-found { color: #4ade80; font-weight: 700; }
-    .trace-entry .tag-sort { color: #c084fc; font-weight: 700; }
-    .trace-entry .tag-miss { color: #f87171; }
-
-    /* Round History Table */
-    .history-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-      scroll-margin-top: 90px;
-    }
-
-    .history-header {
-      padding: 0.65rem 1rem;
-      background: var(--surface-muted);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .history-header h3 {
-      margin: 0;
-      font-size: 0.92rem;
-    }
-
-    .history-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.65rem;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .legend-dot {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-      margin-right: 0.25rem;
-      vertical-align: middle;
-    }
-
-    .history-scroll {
-      overflow-x: auto;
-    }
-
-    .history-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.82rem;
-      min-width: 720px;
-    }
-
-    .history-table th,
-    .history-table td {
-      padding: 0.55rem 0.7rem;
-      border-bottom: 1px solid #cbd5e1;
-      text-align: center;
-    }
-
-    .history-table th {
-      background: #f8fafc;
-      color: var(--text-muted);
-      font-weight: 700;
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    .history-table td.left {
-      text-align: left;
-      font-weight: 600;
-    }
-
-    .history-table tr.row-better {
-      background: #dcfce7;
-      color: #14532d;
-    }
-
-    .history-table tr.row-same {
-      background: #e2e8f0;
-      color: #1e293b;
-    }
-
-    .history-table tr.row-worse {
-      background: #fce7f3;
-      color: #831843;
-    }
-
-    .history-table .pos {
-      color: #15803d;
-      font-weight: 700;
-      font-family: var(--mono);
-    }
-
-    .history-table .neg {
-      color: #be123c;
-      font-weight: 700;
-      font-family: var(--mono);
-    }
-
-    .history-table .mono {
-      font-family: var(--mono);
-    }
-
-    /* Modal Overlay */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -988,10 +575,7 @@
       padding: 1rem;
       z-index: 50;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal {
       background: var(--surface);
@@ -1003,38 +587,15 @@
       box-shadow: var(--shadow-lg);
       animation: popReveal 0.24s ease;
     }
+    .modal.modal-lucky { background: #dcfce7; border-color: #22c55e; }
+    .modal.modal-lucky h2 { color: #14532d; }
+    .modal.modal-unlucky { background: var(--pink-bg); border-color: var(--pink-border); }
+    .modal.modal-unlucky h2 { color: var(--pink-text); }
+    .modal h2 { margin: 0 0 0.25rem; font-size: 1.35rem; }
+    .modal-sub { margin: 0 0 0.85rem; color: #334155; font-size: 0.92rem; font-weight: 500; }
 
-    .modal.modal-lucky {
-      background: #dcfce7;
-      border-color: #22c55e;
-    }
+    .compete-rules-list { margin: 0.6rem 0 1rem; padding-left: 1.25rem; font-size: 0.88rem; display: flex; flex-direction: column; gap: 0.35rem; }
 
-    .modal.modal-lucky h2 {
-      color: #14532d;
-    }
-
-    .modal.modal-unlucky {
-      background: var(--pink-bg);
-      border-color: var(--pink-border);
-    }
-
-    .modal.modal-unlucky h2 {
-      color: var(--pink-text);
-    }
-
-    .modal h2 {
-      margin: 0 0 0.25rem;
-      font-size: 1.35rem;
-    }
-
-    .modal-sub {
-      margin: 0 0 0.85rem;
-      color: #334155;
-      font-size: 0.92rem;
-      font-weight: 500;
-    }
-
-    /* Visual Comparison Bars with stacked Sort Fee (grey) + Search Cost (blue) */
     .compare-bars {
       display: flex;
       flex-direction: column;
@@ -1045,60 +606,16 @@
       border: 1px solid rgba(15, 23, 42, 0.14);
       border-radius: var(--radius-sm);
     }
+    .bar-row { display: flex; flex-direction: column; gap: 0.28rem; }
+    .bar-label { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; font-weight: 700; }
+    .bar-total-formula { font-family: var(--mono); font-size: 0.9rem; font-weight: 800; }
+    .fee-grey { color: #6b7280; }
+    .search-green { color: #16a34a; }
 
-    .bar-row {
-      display: flex;
-      flex-direction: column;
-      gap: 0.28rem;
-    }
-
-    .bar-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-
-    .bar-total-formula {
-      font-family: var(--mono);
-      font-size: 0.9rem;
-      font-weight: 800;
-    }
-
-    .fee-grey {
-      color: #6b7280;
-    }
-
-    .search-green {
-      color: #16a34a;
-    }
-
-    .bar-track {
-      height: 18px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      display: flex;
-    }
-
-    .bar-seg-sort {
-      height: 100%;
-      background: var(--sort-grey);
-      transition: width 0.5s ease;
-    }
-
-    .bar-seg-search {
-      height: 100%;
-      background: var(--search-blue);
-      transition: width 0.5s ease;
-    }
-
-    .bar-seg-linear {
-      height: 100%;
-      background: #f59e0b;
-      transition: width 0.5s ease;
-    }
+    .bar-track { height: 18px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: flex; }
+    .bar-seg-sort { height: 100%; background: var(--sort-grey); transition: width 0.5s ease; }
+    .bar-seg-search { height: 100%; background: var(--primary); transition: width 0.5s ease; }
+    .bar-seg-linear { height: 100%; background: #f59e0b; transition: width 0.5s ease; }
 
     .bar-legend {
       display: flex;
@@ -1113,18 +630,19 @@
     }
 
     .cumulative-strip {
-      display: flex;
+      display: none;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 0.5rem;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       border: 1px solid rgba(15, 23, 42, 0.14);
       border-radius: var(--radius-sm);
-      padding: 0.55rem 0.8rem;
+      padding: 0.6rem 0.85rem;
       font-size: 0.85rem;
       font-weight: 700;
       margin-bottom: 0.9rem;
     }
+    .cumulative-strip.visible { display: flex; }
 
     .takeaway {
       background: rgba(255, 255, 255, 0.9);
@@ -1136,12 +654,7 @@
       margin-bottom: 1.15rem;
     }
 
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
+    .modal-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem; }
   </style>
 </head>
 <body>
@@ -1154,8 +667,8 @@
           <p>Linear vs. Binary Search &bull; Year 10 CS</p>
         </div>
       </div>
-      <div class="wallet-badge" title="Your persistent coin balance across all levels">
-        &#129689; Total Wallet: <span class="wallet-val" id="walletDisplay">10</span> coins
+      <div class="wallet-badge" id="walletBadge" title="Your points balance in Compete Mode">
+        &#129689; Points: <span class="wallet-val" id="walletDisplay">0</span>
       </div>
       <nav class="level-tabs" id="levelTabs" aria-label="Game Levels"></nav>
     </div>
@@ -1166,8 +679,7 @@
       <div class="top-bar">
         <div class="level-summary">
           <h2 id="levelTitle">Level 1: Linear Intro</h2>
-          <p id="levelDesc">Click the mystery boxes from left to right to find the target number.</p>
-          <div class="paid-rounds-pill" id="paidRoundsBadge" style="display:none;"></div>
+          <p id="levelDesc">Click the mystery boxes to find the target number using Linear Search.</p>
         </div>
 
         <div class="target-badge" aria-live="polite">
@@ -1180,9 +692,9 @@
             <span class="label">Checked</span>
             <span class="val" id="statComparisons">0</span>
           </div>
-          <div class="stat-pill" id="budgetPill">
-            <span class="label" id="budgetLabel">Coins Left</span>
-            <span class="val" id="statBudget">--</span>
+          <div class="stat-pill limit-green" id="limitPill" style="display:none;">
+            <span class="label">Guess Limit</span>
+            <span class="val" id="statLimit">--</span>
           </div>
           <div class="stat-pill unsorted" id="statusPill">
             <span class="label">Order</span>
@@ -1220,11 +732,15 @@
     </section>
 
     <div class="feedback-banner" id="feedbackBanner" role="status" aria-live="polite">
-      Click any mystery box below to begin searching.
+      <span id="feedbackText">Click any mystery box below to begin searching.</span>
+      <span class="feedback-limit-badge limit-green" id="feedbackLimitBadge" style="display:none;"></span>
     </div>
 
     <section class="panel boxes-panel" id="boxesPanel" aria-label="Mystery Boxes">
-      <div class="sorted-cue-label">&#10003; Sorted Order — Binary Search Ready</div>
+      <div class="boxes-panel-header">
+        <div class="boxes-limit-heading limit-green" id="boxesLimitHeading"></div>
+        <div class="sorted-cue-label">&#10003; Sorted Order — Binary Search Ready</div>
+      </div>
       <div class="boxes-grid" id="boxesGrid"></div>
     </section>
 
@@ -1244,10 +760,13 @@
           <h3>&#128202; Round History</h3>
           <span style="font-size:0.78rem; color:var(--text-muted);" id="historyCount">0 rounds played</span>
         </div>
-        <div class="history-legend">
-          <span><span class="legend-dot" style="background:#dcfce7; border:1px solid #22c55e;"></span>Better than recommended</span>
-          <span><span class="legend-dot" style="background:#e2e8f0; border:1px solid #94a3b8;"></span>Same as recommended</span>
-          <span><span class="legend-dot" style="background:#fce7f3; border:1px solid #ec4899;"></span>Worse than expected</span>
+        <div class="history-actions">
+          <div class="history-legend">
+            <span><span class="legend-dot" style="background:#dcfce7; border:1px solid #22c55e;"></span>Efficient / Beat avg.</span>
+            <span><span class="legend-dot" style="background:#e2e8f0; border:1px solid #94a3b8;"></span>Matched avg.</span>
+            <span><span class="legend-dot" style="background:#fce7f3; border:1px solid #ec4899;"></span>Inefficient / Penalty</span>
+          </div>
+          <button class="btn btn-sm" id="btnResetHistory" type="button">Reset History</button>
         </div>
       </div>
       <div class="history-scroll">
@@ -1258,15 +777,14 @@
               <th style="text-align:left;">Level / N</th>
               <th>Strategy</th>
               <th>Moves</th>
-              <th>Avg. Linear vs. Avg. Binary</th>
-              <th>Coins Won/Lost vs. Best Avg.</th>
-              <th>Bonus</th>
-              <th>Cumulative Wallet</th>
+              <th>Avg. Linear vs. Opt. Binary</th>
+              <th id="histColPoints">Points / Target</th>
+              <th id="histColTotal">Total Points</th>
             </tr>
           </thead>
           <tbody id="historyBody">
             <tr>
-              <td colspan="8" style="color:var(--text-muted); padding:0.9rem;">No completed rounds yet. Find a target to log your first result!</td>
+              <td colspan="7" style="color:var(--text-muted); padding:0.9rem;">No completed rounds yet. Find a target to log your first result!</td>
             </tr>
           </tbody>
         </table>
@@ -1285,8 +803,8 @@
       <div class="takeaway" id="modalTakeaway"></div>
 
       <div class="modal-actions">
-        <button class="btn" id="btnModalReplay" type="button">Play Again</button>
-        <button class="btn btn-primary" id="btnModalNext" type="button">Next Level</button>
+        <button class="btn btn-primary" id="btnModalNextRound" type="button">Next Round</button>
+        <button class="btn" id="btnModalNextLevel" type="button">Next Level</button>
         <button class="btn" id="btnModalClose" type="button">Close</button>
       </div>
     </div>
@@ -1296,16 +814,13 @@
   <div class="modal-backdrop" id="competeModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="competeModalTitle">
     <div class="modal">
       <h2 id="competeModalTitle">&#127942; Enter Compete Mode?</h2>
-      <p class="modal-sub">Test your algorithmic strategy under real competition rules!</p>
-      <div class="compete-warning">
-        &#9888;&#65039; Warning: Starting Compete Mode will clear your current Round History.
-      </div>
+      <p class="modal-sub"><strong>This is the only level where points can be earned (or lost)!</strong></p>
       <ul class="compete-rules-list">
         <li><strong>Random Dataset Size:</strong> N is randomly chosen from 5, 10, 25, 50, 100, 200, or 400 boxes.</li>
         <li><strong>Starts Unsorted:</strong> Search linearly or pay the optional <strong>Sort Fee</strong> (0.24 &times; N, rounded).</li>
-        <li><strong>Show Middle:</strong> Costs <strong>$1</strong> each time you press it.</li>
-        <li><strong>Auto-eliminate:</strong> Costs <strong>$5 per game</strong> (charged once per round when turned on).</li>
-        <li><strong>Beat-the-Odds Bonus:</strong> If your total cost beats the expected average algorithm, you win a bonus of <strong>half the boxes rounded up</strong> (e.g., $3 for 5, $5 for 10, $13 for 25, $25 for 50).</li>
+        <li><strong>Binary Search Guess Limit:</strong> When Binary Search is the best option, you have a limited number of guesses. Going over triggers a penalty and you will lose points!</li>
+        <li><strong>Hints &amp; Helpers:</strong> <em>Show Middle</em> costs 1 pt per use; <em>Auto-eliminate</em> costs 5 pts per round.</li>
+        <li><strong>Scoring:</strong> Find the target within the limit to earn N points minus your total cost. Avoid using hints to earn the maximum points!</li>
       </ul>
       <div class="modal-actions">
         <button class="btn" id="btnCompeteCancel" type="button">Cancel</button>
@@ -1316,88 +831,42 @@
 
   <script>
     (() => {
-      // Level definitions
       const LEVELS = [
         {
           id: 1,
           label: "L1: Linear Intro",
           title: "Level 1: Linear Intro (N = 10)",
-          desc: "Opening each box costs 1 coin. Find the target to earn a +10 coin bounty (max 3 paid rounds).",
+          desc: "Unsorted data. Click the mystery boxes one by one to find the target using Linear Search.",
           n: 10,
-          maxVal: 99,
           startSorted: false,
-          mode: "bounty",
-          bounty: 10,
-          maxPaidRounds: 3,
-          sortCost: 0,
           canSort: false
         },
         {
           id: 2,
           label: "L2: Binary Intro",
           title: "Level 2: Binary Intro (N = 10)",
-          desc: "Pre-sorted! Opening a box costs 1 coin. Stay efficient with Binary Search to profit from the +12 coin bounty (max 3 paid rounds).",
+          desc: "Pre-sorted data! Start in the middle and eliminate half the boxes on each guess using Binary Search.",
           n: 10,
-          maxVal: 99,
           startSorted: true,
-          mode: "limited", // ceil(log2(10)) + 2 = 6
-          maxGuesses: Math.ceil(Math.log2(10)) + 2,
-          bounty: 12,
-          maxPaidRounds: 3,
-          sortCost: 0,
           canSort: false
         },
         {
           id: 3,
-          label: "L3: Medium (25)",
-          title: "Level 3: Medium Challenge (N = 25)",
-          desc: "Bounty: 25 coins. Each box costs 1 coin. Pay 6 coins to sort and unlock Binary Search—or search linearly!",
-          n: 25,
-          maxVal: 250,
-          startSorted: false,
-          mode: "coins",
-          bounty: 25,
-          sortCost: 6,
-          canSort: true
-        },
-        {
-          id: 4,
-          label: "L4: Large (50)",
-          title: "Level 4: Large Challenge (N = 50)",
-          desc: "Bounty: 50 coins. Each box costs 1 coin. Paying 12 coins to sort is usually a huge win here!",
-          n: 50,
-          maxVal: 500,
-          startSorted: false,
-          mode: "coins",
-          bounty: 50,
-          sortCost: 12,
-          canSort: true
-        },
-        {
-          id: 5,
-          label: "L5: Explore",
-          title: "Level 5: Explore Mode (Custom N)",
-          desc: "Enter any N from 5 to 400 and test Linear vs. Binary Search with sorted or unsorted data.",
+          label: "L3: Explore",
+          title: "Level 3: Explore Mode",
+          desc: "Choose any dataset size (5–400) and explore how Linear Search and Binary Search compare.",
           n: 20,
-          maxVal: 200,
           startSorted: false,
-          mode: "coins",
-          bounty: 20,
-          sortCost: Math.max(1, Math.round(20 * 0.24)),
           canSort: true,
           isExplore: true
         },
         {
-          id: 6,
+          id: 4,
           label: "Compete",
           title: "Compete Mode",
-          desc: "Random N (5–400). Beat the average algorithm to win a bonus of half the boxes rounded up!",
+          desc: "Earn points on this round! Random N (5–400). Watch the guess limit — going over triggers a penalty!",
           n: 25,
-          maxVal: 250,
           startSorted: false,
-          mode: "coins",
-          bounty: 25,
-          sortCost: Math.max(1, Math.round(25 * 0.24)),
           canSort: true,
           isCompete: true
         }
@@ -1406,75 +875,129 @@
       const COMPETE_SIZES = [5, 10, 25, 50, 100, 200, 400];
 
       // State
-      let wallet = 10;
-      const paidRoundsUsed = { 1: 0, 2: 0 };
+      let points = 0;
       const roundHistory = [];
       let currentLevelIdx = 0;
       let values = [];
-      let boxStates = []; // 'closed' | 'miss' | 'low' | 'high' | 'found'
+      let boxStates = [];
       let target = 0;
       let isSorted = false;
       let usedSort = false;
       let comparisons = 0;
       let sortFeePaid = 0;
-      let budget = 0;
+      let competeExtraFees = 0;
+      let competeAutoElimCharged = false;
       let lowBound = 0;
       let highBound = 0;
       let gameOver = false;
       let traceLog = [];
       let hintIndex = null;
-      let currentRoundIsPaid = true;
       let competeN = 25;
-      let competeAutoElimCharged = false;
-      let competeExtraFees = 0;
 
-      // DOM elements
-      const walletDisplay = document.getElementById("walletDisplay");
-      const paidRoundsBadge = document.getElementById("paidRoundsBadge");
-      const levelTabs = document.getElementById("levelTabs");
-      const levelTitle = document.getElementById("levelTitle");
-      const levelDesc = document.getElementById("levelDesc");
-      const targetDisplay = document.getElementById("targetDisplay");
-      const statComparisons = document.getElementById("statComparisons");
-      const budgetPill = document.getElementById("budgetPill");
-      const budgetLabel = document.getElementById("budgetLabel");
-      const statBudget = document.getElementById("statBudget");
-      const statusPill = document.getElementById("statusPill");
-      const statSorted = document.getElementById("statSorted");
-      const btnSort = document.getElementById("btnSort");
-      const btnHint = document.getElementById("btnHint");
-      const btnNewRound = document.getElementById("btnNewRound");
-      const btnJumpHistory = document.getElementById("btnJumpHistory");
-      const toggleAutoElim = document.getElementById("toggleAutoElim");
-      const autoElimLabel = document.getElementById("autoElimLabel");
-      const feedbackBanner = document.getElementById("feedbackBanner");
-      const boxesPanel = document.getElementById("boxesPanel");
-      const boxesGrid = document.getElementById("boxesGrid");
-      const exploreControls = document.getElementById("exploreControls");
-      const exploreInput = document.getElementById("exploreInput");
-      const exploreErrorMsg = document.getElementById("exploreErrorMsg");
-      const exploreStartSorted = document.getElementById("exploreStartSorted");
-      const btnExploreGenerate = document.getElementById("btnExploreGenerate");
-      const traceToggle = document.getElementById("traceToggle");
-      const traceBody = document.getElementById("traceBody");
-      const traceCount = document.getElementById("traceCount");
-      const traceArrow = document.getElementById("traceArrow");
-      const historySection = document.getElementById("historySection");
-      const historyBody = document.getElementById("historyBody");
-      const historyCount = document.getElementById("historyCount");
-      const modalBackdrop = document.getElementById("modalBackdrop");
-      const modalBox = document.getElementById("modalBox");
-      const modalTitle = document.getElementById("modalTitle");
-      const modalSub = document.getElementById("modalSub");
-      const compareBars = document.getElementById("compareBars");
-      const cumulativeStrip = document.getElementById("cumulativeStrip");
-      const modalTakeaway = document.getElementById("modalTakeaway");
-      const btnModalReplay = document.getElementById("btnModalReplay");
-      const btnModalNext = document.getElementById("btnModalNext");
-      const btnModalClose = document.getElementById("btnModalClose");
-      const competeModalBackdrop = document.getElementById("competeModalBackdrop");
-      const btnCompeteCancel = document.getElementById("btnCompeteCancel");
-      const btnCompeteConfirm = document.getElementById("btnCompeteConfirm");
+      // DOM cache
+      const $ = (id) => document.getElementById(id);
+      const walletBadge = $("walletBadge");
+      const walletDisplay = $("walletDisplay");
+      const levelTabs = $("levelTabs");
+      const levelTitle = $("levelTitle");
+      const levelDesc = $("levelDesc");
+      const targetDisplay = $("targetDisplay");
+      const statComparisons = $("statComparisons");
+      const limitPill = $("limitPill");
+      const statLimit = $("statLimit");
+      const statusPill = $("statusPill");
+      const statSorted = $("statSorted");
+      const btnSort = $("btnSort");
+      const btnHint = $("btnHint");
+      const btnNewRound = $("btnNewRound");
+      const btnJumpHistory = $("btnJumpHistory");
+      const btnResetHistory = $("btnResetHistory");
+      const toggleAutoElim = $("toggleAutoElim");
+      const autoElimLabel = $("autoElimLabel");
+      const feedbackBanner = $("feedbackBanner");
+      const feedbackText = $("feedbackText");
+      const feedbackLimitBadge = $("feedbackLimitBadge");
+      const boxesPanel = $("boxesPanel");
+      const boxesLimitHeading = $("boxesLimitHeading");
+      const boxesGrid = $("boxesGrid");
+      const exploreControls = $("exploreControls");
+      const exploreInput = $("exploreInput");
+      const exploreErrorMsg = $("exploreErrorMsg");
+      const exploreStartSorted = $("exploreStartSorted");
+      const btnExploreGenerate = $("btnExploreGenerate");
+      const traceToggle = $("traceToggle");
+      const traceBody = $("traceBody");
+      const traceCount = $("traceCount");
+      const traceArrow = $("traceArrow");
+      const historySection = $("historySection");
+      const historyBody = $("historyBody");
+      const historyCount = $("historyCount");
+      const modalBackdrop = $("modalBackdrop");
+      const modalBox = $("modalBox");
+      const modalTitle = $("modalTitle");
+      const modalSub = $("modalSub");
+      const compareBars = $("compareBars");
+      const cumulativeStrip = $("cumulativeStrip");
+      const modalTakeaway = $("modalTakeaway");
+      const btnModalNextRound = $("btnModalNextRound");
+      const btnModalNextLevel = $("btnModalNextLevel");
+      const btnModalClose = $("btnModalClose");
+      const competeModalBackdrop = $("competeModalBackdrop");
+      const btnCompeteCancel = $("btnCompeteCancel");
+      const btnCompeteConfirm = $("btnCompeteConfirm");
+
+      function isBinaryBest(n, sortCost) {
+        return (sortCost + Math.ceil(Math.log2(n))) < (n / 2);
+      }
+
+      // Scaled penalty for Compete Mode: 75% of N (min 20 pts), ensuring
+      // failure hurts more than a typical single-round profit without making
+      // small rounds (N=25) excessively punishing.
+      function getPenalty(n) {
+        return Math.max(20, Math.ceil(n * 0.75));
+      }
+
+      function getCurrentConfig() {
+        const base = LEVELS[currentLevelIdx];
+        if (base.isCompete) {
+          const n = competeN;
+          const sortCost = Math.max(1, Math.round(n * 0.24));
+          const binaryBest = isBinaryBest(n, sortCost);
+          const optBinary = Math.ceil(Math.log2(n));
+          return {
+            ...base,
+            n,
+            bounty: n,
+            startSorted: false,
+            sortCost,
+            binaryBest,
+            guessLimit: binaryBest ? optBinary : n,
+            penalty: binaryBest ? getPenalty(n) : 0,
+            title: `Compete Mode (N = ${n})`
+          };
+        }
+        if (base.isExplore) {
+          const parsed = parseInt(exploreInput.value, 10);
+          const safeN = (!isNaN(parsed) && parsed >= 5 && parsed <= 400) ? parsed : 20;
+          const optBinary = Math.ceil(Math.log2(safeN));
+          return {
+            ...base,
+            n: safeN,
+            sortCost: 0,
+            startSorted: exploreStartSorted.checked,
+            guessLimit: isSorted ? optBinary : null,
+            title: `Level 3: Explore Mode (N = ${safeN})`
+          };
+        }
+        if (base.id === 2) {
+          return {
+            ...base,
+            sortCost: 0,
+            guessLimit: Math.ceil(Math.log2(base.n))
+          };
+        }
+        return { ...base, sortCost: 0, guessLimit: null };
+      }
 
       function renderTabs() {
         levelTabs.innerHTML = "";
@@ -1508,8 +1031,8 @@
         return valid ? num : null;
       }
 
-      function generateUniqueInts(n, maxVal, sorted) {
-        const rangeMax = Math.max(maxVal, n * 5);
+      function generateUniqueInts(n, sorted) {
+        const rangeMax = Math.max(n * 10, 99);
         const set = new Set();
         while (set.size < n) {
           set.add(Math.floor(Math.random() * rangeMax) + 1);
@@ -1526,57 +1049,27 @@
         return arr;
       }
 
-      function getCurrentConfig() {
-        const base = LEVELS[currentLevelIdx];
-        if (base.isCompete) {
-          const n = competeN;
-          return {
-            ...base,
-            n,
-            maxVal: n * 10,
-            bounty: n,
-            startSorted: false,
-            sortCost: Math.max(1, Math.round(n * 0.24)),
-            title: `Compete Mode (N = ${n})`
-          };
-        }
-        if (!base.isExplore) return base;
-        const n = parseInt(exploreInput.value, 10);
-        const safeN = (!isNaN(n) && n >= 5 && n <= 400) ? n : 20;
-        return {
-          ...base,
-          n: safeN,
-          maxVal: safeN * 10,
-          bounty: safeN,
-          startSorted: exploreStartSorted.checked,
-          sortCost: Math.max(1, Math.round(safeN * 0.24)),
-          title: `Level 5: Explore Mode (N = ${safeN})`
-        };
-      }
-
       function startRound() {
         const base = LEVELS[currentLevelIdx];
-        if (base.isExplore && validateExploreInput() === null) {
-          return;
-        }
+        if (base.isExplore && validateExploreInput() === null) return;
         if (base.isCompete) {
           competeN = COMPETE_SIZES[Math.floor(Math.random() * COMPETE_SIZES.length)];
           competeAutoElimCharged = false;
           competeExtraFees = 0;
           toggleAutoElim.checked = false;
         }
+
+        isSorted = base.isExplore ? exploreStartSorted.checked : base.startSorted;
         const cfg = getCurrentConfig();
         exploreControls.classList.toggle("visible", !!cfg.isExplore);
+        walletBadge.classList.toggle("visible", !!cfg.isCompete);
 
         levelTitle.textContent = cfg.title;
         levelDesc.textContent = cfg.desc;
 
-        currentRoundIsPaid = !cfg.maxPaidRounds || (paidRoundsUsed[cfg.id] || 0) < cfg.maxPaidRounds;
-
-        values = generateUniqueInts(cfg.n, cfg.maxVal, cfg.startSorted);
+        values = generateUniqueInts(cfg.n, cfg.startSorted);
         boxStates = new Array(cfg.n).fill("closed");
         target = values[Math.floor(Math.random() * cfg.n)];
-        isSorted = cfg.startSorted;
         usedSort = false;
         comparisons = 0;
         sortFeePaid = 0;
@@ -1586,26 +1079,16 @@
         traceLog = [];
         hintIndex = null;
 
-        if (cfg.mode === "limited") {
-          budget = cfg.maxGuesses;
-          budgetLabel.textContent = "Guesses Left";
-          budgetPill.style.display = "";
-        } else if (cfg.mode === "coins") {
-          budget = cfg.n;
-          budgetLabel.textContent = "Round Budget";
-          budgetPill.style.display = "";
-        } else {
-          budget = cfg.bounty;
-          budgetLabel.textContent = "Bounty";
-          budgetPill.style.display = "";
-        }
-
         targetDisplay.textContent = target;
         closeModal();
         setFeedback(
-          currentRoundIsPaid
-            ? "Click any mystery box below to begin searching (1 coin per box opened)."
-            : "Practice Mode: You've used all 3 paid rounds for this intro level (no coins deducted or earned).",
+          cfg.isCompete
+            ? cfg.binaryBest
+              ? `Compete: N = ${cfg.n}. Binary Search is best! Stay within ${cfg.guessLimit} guesses (penalty: −${cfg.penalty} pts).`
+              : `Compete: N = ${cfg.n}. Decide whether Linear Search or sorting + Binary Search costs fewer points!`
+            : cfg.guessLimit !== null
+              ? `Sorted! Find ${target} within ${cfg.guessLimit} guesses by always checking the middle box.`
+              : "Click any mystery box below to begin searching.",
           ""
         );
         updateUI();
@@ -1614,30 +1097,44 @@
       }
 
       function setFeedback(msg, type) {
-        feedbackBanner.textContent = msg;
+        feedbackText.textContent = msg;
         feedbackBanner.className = "feedback-banner" + (type ? " " + type : "");
+      }
+
+      function getLimitColorClass(left, limit) {
+        const ratio = limit > 0 ? left / limit : 0;
+        if (left <= 1 || ratio <= 0.25) return "limit-red";
+        if (ratio <= 0.5) return "limit-orange";
+        return "limit-green";
       }
 
       function updateUI() {
         const cfg = getCurrentConfig();
-        walletDisplay.textContent = wallet;
+        walletDisplay.textContent = points;
         statComparisons.textContent = comparisons;
 
-        if (cfg.maxPaidRounds) {
-          const left = Math.max(0, cfg.maxPaidRounds - (paidRoundsUsed[cfg.id] || 0));
-          paidRoundsBadge.style.display = "inline-flex";
-          paidRoundsBadge.textContent = `Paid Rounds Left: ${left}/${cfg.maxPaidRounds}`;
-          paidRoundsBadge.classList.toggle("exhausted", left === 0);
-        } else {
-          paidRoundsBadge.style.display = "none";
-        }
+        if (cfg.guessLimit !== null) {
+          const left = Math.max(0, cfg.guessLimit - comparisons);
+          const colorCls = getLimitColorClass(left, cfg.guessLimit);
+          const labelText = `Guesses left: ${left}/${cfg.guessLimit}`;
 
-        if (cfg.mode === "bounty") {
-          statBudget.textContent = currentRoundIsPaid ? `+${cfg.bounty}` : "Practice";
-          budgetPill.classList.remove("danger");
+          limitPill.style.display = "";
+          statLimit.textContent = `${left}/${cfg.guessLimit}`;
+          limitPill.classList.remove("limit-green", "limit-orange", "limit-red");
+          limitPill.classList.add(colorCls);
+
+          boxesLimitHeading.textContent = labelText;
+          boxesLimitHeading.className = `boxes-limit-heading visible ${colorCls}`;
+
+          feedbackLimitBadge.textContent = labelText;
+          feedbackLimitBadge.className = `feedback-limit-badge ${colorCls}`;
+          feedbackLimitBadge.style.display = "inline-flex";
         } else {
-          statBudget.textContent = budget;
-          budgetPill.classList.toggle("danger", budget <= 2);
+          limitPill.style.display = "none";
+          limitPill.classList.remove("limit-green", "limit-orange", "limit-red");
+          boxesLimitHeading.className = "boxes-limit-heading";
+          boxesLimitHeading.textContent = "";
+          feedbackLimitBadge.style.display = "none";
         }
 
         statSorted.textContent = isSorted ? "Sorted" : "Unsorted";
@@ -1648,15 +1145,20 @@
           btnSort.style.display = "none";
         } else {
           btnSort.style.display = "inline-flex";
-          btnSort.textContent = isSorted ? "Already Sorted" : `Sort Boxes (Cost: ${cfg.sortCost} coins)`;
-          btnSort.disabled = isSorted || gameOver || budget < cfg.sortCost;
+          btnSort.textContent = isSorted
+            ? "Already Sorted"
+            : cfg.isCompete
+              ? `Sort Boxes (Fee: ${cfg.sortCost} pts)`
+              : "Sort Boxes";
+          btnSort.disabled = isSorted || gameOver;
         }
 
         btnHint.style.display = isSorted ? "inline-flex" : "none";
         btnHint.disabled = !isSorted || gameOver;
-        btnHint.textContent = cfg.isCompete ? "Show Middle ($1)" : "Show Middle";
+        btnHint.textContent = cfg.isCompete ? "Show Middle (1 pt)" : "Show Middle";
+        btnNewRound.textContent = gameOver ? "Next Round" : "New Round";
         autoElimLabel.textContent = cfg.isCompete
-          ? "Auto-eliminate ($5/game)"
+          ? "Auto-eliminate (5 pts/round)"
           : "Auto-eliminate (Sorted Mode)";
       }
 
@@ -1696,10 +1198,7 @@
             btn.innerHTML = `<span class="box-val">${val}</span><span class="box-hint-dir">&#10003; Found</span>${idxBadge}`;
           }
 
-          if (isEliminated && !gameOver) {
-            btn.classList.add("eliminated");
-          }
-
+          if (isEliminated && !gameOver) btn.classList.add("eliminated");
           if (hintIndex === idx && state === "closed" && !gameOver) {
             btn.classList.add("hint-mid");
             const badge = document.createElement("span");
@@ -1707,10 +1206,7 @@
             badge.textContent = "MID";
             btn.appendChild(badge);
           }
-
-          if (animateSort) {
-            btn.classList.add("sorting");
-          }
+          if (animateSort) btn.classList.add("sorting");
 
           btn.disabled = gameOver || state !== "closed";
           btn.setAttribute("aria-label", `Box ${idx}, ${state === "closed" ? "closed" : "value " + val}`);
@@ -1738,50 +1234,68 @@
         traceBody.scrollTop = traceBody.scrollHeight;
       }
 
+      function finishRound(won, penalized = false, outOfGuesses = false) {
+        const cfg = getCurrentConfig();
+        gameOver = true;
+        let roundPoints = 0;
+        let maxPoints = null;
+
+        if (cfg.isCompete) {
+          const totalCost = comparisons + sortFeePaid + competeExtraFees;
+          if (cfg.binaryBest) {
+            const optBinary = Math.ceil(Math.log2(cfg.n));
+            maxPoints = cfg.bounty - (cfg.sortCost + optBinary);
+          }
+          if (won) {
+            roundPoints = cfg.bounty - totalCost;
+          } else if (penalized) {
+            roundPoints = -cfg.penalty;
+          }
+          points += roundPoints;
+        }
+
+        recordHistory(won, roundPoints, maxPoints, penalized || outOfGuesses);
+        updateUI();
+        renderBoxes();
+        setTimeout(() => showSummaryModal(won, roundPoints, maxPoints, penalized, outOfGuesses), 400);
+      }
+
       function handleBoxClick(idx) {
         if (gameOver || boxStates[idx] !== "closed") return;
         const cfg = getCurrentConfig();
         const val = values[idx];
+        const prevLow = lowBound;
+        const prevHigh = highBound;
+        const expectedMid = Math.floor((prevLow + prevHigh) / 2);
+
         comparisons++;
         hintIndex = null;
 
         if (val === target) {
           boxStates[idx] = "found";
-          gameOver = true;
-          if (currentRoundIsPaid) {
-            wallet -= 1;
-            wallet += cfg.bounty;
-            if (cfg.maxPaidRounds) {
-              paidRoundsUsed[cfg.id] = (paidRoundsUsed[cfg.id] || 0) + 1;
-            }
-          }
           addTrace(`Step ${comparisons}: Checked Index [${idx}] → ${val} (FOUND!)`, "tag-found");
-          setFeedback(`Awesome! You found ${target} at index [${idx}] in ${comparisons} comparison${comparisons === 1 ? "" : "s"}.`, "found");
-          recordHistory(true);
-          updateUI();
-          renderBoxes();
-          setTimeout(() => showSummaryModal(true), 420);
+          setFeedback(`Found ${target} at index [${idx}] in ${comparisons} check${comparisons === 1 ? "" : "s"}!`, "found");
+          finishRound(true, false, false);
           return;
         }
 
-        if (currentRoundIsPaid) {
-          wallet -= 1;
-        }
-        if (cfg.mode === "coins" || cfg.mode === "limited") {
-          budget = Math.max(0, budget - 1);
+        // Non-compete Binary Search coaching: warn if within 2 boxes of middle but not the exact middle
+        let midNote = "";
+        if (!cfg.isCompete && isSorted && idx !== expectedMid && Math.abs(idx - expectedMid) <= 2) {
+          midNote = ` (Tip: You didn't pick the middle box — the middle was index [${expectedMid}].)`;
         }
 
         if (isSorted) {
           if (val < target) {
             boxStates[idx] = "low";
             if (idx + 1 > lowBound) lowBound = idx + 1;
-            addTrace(`Step ${comparisons}: Checked Index [${idx}] → ${val} (Too Low — search right)`, "tag-low");
-            setFeedback(`Box [${idx}] has ${val} — TOO LOW! Target ${target} must be to the RIGHT.`, "low");
+            addTrace(`Step ${comparisons}: Checked Index [${idx}] → ${val} (Too Low — search right)${midNote}`, "tag-low");
+            setFeedback(`Box [${idx}] has ${val} — TOO LOW! Search RIGHT.${midNote}`, "low");
           } else {
             boxStates[idx] = "high";
             if (idx - 1 < highBound) highBound = idx - 1;
-            addTrace(`Step ${comparisons}: Checked Index [${idx}] → ${val} (Too High — search left)`, "tag-high");
-            setFeedback(`Box [${idx}] has ${val} — TOO HIGH! Target ${target} must be to the LEFT.`, "high");
+            addTrace(`Step ${comparisons}: Checked Index [${idx}] → ${val} (Too High — search left)${midNote}`, "tag-high");
+            setFeedback(`Box [${idx}] has ${val} — TOO HIGH! Search LEFT.${midNote}`, "high");
           }
         } else {
           boxStates[idx] = "miss";
@@ -1789,16 +1303,18 @@
           setFeedback(`Box [${idx}] has ${val} — not a match. Keep searching!`, "miss");
         }
 
-        if (cfg.mode === "limited" && budget <= 0) {
-          gameOver = true;
-          if (currentRoundIsPaid && cfg.maxPaidRounds) {
-            paidRoundsUsed[cfg.id] = (paidRoundsUsed[cfg.id] || 0) + 1;
-          }
-          setFeedback(`Out of guesses! The target ${target} was in the remaining boxes.`, "miss");
-          recordHistory(false);
-          updateUI();
-          renderBoxes();
-          setTimeout(() => showSummaryModal(false), 450);
+        // Guess limit enforcement
+        if (cfg.isCompete && cfg.binaryBest && comparisons >= cfg.guessLimit) {
+          addTrace(`PENALTY: Exceeded Binary Search limit (${cfg.guessLimit} guesses). −${cfg.penalty} pts!`, "tag-miss");
+          setFeedback(`Guess limit reached (${cfg.guessLimit})! Penalty applied: −${cfg.penalty} pts.`, "miss");
+          finishRound(false, true, true);
+          return;
+        }
+
+        if (!cfg.isCompete && cfg.guessLimit !== null && comparisons >= cfg.guessLimit) {
+          addTrace(`OUT OF GUESSES: Used all ${cfg.guessLimit} guesses without finding ${target}.`, "tag-miss");
+          setFeedback(`Out of guesses (${cfg.guessLimit}/${cfg.guessLimit})! Target ${target} was not found.`, "miss");
+          finishRound(false, false, true);
           return;
         }
 
@@ -1809,24 +1325,23 @@
       function handleSort() {
         const cfg = getCurrentConfig();
         if (isSorted || !cfg.canSort || gameOver) return;
-        if (budget < cfg.sortCost) return;
 
-        budget = Math.max(0, budget - cfg.sortCost);
-        if (currentRoundIsPaid) {
-          wallet -= cfg.sortCost;
+        if (cfg.isCompete) {
+          sortFeePaid = cfg.sortCost;
+          addTrace(`ACTION: Paid ${cfg.sortCost} pts to sort all ${values.length} boxes!`, "tag-sort");
+        } else {
+          addTrace(`ACTION: Sorted all ${values.length} boxes (free in practice mode).`, "tag-sort");
         }
-        sortFeePaid = cfg.sortCost;
+
         usedSort = true;
         isSorted = true;
-
         values.sort((a, b) => a - b);
         boxStates = new Array(values.length).fill("closed");
         lowBound = 0;
         highBound = values.length - 1;
         hintIndex = null;
 
-        addTrace(`ACTION: Paid ${cfg.sortCost} coins to sort all ${values.length} boxes!`, "tag-sort");
-        setFeedback(`Sorted! Now use Binary Search by clicking near the middle index.`, "low");
+        setFeedback("Sorted! Now use Binary Search by clicking the middle box.", "low");
         updateUI();
         renderBoxes(true);
       }
@@ -1835,9 +1350,8 @@
         if (!isSorted || gameOver) return;
         const cfg = getCurrentConfig();
         if (cfg.isCompete) {
-          wallet -= 1;
           competeExtraFees += 1;
-          addTrace("FEE: Paid $1 for Show Middle.", "tag-sort");
+          addTrace("FEE: Paid 1 pt for Show Middle.", "tag-sort");
           updateUI();
         }
         hintIndex = Math.floor((lowBound + highBound) / 2);
@@ -1845,56 +1359,31 @@
         renderBoxes();
       }
 
-      function getBestAverageCoins(cfg) {
-        const avgLinear = cfg.n / 2;
-        const optBinary = Math.ceil(Math.log2(cfg.n));
-        if (cfg.startSorted) {
-          return Math.round((cfg.bounty - optBinary) * 10) / 10;
-        }
-        const linearProfit = cfg.bounty - avgLinear;
-        const sortBinaryProfit = cfg.canSort ? cfg.bounty - (cfg.sortCost + optBinary) : -Infinity;
-        return Math.round(Math.max(linearProfit, sortBinaryProfit) * 10) / 10;
-      }
-
-      function recordHistory(won) {
+      function recordHistory(won, roundPoints, maxPoints, failed) {
         const cfg = getCurrentConfig();
         const avgLinear = Math.round((cfg.n / 2) * 10) / 10;
         const optBinary = Math.ceil(Math.log2(cfg.n));
-        const totalCost = comparisons + sortFeePaid + (cfg.isCompete ? competeExtraFees : 0);
-        const baseNetCoins = currentRoundIsPaid
-          ? (won ? cfg.bounty : 0) - totalCost
-          : 0;
-        const bestAvgCoins = getBestAverageCoins(cfg);
 
-        // Beat-the-odds bonus in Compete Mode (kept separate from baseNetCoins for clean comparison)
-        let competeBonus = 0;
-        if (cfg.isCompete && won && baseNetCoins > bestAvgCoins) {
-          competeBonus = Math.ceil(cfg.n / 2);
-          wallet += competeBonus;
-        }
-
-        // Compare student performance against recommended average algorithm (excluding bonus)
         let perfClass = "row-same";
-        if (!won) {
+        if (failed || !won) {
           perfClass = "row-worse";
-        } else if (baseNetCoins > bestAvgCoins) {
-          perfClass = "row-better";
-        } else if (baseNetCoins < bestAvgCoins) {
-          perfClass = "row-worse";
+        } else if (isSorted) {
+          perfClass = comparisons <= optBinary ? "row-better" : "row-worse";
+        } else {
+          perfClass = comparisons <= avgLinear ? "row-better" : "row-worse";
         }
 
         roundHistory.unshift({
           roundNum: roundHistory.length + 1,
           level: cfg.isCompete ? `Compete (N=${cfg.n})` : `L${cfg.id} (N=${cfg.n})`,
-          strategy: isSorted ? (usedSort ? "Sorted (Paid)" : "Sorted") : "Unsorted",
+          strategy: isSorted ? (usedSort ? "Sorted" : "Pre-sorted") : "Unsorted",
           moves: comparisons,
           avgLinear,
           optBinary,
-          netCoins: baseNetCoins,
-          bestAvgCoins,
-          bonus: competeBonus,
-          walletAfter: wallet,
-          practice: !currentRoundIsPaid,
+          isCompete: !!cfg.isCompete,
+          roundPoints,
+          maxPoints,
+          pointsAfter: points,
           perfClass
         });
         renderHistory();
@@ -1903,91 +1392,86 @@
       function renderHistory() {
         historyCount.textContent = `${roundHistory.length} round${roundHistory.length === 1 ? "" : "s"} played`;
         if (roundHistory.length === 0) {
-          historyBody.innerHTML = `<tr><td colspan="8" style="color:var(--text-muted); padding:0.9rem;">No completed rounds yet. Find a target to log your first result!</td></tr>`;
+          historyBody.innerHTML = `<tr><td colspan="7" style="color:var(--text-muted); padding:0.9rem;">No completed rounds yet. Find a target to log your first result!</td></tr>`;
           return;
         }
-        historyBody.innerHTML = roundHistory
-          .map((r) => {
-            const coinClass = r.practice ? "" : r.netCoins >= 0 ? "pos" : "neg";
-            const coinText = r.practice
-              ? "Practice"
-              : `${r.netCoins >= 0 ? "+" : ""}${r.netCoins}`;
-            const bestText = `${r.bestAvgCoins >= 0 ? "+" : ""}${r.bestAvgCoins}`;
-            const bonusText = r.bonus > 0 ? `<span class="pos">+$${r.bonus}</span>` : `&mdash;`;
-            return `
-              <tr class="${r.perfClass}">
-                <td class="mono" style="font-weight:700;">#${r.roundNum}</td>
-                <td class="left">${r.level}</td>
-                <td>${r.strategy}</td>
-                <td class="mono">${r.moves}</td>
-                <td class="mono">${r.avgLinear} vs. ${r.optBinary}</td>
-                <td><span class="${coinClass}">${coinText}</span> <span style="opacity:0.75;">/ ${bestText}</span></td>
-                <td class="mono">${bonusText}</td>
-                <td class="mono" style="font-weight:700;">${r.walletAfter}</td>
-              </tr>
-            `;
-          })
-          .join("");
+        historyBody.innerHTML = roundHistory.map((r) => {
+          let ptsCell = "&mdash;";
+          let totalCell = "&mdash;";
+          if (r.isCompete) {
+            const cls = r.roundPoints >= 0 ? "pos" : "neg";
+            const sign = r.roundPoints >= 0 ? "+" : "";
+            const maxStr = r.maxPoints !== null ? ` / ${r.maxPoints}` : "";
+            ptsCell = `<span class="${cls}">${sign}${r.roundPoints}</span><span style="opacity:0.75;">${maxStr}</span>`;
+            totalCell = `<strong>${r.pointsAfter}</strong>`;
+          }
+          return `
+            <tr class="${r.perfClass}">
+              <td class="mono" style="font-weight:700;">#${r.roundNum}</td>
+              <td class="left">${r.level}</td>
+              <td>${r.strategy}</td>
+              <td class="mono">${r.moves}</td>
+              <td class="mono">${r.avgLinear} vs. ${r.optBinary}</td>
+              <td class="mono">${ptsCell}</td>
+              <td class="mono">${totalCell}</td>
+            </tr>
+          `;
+        }).join("");
       }
 
-      function showSummaryModal(won) {
+      function showSummaryModal(won, roundPoints, maxPoints, penalized, outOfGuesses) {
         const cfg = getCurrentConfig();
         const extraFees = cfg.isCompete ? competeExtraFees : 0;
         const totalCost = comparisons + sortFeePaid + extraFees;
-        const bestAvgCoins = getBestAverageCoins(cfg);
-        const baseNetCoins = currentRoundIsPaid ? (won ? cfg.bounty : 0) - totalCost : 0;
-        const beatOdds = cfg.isCompete && won && baseNetCoins > bestAvgCoins;
-        const competeBonus = beatOdds ? Math.ceil(cfg.n / 2) : 0;
-        const netCoins = baseNetCoins + competeBonus;
         const avgLinear = Math.round((cfg.n / 2) * 10) / 10;
         const optBinary = Math.ceil(Math.log2(cfg.n));
-
-        // Always include the level's Sort Fee in the Optimal Binary Search bar
-        const optSortFee = cfg.startSorted ? 0 : (cfg.sortCost || 0);
+        const optSortFee = cfg.startSorted ? 0 : cfg.sortCost;
         const optTotalCost = optSortFee + optBinary;
         const maxScale = Math.max(totalCost, avgLinear, optTotalCost, 1);
 
-        // Determine Lucky / Efficient (green) vs Unlucky / Inefficient (pink)
-        const isLuckyOrEfficient = won && (isSorted
-          ? comparisons <= optBinary + 1 && totalCost <= optTotalCost + 1
-          : comparisons <= avgLinear);
-
+        const isEfficient = won && (isSorted ? comparisons <= optBinary : comparisons <= avgLinear);
         modalBox.classList.remove("modal-lucky", "modal-unlucky");
-        modalBox.classList.add(isLuckyOrEfficient ? "modal-lucky" : "modal-unlucky");
+        modalBox.classList.add(isEfficient ? "modal-lucky" : "modal-unlucky");
 
-        if (!won) {
-          modalTitle.textContent = "Unlucky! Out of Guesses";
-        } else if (isSorted) {
-          modalTitle.textContent = isLuckyOrEfficient ? "Efficient! Target Found!" : "Unlucky / Inefficient!";
+        if (penalized) {
+          modalTitle.textContent = "Penalty! Over Guess Limit";
+          modalSub.textContent = `You reached the ${cfg.guessLimit}-guess limit on N = ${cfg.n} without finding ${target}. Penalty: −${cfg.penalty} pts.`;
+        } else if (outOfGuesses) {
+          modalTitle.textContent = "Out of Guesses!";
+          modalSub.textContent = `You used all ${cfg.guessLimit} guesses before finding ${target}. Try always picking the middle box next round!`;
+        } else if (won) {
+          modalTitle.textContent = isEfficient ? (isSorted ? "Efficient! Target Found!" : "Lucky! Target Found!") : "Target Found (Inefficient)";
+          modalSub.textContent = `Found ${target} in ${comparisons} box check${comparisons === 1 ? "" : "s"}${sortFeePaid ? ` + ${sortFeePaid} sort fee` : ""}${extraFees ? ` + ${extraFees} hint/helper fees` : ""}.`;
         } else {
-          modalTitle.textContent = isLuckyOrEfficient ? "Lucky! Target Found!" : "Unlucky! Target Found";
+          modalTitle.textContent = "Round Ended";
+          modalSub.textContent = `Target ${target} was not found.`;
         }
 
-        modalSub.textContent = won
-          ? `Found ${target} in ${comparisons} box check${comparisons === 1 ? "" : "s"}${sortFeePaid ? ` + ${sortFeePaid} sort fee` : ""}.`
-          : `You used all ${cfg.maxGuesses} guesses before finding ${target}. Use 'Show Middle' to practice Binary Search!`;
-
-        const studentFormula = `<span class="fee-grey">${sortFeePaid}</span> + <span class="search-green">${comparisons}</span>`;
-        const optFormula = `<span class="fee-grey">${optSortFee}</span> + <span class="search-green">${optBinary}</span>`;
+        const studentFormula = cfg.isCompete
+          ? `<span class="fee-grey">${sortFeePaid + extraFees}</span> + <span class="search-green">${comparisons}</span>`
+          : `<span class="search-green">${comparisons}</span>`;
+        const optFormula = cfg.isCompete
+          ? `<span class="fee-grey">${optSortFee}</span> + <span class="search-green">${optBinary}</span>`
+          : `<span class="search-green">${optBinary}</span>`;
 
         compareBars.innerHTML = `
           <div class="bar-row">
             <div class="bar-label">
-              <span>Your Total Cost</span>
+              <span>Your Total ${cfg.isCompete ? "Cost" : "Checks"}</span>
               <span class="bar-total-formula">${studentFormula}</span>
             </div>
             <div class="bar-track">
-              <div class="bar-seg-sort" style="width:${(sortFeePaid / maxScale) * 100}%"></div>
+              <div class="bar-seg-sort" style="width:${((cfg.isCompete ? sortFeePaid + extraFees : 0) / maxScale) * 100}%"></div>
               <div class="bar-seg-search" style="width:${(comparisons / maxScale) * 100}%"></div>
             </div>
           </div>
           <div class="bar-row">
             <div class="bar-label">
-              <span>Optimal Binary Search Cost</span>
+              <span>Optimal Binary Search</span>
               <span class="bar-total-formula">${optFormula}</span>
             </div>
             <div class="bar-track">
-              <div class="bar-seg-sort" style="width:${(optSortFee / maxScale) * 100}%"></div>
+              <div class="bar-seg-sort" style="width:${((cfg.isCompete ? optSortFee : 0) / maxScale) * 100}%"></div>
               <div class="bar-seg-search" style="width:${(optBinary / maxScale) * 100}%"></div>
             </div>
           </div>
@@ -2001,94 +1485,79 @@
             </div>
           </div>
           <div class="bar-legend">
-            <span><span class="legend-dot" style="background:var(--sort-grey);"></span>Sort Fee</span>
-            <span><span class="legend-dot" style="background:var(--search-blue);"></span>Search / Boxes</span>
+            ${cfg.isCompete ? `<span><span class="legend-dot" style="background:var(--sort-grey);"></span>Sort / Hint Fees</span>` : ""}
+            <span><span class="legend-dot" style="background:var(--primary);"></span>Box Checks</span>
             <span><span class="legend-dot" style="background:#f59e0b;"></span>Avg. Linear Search</span>
           </div>
         `;
 
-        cumulativeStrip.innerHTML = `
-          <span>This Round: ${currentRoundIsPaid ? `${netCoins >= 0 ? "+" : ""}${netCoins} coins` : "Practice (0 coins)"}${competeBonus > 0 ? ` (includes +$${competeBonus} bonus!)` : ""}</span>
-          <span>Total Wallet: ${wallet} coins</span>
-        `;
-
-        let takeaway = "";
-        if (beatOdds) {
-          takeaway = `&#127881; You beat the odds in Compete Mode (N = ${cfg.n}) and earned a +$${competeBonus} bonus!`;
-        } else if (!won) {
-          takeaway = `With N = ${cfg.n}, Binary Search guarantees finding ANY target in at most ${optBinary} checks. Always open the middle box of the remaining range!`;
-        } else if (cfg.id === 1) {
-          takeaway = comparisons <= avgLinear
-            ? `Lucky! You beat or matched the average Linear Search cost (${avgLinear} checks) on unsorted data.`
-            : `Unlucky! Linear Search averages ${avgLinear} checks on ${cfg.n} boxes, and sometimes you have to check almost all of them.`;
-        } else if (cfg.id === 2) {
-          takeaway = comparisons <= optBinary
-            ? `Spot on! You matched the optimal Binary Search (${optBinary} checks) on sorted data.`
-            : `Good practice! With N = ${cfg.n} sorted boxes, Binary Search always takes at most ${optBinary} checks. Try using 'Show Middle' next time.`;
-        } else if (isSorted) {
-          const linearAvgCost = avgLinear;
-          const sortedAvgCost = optSortFee + optBinary;
-          if (sortedAvgCost < linearAvgCost) {
-            takeaway = `Smart move sorting! For N = ${cfg.n}, sorting + Binary Search (${optSortFee} + ${optBinary} = ${sortedAvgCost}) beats average Linear Search (${linearAvgCost}).`;
-          } else {
-            takeaway = `Interesting! For N = ${cfg.n}, sorting (${optSortFee}) + Binary Search (${optBinary}) costs about the same or more than average Linear Search (${linearAvgCost}).`;
-          }
+        if (cfg.isCompete) {
+          cumulativeStrip.classList.add("visible");
+          const sign = roundPoints >= 0 ? "+" : "";
+          const maxHtml = cfg.binaryBest
+            ? `<span>Target Score (no hints): ${maxPoints} pts</span>`
+            : "";
+          cumulativeStrip.innerHTML = `
+            <span>This Round: ${sign}${roundPoints} pts</span>
+            ${maxHtml}
+            <span>Total Points: ${points}</span>
+          `;
         } else {
-          const linearAvgCost = avgLinear;
-          const sortedAvgCost = optSortFee + optBinary;
-          if (comparisons <= avgLinear && sortedAvgCost < linearAvgCost) {
-            takeaway = `You got lucky without sorting! Usually for N = ${cfg.n}, paying ${optSortFee} to sort + Binary Search (${optBinary}) beats Linear Search (${linearAvgCost}).`;
-          } else if (sortedAvgCost < linearAvgCost) {
-            takeaway = `You should have sorted! For N = ${cfg.n}, paying ${optSortFee} to sort + Binary Search (${optBinary}) is cheaper than average Linear Search (${linearAvgCost}).`;
-          } else {
-            takeaway = `Good call not sorting for small N = ${cfg.n}! The sort fee (${optSortFee}) makes sorting expensive compared to average Linear Search (${linearAvgCost}).`;
-          }
+          cumulativeStrip.classList.remove("visible");
         }
 
-        modalTakeaway.innerHTML = takeaway;
-        btnModalNext.style.display = currentLevelIdx < LEVELS.length - 1 ? "inline-flex" : "none";
+        let takeaway = "";
+        if (penalized || outOfGuesses) {
+          takeaway = `With N = ${cfg.n}, Binary Search guarantees finding any target in at most ${optBinary} checks — but only if you keep picking the exact middle box!`;
+        } else if (cfg.id === 1) {
+          takeaway = `Linear Search averages ${avgLinear} checks on ${cfg.n} unsorted boxes, and in the worst case checks every single box.`;
+        } else if (cfg.id === 2) {
+          takeaway = comparisons <= optBinary
+            ? `Spot on! You matched optimal Binary Search (${optBinary} checks) on sorted data.`
+            : `With N = ${cfg.n} sorted boxes, Binary Search always takes at most ${optBinary} checks. Try using 'Show Middle' to practice halving the range.`;
+        } else if (isSorted) {
+          takeaway = `With N = ${cfg.n}, Binary Search finds any target in at most ${optBinary} checks — compared to ${avgLinear} checks on average for Linear Search.`;
+        } else {
+          takeaway = cfg.isCompete && cfg.binaryBest
+            ? `For N = ${cfg.n}, paying to sort + Binary Search (${optSortFee} + ${optBinary} = ${optTotalCost}) beats average Linear Search (${avgLinear}).`
+            : `For small N = ${cfg.n}, Linear Search (${avgLinear} avg.) is competitive because sorting takes extra effort.`;
+        }
+
+        modalTakeaway.textContent = takeaway;
+        btnModalNextLevel.style.display = currentLevelIdx < LEVELS.length - 1 ? "inline-flex" : "none";
         modalBackdrop.classList.add("open");
       }
 
-      function closeModal() {
-        modalBackdrop.classList.remove("open");
-      }
+      function closeModal() { modalBackdrop.classList.remove("open"); }
 
       // Event Listeners
       btnSort.addEventListener("click", handleSort);
       btnHint.addEventListener("click", handleHint);
       btnNewRound.addEventListener("click", startRound);
-      btnJumpHistory.addEventListener("click", () => {
-        historySection.scrollIntoView({ behavior: "smooth" });
+      btnJumpHistory.addEventListener("click", () => historySection.scrollIntoView({ behavior: "smooth" }));
+      btnResetHistory.addEventListener("click", () => {
+        roundHistory.length = 0;
+        renderHistory();
       });
+
       toggleAutoElim.addEventListener("change", () => {
         const cfg = getCurrentConfig();
         if (cfg.isCompete && toggleAutoElim.checked && !competeAutoElimCharged) {
           competeAutoElimCharged = true;
-          wallet -= 5;
           competeExtraFees += 5;
-          addTrace("FEE: Paid $5 for Auto-eliminate (this game).", "tag-sort");
+          addTrace("FEE: Paid 5 pts for Auto-eliminate (this round).", "tag-sort");
           updateUI();
         }
         renderBoxes();
       });
 
-      exploreInput.addEventListener("input", () => {
-        const validN = validateExploreInput();
-        if (validN !== null && !gameOver) {
-          const fee = Math.max(1, Math.round(validN * 0.24));
-          btnSort.textContent = isSorted ? "Already Sorted" : `Sort Boxes (Cost: ${fee} coins)`;
-        }
-      });
+      exploreInput.addEventListener("input", validateExploreInput);
       btnExploreGenerate.addEventListener("click", startRound);
 
-      btnCompeteCancel.addEventListener("click", () => {
-        competeModalBackdrop.classList.remove("open");
-      });
+      btnCompeteCancel.addEventListener("click", () => competeModalBackdrop.classList.remove("open"));
       btnCompeteConfirm.addEventListener("click", () => {
         competeModalBackdrop.classList.remove("open");
-        roundHistory.length = 0;
-        renderHistory();
+        points = 0;
         currentLevelIdx = LEVELS.findIndex((l) => l.isCompete);
         renderTabs();
         startRound();
@@ -2100,8 +1569,8 @@
         traceArrow.innerHTML = open ? "Hide &#9650;" : "Show &#9660;";
       });
 
-      btnModalReplay.addEventListener("click", startRound);
-      btnModalNext.addEventListener("click", () => {
+      btnModalNextRound.addEventListener("click", startRound);
+      btnModalNextLevel.addEventListener("click", () => {
         if (currentLevelIdx < LEVELS.length - 1) {
           const nextIdx = currentLevelIdx + 1;
           if (LEVELS[nextIdx].isCompete) {
@@ -2115,13 +1584,8 @@
         }
       });
       btnModalClose.addEventListener("click", closeModal);
-
-      modalBackdrop.addEventListener("click", (e) => {
-        if (e.target === modalBackdrop) closeModal();
-      });
-      competeModalBackdrop.addEventListener("click", (e) => {
-        if (e.target === competeModalBackdrop) competeModalBackdrop.classList.remove("open");
-      });
+      modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(); });
+      competeModalBackdrop.addEventListener("click", (e) => { if (e.target === competeModalBackdrop) competeModalBackdrop.classList.remove("open"); });
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           closeModal();
