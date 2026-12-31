@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Searching Algorithms Comparison</title>
+  <style>
+    :root {
+      /* Colour-blind-safe palette */
+      --linear-bg: #FFF4E5;
+      --linear-fg: #9A4D00;
+      --binary-bg: #EAF2FF;
+      --binary-fg: #0F4C9A;
+      --hashing-bg: #F3EDFF;
+      --hashing-fg: #55218A;
+
+      /* Neutral UI & feedback tokens */
+      --setup-grey: #94a3b8;
+      --ok-bg: #ECFDF5;
+      --ok-fg: #065F46;
+      --ok-bd: #6EE7B7;
+      --err-bg: #FFE4E6;
+      --err-fg: #9F1239;
+      --err-bd: #FDA4AF;
+
+      --surface: #ffffff;
+      --canvas: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--canvas);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    .hidden { display: none !important; }
+
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 1.6rem;
+    }
+
+    header p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Shared Top Control Bar */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 40px;
+      padding: 8px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      background-color: var(--surface);
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field select {
+      cursor: pointer;
+      padding-right: 28px;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--binary-fg);
+      box-shadow: 0 0 0 3px rgba(15, 76, 154, 0.14);
+    }
+
+    .range-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .range-row input {
+      width: 88px;
+      padding: 6px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn:hover { filter: brightness(0.96); }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--binary-fg);
+      border-color: var(--binary-fg);
+      color: #ffffff;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border: none;
+      background: transparent;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+    }
+
+    .tab-btn.active {
+      color: var(--binary-fg);
+      border-bottom-color: var(--binary-fg);
+    }
+
+    /* Algorithm Colour Themes */
+    .algo-linear  { background: var(--linear-bg);  color: var(--linear-fg);  border-color: var(--linear-fg); }
+    .algo-binary  { background: var(--binary-bg);  color: var(--binary-fg);  border-color: var(--binary-fg); }
+    .algo-hashing { background: var(--hashing-bg); color: var(--hashing-fg); border-color: var(--hashing-fg); }
+
+    /* Consistent High-Contrast Winner Badge */
+    .winner-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    /* Prediction Flow (Tab 1) */
+    .predict-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .predict-btn {
+      flex: 1 1 160px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 2px solid;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1.5px solid;
+      font-size: 0.95rem;
+    }
+
+    .feedback-ok  { background: var(--ok-bg);  color: var(--ok-fg);  border-color: var(--ok-bd); }
+    .feedback-err { background: var(--err-bg); color: var(--err-fg); border-color: var(--err-bd); }
+
+    .inline-warn {
+      margin-top: 8px;
+      color: var(--err-fg);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* Result Equation Cards & Stacked Cost Bars */
+    .results-stack {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .result-card,
+    .race-lane {
+      border: 1.5px solid;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .result-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .equation {
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+
+    .equation strong.total {
+      font-size: 1.35rem;
+      margin-left: 4px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 22px;
+      background: #f1f5f9;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid #cbd5e1;
+    }
+
+    .bar-setup {
+      background: var(--setup-grey);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .bar-search {
+      height: 100%;
+      min-width: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 10px 0 12px;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      vertical-align: -2px;
+      margin-right: 4px;
+    }
+
+    .memory-note {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 8px 12px;
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+
+    /* Live Race (Tab 2) */
+    .race-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 12px;
+    }
+
+    .race-lane { margin-bottom: 10px; }
+
+    .race-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.88rem;
+      margin-top: 6px;
+    }
+
+    /* Formatted Student Chip Preview */
+    .name-preview {
+      margin-top: 8px;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .name-preview-title {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .student-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .student-chip {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .student-chip:hover {
+      background: var(--binary-bg);
+      border-color: var(--binary-fg);
+      color: var(--binary-fg);
+    }
+
+    .student-chip.selected {
+      background: var(--binary-fg);
+      border-color: var(--binary-fg);
+      color: #ffffff;
+    }
+
+    .chip-index {
+      opacity: 0.65;
+      font-weight: 500;
+      margin-right: 3px;
+    }
+
+    /* Discovery Challenges Cards */
+    .challenges-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 22px 0 10px;
+    }
+
+    .instruction-banner {
+      background: var(--binary-bg);
+      color: var(--binary-fg);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .challenges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .challenge-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .challenge-card.done {
+      border-color: var(--ok-bd);
+      background: var(--ok-bg);
+    }
+
+    .challenge-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .challenge-head h3 {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .status-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    .challenge-card.done .status-pill {
+      background: #d1fae5;
+      color: var(--ok-fg);
+    }
+
+    .challenge-prompt {
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    .challenge-feedback {
+      font-size: 0.83rem;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+    }
+
+    .challenge-feedback.ok  { color: var(--ok-fg); border-color: var(--ok-bd); }
+    .challenge-feedback.err { color: var(--err-fg); border-color: var(--err-bd); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Searching Algorithms Comparison</h1>
+      <p>Compare Linear Search, Binary Search, and Hashing by setup cost and search cost.</p>
+    </header>
+
+    <!-- Shared Controls -->
+    <section class="panel" aria-label="Shared controls">
+      <div class="controls-grid">
+        <div class="field">
+          <label for="inputN">Dataset Size (n)</label>
+          <input id="inputN" type="number" min="1" max="10000000" placeholder="e.g. 100" />
+        </div>
+        <div class="field">
+          <label for="inputQ">Number of Searches (q)</label>
+          <input id="inputQ" type="number" min="1" max="1000000" placeholder="e.g. 1" />
+        </div>
+        <div class="field">
+          <label for="selectMode">Race Mode</label>
+          <select id="selectMode">
+            <option value="2way">Linear vs Binary</option>
+            <option value="3way">Linear vs Binary vs Hashing</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="selectType">What kind of search?</label>
+          <select id="selectType">
+            <option value="unsorted">Unsorted Data</option>
+            <option value="sorted">Sorted Data</option>
+            <option value="range">Range</option>
+          </select>
+        </div>
+        <div>
+          <button id="btnReset" class="btn" type="button" style="width:100%;">Reset</button>
+        </div>
+      </div>
+
+      <div id="rangeInputs" class="range-row hidden">
+        <strong>Attendance Range:</strong>
+        <label for="rangeMin">Min %</label>
+        <input id="rangeMin" type="number" min="0" max="100" value="70" />
+        <label for="rangeMax">Max %</label>
+        <input id="rangeMax" type="number" min="0" max="100" value="90" />
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="tabs" role="tablist">
+      <button id="tabBtnExp" class="tab-btn active" role="tab" type="button">1. Experiment (Cost Calculator)</button>
+      <button id="tabBtnRace" class="tab-btn" role="tab" type="button">2. Live Race &amp; Challenges</button>
+    </nav>
+
+    <!-- TAB 1: EXPERIMENT -->
+    <section id="tabExp" class="panel" role="tabpanel">
+      <h2 style="margin:0 0 6px; font-size:1.15rem;">Make Your Prediction!</h2>
+      <p style="margin:0; font-size:0.92rem; color:var(--muted);">
+        Based on your settings above, which algorithm will have the <strong>lowest total cost</strong> (Setup + Searches)?
+      </p>
+
+      <div id="predictButtons" class="predict-actions"></div>
+      <div id="predictWarn" class="inline-warn hidden"></div>
+      <div id="predictFeedback" class="feedback-box hidden"></div>
+
+      <div id="expResults" class="hidden">
+        <div class="legend">
+          <span><span class="swatch" style="background:var(--setup-grey);"></span>Setup Cost</span>
+          <span><span class="swatch" style="background:var(--linear-fg);"></span>Linear Checks</span>
+          <span><span class="swatch" style="background:var(--binary-fg);"></span>Binary Checks</span>
+          <span id="expLegendHash"><span class="swatch" style="background:var(--hashing-fg);"></span>Hashing Checks</span>
+          <span><em>Shorter total bar = cheaper overall</em></span>
+        </div>
+        <div id="expCards" class="results-stack"></div>
+        <div class="memory-note">
+          <strong>Memory note:</strong> Hashing uses extra memory (empty table slots) to keep lookups near-instant. On a standard mid-range computer this is rarely a problem at school dataset sizes, though it is part of the real-world trade-off.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE RACE & CHALLENGES -->
+    <section id="tabRace" class="hidden" role="tabpanel">
+      <div class="panel">
+        <div class="race-controls">
+          <div class="field">
+            <label for="selectTargetMode">Target Mode</label>
+            <select id="selectTargetMode">
+              <option value="average">Average Case (Fair Comparison)</option>
+              <option value="worst">Worst Case / Not Found</option>
+              <option value="custom">Custom Target (Name or #)</option>
+            </select>
+          </div>
+          <div id="customTargetField" class="field hidden">
+            <label id="customTargetLabel" for="inputTarget">Custom Target</label>
+            <input id="inputTarget" type="text" placeholder="e.g. Wiremu or Māia" />
+          </div>
+          <div>
+            <button id="btnRunRace" class="btn btn-primary" type="button" style="width:100%;">Run Live Race</button>
+          </div>
+        </div>
+
+        <div id="namePreview" class="name-preview hidden"></div>
+        <div id="raceWarn" class="inline-warn hidden"></div>
+
+        <div id="raceOutput" class="hidden">
+          <div class="legend">
+            <span><span class="swatch" style="background:var(--setup-grey);"></span>Setup Cost</span>
+            <span><span class="swatch" style="background:var(--linear-fg);"></span>Linear Checks</span>
+            <span><span class="swatch" style="background:var(--binary-fg);"></span>Binary Checks</span>
+            <span id="raceLegendHash"><span class="swatch" style="background:var(--hashing-fg);"></span>Hashing Checks</span>
+            <span><em>Shorter total bar = faster &amp; cheaper</em></span>
+          </div>
+          <div id="raceLanes"></div>
+        </div>
+      </div>
+
+      <!-- Discovery Challenges -->
+      <div class="challenges-header">
+        <h2 style="margin:0; font-size:1.2rem;">Discovery Challenges</h2>
+        <strong id="challengeProgress">0 / 10 Completed</strong>
+      </div>
+      <div class="instruction-banner">
+        Complete each challenge using the <strong>Live Race</strong> above. Once you have the right settings and run the race, click <strong>Check Answer</strong> to verify.
+      </div>
+      <div id="challengesGrid" class="challenges-grid"></div>
+    </section>
+  </div>
+
+  <script>
+    // Deterministic 23 NZ high school student names
+    const NZ_NAMES = [
+      "Wiremu", "Tama", "Aroha", "Kiri", "Māia", "Nikau", "Moana", "Rawiri",
+      "Anahera", "Hemi", "Charlotte", "Liam", "Noah", "Oliver", "Isla",
+      "Amelia", "Jack", "Olivia", "Lucas", "Mia", "Leo", "Ruby", "Sophie"
+    ];
+    const NZ_NAMES_SORTED = [...NZ_NAMES].sort((a, b) => a.localeCompare(b));
+    const FIRST_UNSORTED = NZ_NAMES[0];
+    const MIDDLE_STUDENT = NZ_NAMES_SORTED[Math.floor(NZ_NAMES_SORTED.length / 2)];
+
+    // Weighted NZ high school attendance bands (approximate %)
+    function sampleAttendance(seed) {
+      const r = ((seed * 9301 + 49297) % 233280) / 233280 * 100;
+      if (r < 4.0)  return 100;
+      if (r < 27.0) return 95 + (seed % 5);
+      if (r < 47.7) return 90 + (seed % 5);
+      if (r < 64.2) return 85 + (seed % 5);
+      if (r < 76.2) return 80 + (seed % 5);
+      if (r < 88.1) return 70 + (seed % 10);
+      if (r < 95.6) return 50 + (seed % 20);
+      return 30 + (seed % 20);
+    }
+
+    // Single Source of Truth
+    const state = {
+      n: null,
+      q: null,
+      mode: "2way",
+      searchType: "unsorted",
+      rangeMin: 70,
+      rangeMax: 90,
+      targetMode: "average",
+      customTarget: "",
+      prediction: null,
+      lastRace: null,
+      completed: new Set()
+    };
+
+    // Data-driven Discovery Challenges (10 total)
+    const CHALLENGES = [
+      {
+        id: 1,
+        title: "Challenge 1: One-Off Lookup",
+        prompt: "Compare Binary and Linear search where there are <strong>100 unsorted items</strong> and <strong>one search</strong> is required.",
+        verify: (s, r) => {
+          if (s.mode !== "2way") return "Switch Race Mode to Linear vs Binary.";
+          if (s.searchType !== "unsorted") return "Set What kind of search? to Unsorted Data.";
+          if (s.targetMode !== "average") return "Set Target Mode to Average Case.";
+          if (s.n !== 100 || s.q !== 1) return "Set Dataset Size (n) to 100 and Searches (q) to 1.";
+          if (!r || r.winner !== "linear") return "Run the Live Race to confirm the winner.";
+          return true;
+        },
+        successMsg: "Correct! Linear Search wins here because Binary Search's sorting cost (~664) is far bigger than scanning ~50 items once."
+      },
+      {
+        id: 2,
+        title: "Challenge 2: Repeated Searches",
+        prompt: "Compare all three algorithms on <strong>10,000 unsorted items</strong> with <strong>50 searches</strong>.",
+        verify: (s, r) => {
+          if (s.mode !== "3way") return "Switch Race Mode to Linear vs Binary vs Hashing.";
+          if (s.searchType !== "unsorted") return "Set What kind of search? to Unsorted Data.";
+          if (s.targetMode !== "average") return "Set Target Mode to Average Case.";
+          if (s.n !== 10000 || s.q !== 50) return "Set n = 10000 and q = 50.";
+          if (!r || r.winner !== "hashing") return "Run the Live Race to confirm the winner.";
+          return true;
+        },
+        successMsg: "Correct! With 50 lookups on 10,000 items, Hashing pays off its setup cost and wins easily with ~1 check per lookup."
+      },
+      {
+        id: 3,
+        title: "Challenge 3: Attendance Range",
+        prompt: "Find students with attendance between <strong>70% and 90%</strong> across <strong>5,000 students</strong> with <strong>50 searches</strong> (compare all three).",
+        verify: (s, r) => {
+          if (s.mode !== "3way") return "Switch Race Mode to Linear vs Binary vs Hashing.";
+          if (s.searchType !== "range") return "Set What kind of search? to Range.";
+          if (s.targetMode !== "average") return "Set Target Mode to Average Case.";
+          if (s.n !== 5000 || s.q !== 50) return "Set n = 5000 and q = 50.";
+          if (!r || r.winner !== "binary") return "Run the Live Race to confirm the winner.";
+          return true;
+        },
+        successMsg: "Correct! At 50 range searches on 5,000 students, Binary Search (~62,089 total) beats both Linear Search (125,000) and Hashing (255,000)."
+      },
+      {
+        id: 4,
+        title: "Challenge 4: Already Sorted Roll",
+        prompt: "Compare Binary and Linear search on <strong>1,000 sorted items</strong> for <strong>1 search</strong>.",
+        verify: (s, r) => {
+          if (s.mode !== "2way") return "Switch Race Mode to Linear vs Binary.";
+          if (s.searchType !== "sorted") return "Set What kind of search? to Sorted Data.";
+          if (s.targetMode !== "average") return "Set Target Mode to Average Case.";
+          if (s.n !== 1000 || s.q !== 1) return "Set n = 1000 and q = 1.";
+          if (!r || r.winner !== "binary") return "Run the Live Race to confirm the winner.";
+          return true;
+        },
+        successMsg: "Correct! When the data is already sorted, Binary Search has 0 setup cost and beats Linear Search on the very first lookup."
+      },
+      {
+        id: 5,
+        title: "Challenge 5: Worst Case / Missing",
+        prompt: "Test the <strong>Worst Case / Not Found</strong> scenario comparing Linear and Binary search on <strong>1,000 sorted items</strong> with <strong>1 search</strong>.",
+        verify: (s, r) => {
+          if (s.mode !== "2way") return "Switch Race Mode to Linear vs Binary.";
+          if (s.searchType !== "sorted") return "Set What kind of search? to Sorted Data.";
+          if (s.targetMode !== "worst") return "Set Target Mode to Worst Case / Not Found.";
+          if (s.n !== 1000 || s.q !== 1) return "Set n = 1000 and q = 1.";
+          if (!r || r.winner !== "binary") return "Run the Live Race to confirm the winner.";
+          return true;
+        },
+        successMsg: "Correct! In the worst case, Linear Search checks all 1,000 items while Binary Search checks only 10."
+      },
+      {
+        id: 6,
+        title: "Challenge 6: When 1,000,000 Isn't Enough",
+        prompt: "Compare Binary and Linear search on <strong>1,000,000 unsorted items</strong> when you only need <strong>2 searches</strong>.",
+        verify: (s, r) => {
+          if (s.mode !== "2way") return "Switch Race Mode to Linear vs Binary.";
+          if (s.searchType !== "unsorted") return "Set What kind of search? to Unsorted Data.";
+          if (s.targetMode !== "average") return "Set Target Mode to Average Case.";
+          if (s.n !== 1000000 || s.q !== 2) return "Set n = 1000000 and q = 2.";
+          if (!r || r.winner !== "linear") return "Run the Live Race to confirm the winner.";
+          return true;
+        },
+        successMsg: "Correct! Sorting 1,000,000 items takes ~20 million steps, so Linear Search still wins for just 2 searches."
+      },
+      {
+        id: 7,
+        title: "Challenge 7: Lucky First Student (Custom)",
+        prompt: "Use <strong>Custom Target</strong> with <strong>23 unsorted students</strong> (Linear vs Binary, 1 search) and search for the <strong>very first student</strong> in the unsorted list.",
+        verify: (s, r) => {
+          if (s.mode !== "2way") return "Switch Race Mode to Linear vs Binary.";
+          if (s.searchType !== "unsorted") return "Set What kind of search? to Unsorted Data.";
+          if (s.targetMode !== "custom") return "Set Target Mode to Custom Target.";
+          if (s.n !== 23 || s.q !== 1) return "Set n = 23 and q = 1.";
+          if (s.customTarget.trim().toLowerCase() !== FIRST_UNSORTED.toLowerCase()) {
+            return `Select or enter "${FIRST_UNSORTED}" (the first student in the unsorted list).`;
+          }
+          if (!r || r.winner !== "linear") return "Run the Live Race to confirm the winner.";
+          return true;
+        },
+        successMsg: `Correct! ${FIRST_UNSORTED} is the very first student, so Linear Search finds them in just 1 check with 0 setup cost.`
+      },
+      {
+        id: 8,
+        title: "Challenge 8: Exact Middle Student (Custom)",
+        prompt: `Use <strong>Custom Target</strong> with <strong>23 sorted students</strong> (Linear vs Binary, 1 search) and search for <strong>${MIDDLE_STUDENT}</strong> (the exact middle student).`,
+        verify: (s, r) => {
+          if (s.mode !== "2way") return "Switch Race Mode to Linear vs Binary.";
+          if (s.searchType !== "sorted") return "Set What kind of search? to Sorted Data.";
+          if (s.targetMode !== "custom") return "Set Target Mode to Custom Target.";
+          if (s.n !== 23 || s.q !== 1) return "Set n = 23 and q = 1.";
+          if (s.customTarget.trim().toLowerCase() !== MIDDLE_STUDENT.toLowerCase()) {
+            return `Select or enter "${MIDDLE_STUDENT}" as the Custom Target.`;
+          }
+          if (!r || r.winner !== "binary") return "Run the Live Race to confirm the winner.";
+          return true;
+        },
+        successMsg: `Correct! Because ${MIDDLE_STUDENT} is the exact middle of the sorted list, Binary Search finds them on check #1.`
+      },
+      {
+        id: 9,
+        title: "Challenge 9: Small Unsorted Job",
+        prompt: "Compare all three algorithms on <strong>500 unsorted items</strong> when you only need to run <strong>2 searches</strong>.",
+        verify: (s, r) => {
+          if (s.mode !== "3way") return "Switch Race Mode to Linear vs Binary vs Hashing.";
+          if (s.searchType !== "unsorted") return "Set What kind of search? to Unsorted Data.";
+          if (s.targetMode !== "average") return "Set Target Mode to Average Case.";
+          if (s.n !== 500 || s.q !== 2) return "Set Dataset Size (n) to 500 and Searches (q) to 2.";
+          if (!r || r.winner !== "linear") return "Run the Live Race to confirm the winner.";
+          return true;
+        },
+        successMsg: "Spot on! With only 2 searches on 500 unsorted items, Linear Search wins (0 setup + ~500 checks = ~500 total), just edging out Hashing (~502 total)."
+      },
+      {
+        id: 10,
+        title: "Challenge 10: A Few More Searches",
+        prompt: "Compare all three algorithms on <strong>500 unsorted items</strong> when you need to run <strong>5 searches</strong>.",
+        verify: (s, r) => {
+          if (s.mode !== "3way") return "Switch Race Mode to Linear vs Binary vs Hashing.";
+          if (s.searchType !== "unsorted") return "Set What kind of search? to Unsorted Data.";
+          if (s.targetMode !== "average") return "Set Target Mode to Average Case.";
+          if (s.n !== 500 || s.q !== 5) return "Set Dataset Size (n) to 500 and Searches (q) to 5.";
+          if (!r || r.winner !== "hashing") return "Run the Live Race to confirm the winner.";
+          return true;
+        },
+        successMsg: "Nice work! By just 5 searches on 500 unsorted items, Hashing pays off its setup cost (~505 total) and beats both Linear Search (~1,250 total) and Binary Search (~4,528 total)."
+      }
+    ];
+
+    // Cost Model
+    function calculateCosts(n, q, mode, searchType, targetMode = "average", customTarget = "") {
+      const logN = Math.max(1, Math.log2(n));
+
+      const linSetup = 0;
+      const binSetup = searchType === "sorted" ? 0 : Math.round(n * logN);
+      const hashSetup = n;
+
+      let linPerQ = Math.max(1, n / 2);
+      let binPerQ = Math.max(1, Math.ceil(logN));
+      let hashPerQ = searchType === "range" ? n : 1;
+
+      if (targetMode === "worst") {
+        linPerQ = n;
+        binPerQ = Math.max(1, Math.ceil(logN));
+        hashPerQ = searchType === "range" ? n : 2;
+      } else if (targetMode === "custom" && customTarget.trim() !== "") {
+        const list = searchType === "sorted" ? NZ_NAMES_SORTED : NZ_NAMES;
+        if (n < 25) {
+          const idx = list.slice(0, n).findIndex(name => name.toLowerCase() === customTarget.trim().toLowerCase());
+          if (idx === -1) {
+            linPerQ = n;
+            binPerQ = Math.max(1, Math.ceil(logN));
+            hashPerQ = searchType === "range" ? n : 1;
+          } else {
+            linPerQ = idx + 1;
+            const sortedIdx = NZ_NAMES_SORTED.slice(0, n).findIndex(name => name.toLowerCase() === customTarget.trim().toLowerCase());
+            let lo = 0, hi = n - 1, steps = 0;
+            while (lo <= hi) {
+              steps++;
+              const mid = Math.floor((lo + hi) / 2);
+              if (mid === sortedIdx) break;
+              if (mid < sortedIdx) lo = mid + 1; else hi = mid - 1;
+            }
+            binPerQ = steps;
+            hashPerQ = searchType === "range" ? n : 1;
+          }
+        } else {
+          const num = parseInt(customTarget, 10);
+          if (isNaN(num) || num < 1 || num > n) {
+            linPerQ = n;
+            binPerQ = Math.max(1, Math.ceil(logN));
+          } else {
+            linPerQ = num;
+            binPerQ = Math.max(1, Math.ceil(logN / 2));
+          }
+        }
+      }
+
+      const items = [
+        { key: "linear", label: "→ Linear Search", setup: linSetup, perQ: linPerQ, searchTotal: Math.round(linPerQ * q), total: Math.round(linSetup + linPerQ * q), color: "var(--linear-fg)", cls: "algo-linear" },
+        { key: "binary", label: "÷ Binary Search", setup: binSetup, perQ: binPerQ, searchTotal: Math.round(binPerQ * q), total: Math.round(binSetup + binPerQ * q), color: "var(--binary-fg)", cls: "algo-binary" }
+      ];
+
+      if (mode === "3way") {
+        items.push({
+          key: "hashing", label: "# Hashing", setup: hashSetup, perQ: hashPerQ, searchTotal: Math.round(hashPerQ * q), total: Math.round(hashSetup + hashPerQ * q), color: "var(--hashing-fg)", cls: "algo-hashing"
+        });
+      }
+
+      let winner = items[0];
+      for (const it of items) {
+        if (it.total < winner.total) winner = it;
+      }
+
+      const maxTotal = Math.max(...items.map(i => i.total), 1);
+      return { items, winner: winner.key, winnerLabel: winner.label, maxTotal };
+    }
+
+    const fmt = num => Number(num).toLocaleString("en-NZ");
+    const $ = id => document.getElementById(id);
+
+    function padStudentNumber(raw, n) {
+      const digits = raw.replace(/\D/g, "");
+      return digits ? digits.padStart(String(n).length, "0") : raw.trim();
+    }
+
+    function syncInputsToState() {
+      const nVal = parseInt($("inputN").value, 10);
+      const qVal = parseInt($("inputQ").value, 10);
+      state.n = Number.isFinite(nVal) && nVal > 0 ? nVal : null;
+      state.q = Number.isFinite(qVal) && qVal > 0 ? qVal : null;
+      state.mode = $("selectMode").value;
+      state.searchType = $("selectType").value;
+      state.rangeMin = parseInt($("rangeMin").value, 10) || 0;
+      state.rangeMax = parseInt($("rangeMax").value, 10) || 100;
+      state.targetMode = $("selectTargetMode").value;
+      state.customTarget = $("inputTarget").value;
+    }
+
+    function resetPrediction() {
+      state.prediction = null;
+      $("predictFeedback").classList.add("hidden");
+      $("expResults").classList.add("hidden");
+      $("predictWarn").classList.add("hidden");
+    }
+
+    function renderPredictButtons() {
+      const algos = [
+        { key: "linear", label: "→ Linear Search", cls: "algo-linear" },
+        { key: "binary", label: "÷ Binary Search", cls: "algo-binary" }
+      ];
+      if (state.mode === "3way") {
+        algos.push({ key: "hashing", label: "# Hashing", cls: "algo-hashing" });
+      }
+      $("predictButtons").innerHTML = algos.map(a =>
+        `<button class="predict-btn ${a.cls}" type="button" data-pick="${a.key}">${a.label}</button>`
+      ).join("");
+      $("predictButtons").querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => handlePrediction(btn.dataset.pick));
+      });
+    }
+
+    function handlePrediction(pick) {
+      syncInputsToState();
+      if (!state.n || !state.q) {
+        $("predictWarn").textContent = "Please enter both a Dataset Size (n) and Number of Searches (q) first.";
+        $("predictWarn").classList.remove("hidden");
+        return;
+      }
+      $("predictWarn").classList.add("hidden");
+      state.prediction = pick;
+
+      const calc = calculateCosts(state.n, state.q, state.mode, state.searchType, "average");
+      const fb = $("predictFeedback");
+      const isCorrect = pick === calc.winner;
+
+      fb.className = "feedback-box " + (isCorrect ? "feedback-ok" : "feedback-err");
+      const why = calc.winner === "linear"
+        ? "Linear Search has zero setup cost, so it wins when searches are low."
+        : calc.winner === "binary" && state.searchType === "range"
+          ? "Hashing scrambles data and cannot do range searches efficiently, so Binary Search wins."
+          : calc.winner === "binary"
+            ? "Because the data is already sorted, Binary Search has zero setup cost and beats Linear immediately."
+            : "Hashing pays off its setup cost quickly with repeated exact lookups.";
+
+      fb.innerHTML = isCorrect
+        ? `<strong>Correct!</strong> ${calc.winnerLabel} has the lowest total cost. ${why}`
+        : `<strong>Not quite.</strong> You picked <strong>${pick.charAt(0).toUpperCase() + pick.slice(1)}</strong>, but <strong>${calc.winnerLabel}</strong> wins here. ${why}`;
+      fb.classList.remove("hidden");
+
+      $("expLegendHash").classList.toggle("hidden", state.mode !== "3way");
+      $("expCards").innerHTML = calc.items.map(it => {
+        const setupPct = (it.setup / calc.maxTotal) * 100;
+        const searchPct = (it.searchTotal / calc.maxTotal) * 100;
+        const isWin = it.key === calc.winner;
+        return `
+          <div class="result-card ${it.cls}">
+            <div class="result-card-head">
+              <strong>${it.label} (Setup + Average Search Cost)</strong>
+              ${isWin ? '<span class="winner-badge">★ Winner</span>' : ""}
+            </div>
+            <div class="equation">
+              ~${fmt(it.setup)} + ${fmt(it.searchTotal)} = <strong class="total">${fmt(it.total)}</strong>
+            </div>
+            <div class="bar-track" aria-label="${it.label} cost bar">
+              <div class="bar-setup" style="width:${setupPct}%"></div>
+              ${it.searchTotal > 0 ? `<div class="bar-search" style="width:${searchPct}%; background:${it.color};"></div>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+      $("expResults").classList.remove("hidden");
+    }
+
+    function updateNamePreview() {
+      const box = $("namePreview");
+      if (!state.n || state.targetMode !== "custom") {
+        box.classList.add("hidden");
+        return;
+      }
+      if (state.n < 25) {
+        const list = (state.searchType === "sorted" ? NZ_NAMES_SORTED : NZ_NAMES).slice(0, state.n);
+        const label = state.searchType === "sorted" ? "Sorted students" : "Unsorted students";
+        const current = state.customTarget.trim().toLowerCase();
+        box.innerHTML = `
+          <div class="name-preview-title">${label} (${state.n}) — click a student to select:</div>
+          <div class="student-chips">
+            ${list.map((name, i) => {
+              const sel = name.toLowerCase() === current ? "selected" : "";
+              return `<button type="button" class="student-chip ${sel}" data-name="${name}"><span class="chip-index">${i + 1}.</span>${name}</button>`;
+            }).join("")}
+          </div>`;
+        box.querySelectorAll(".student-chip").forEach(chip => {
+          chip.addEventListener("click", () => {
+            $("inputTarget").value = chip.dataset.name;
+            state.customTarget = chip.dataset.name;
+            state.lastRace = null;
+            updateNamePreview();
+          });
+        });
+        $("customTargetLabel").textContent = "Custom Student Name";
+        $("inputTarget").placeholder = `e.g. ${FIRST_UNSORTED} or ${MIDDLE_STUDENT}`;
+      } else {
+        const width = String(state.n).length;
+        const att = sampleAttendance(state.n);
+        box.innerHTML = `<div class="name-preview-title">Student Numbers: <code>${"1".padStart(width, "0")}</code> to <code>${state.n}</code></div>Sample NZ attendance band active (e.g. ${att}%). Leading zeros are added automatically.`;
+        $("customTargetLabel").textContent = "Custom Student #";
+        $("inputTarget").placeholder = `e.g. 1 to ${state.n}`;
+      }
+      box.classList.remove("hidden");
+    }
+
+    function runLiveRace() {
+      syncInputsToState();
+      if (!state.n || !state.q) {
+        $("raceWarn").textContent = "Please enter both a Dataset Size (n) and Number of Searches (q) above first.";
+        $("raceWarn").classList.remove("hidden");
+        return;
+      }
+      $("raceWarn").classList.add("hidden");
+
+      if (state.targetMode === "custom" && state.n >= 25 && state.customTarget.trim() !== "") {
+        const padded = padStudentNumber(state.customTarget, state.n);
+        $("inputTarget").value = padded;
+        state.customTarget = padded;
+      }
+
+      const calc = calculateCosts(state.n, state.q, state.mode, state.searchType, state.targetMode, state.customTarget);
+      state.lastRace = calc;
+
+      $("raceLegendHash").classList.toggle("hidden", state.mode !== "3way");
+      $("raceLanes").innerHTML = calc.items.map(it => {
+        const setupPct = (it.setup / calc.maxTotal) * 100;
+        const searchPct = (it.searchTotal / calc.maxTotal) * 100;
+        const isWin = it.key === calc.winner;
+        return `
+          <div class="race-lane ${it.cls}">
+            <div class="result-card-head">
+              <strong>${it.label}</strong>
+              ${isWin ? '<span class="winner-badge">★ Winner</span>' : ""}
+            </div>
+            <div class="bar-track">
+              <div class="bar-setup" style="width:${setupPct}%"></div>
+              ${it.searchTotal > 0 ? `<div class="bar-search" style="width:${searchPct}%; background:${it.color};"></div>` : ""}
+            </div>
+            <div class="race-meta">
+              <span>Search checks: <strong>${fmt(it.perQ)}</strong> / search (×${fmt(state.q)} = <strong>${fmt(it.searchTotal)}</strong>)</span>
+              <span>Total cost: <strong>${fmt(it.setup)}</strong> setup + <strong>${fmt(it.searchTotal)}</strong> = <strong>${fmt(it.total)}</strong></span>
+            </div>
+          </div>`;
+      }).join("");
+      $("raceOutput").classList.remove("hidden");
+    }
+
+    function renderChallenges() {
+      $("challengeProgress").textContent = `${state.completed.size} / ${CHALLENGES.length} Completed`;
+      $("challengesGrid").innerHTML = CHALLENGES.map(c => {
+        const isDone = state.completed.has(c.id);
+        return `
+          <article class="challenge-card ${isDone ? "done" : ""}" id="ch-card-${c.id}">
+            <div>
+              <div class="challenge-head">
+                <h3>${c.title}</h3>
+                <span class="status-pill">${isDone ? "✓ Completed" : "Incomplete"}</span>
+              </div>
+              <p class="challenge-prompt" style="margin-top:8px;">${c.prompt}</p>
+            </div>
+            <div>
+              <div id="ch-fb-${c.id}" class="challenge-feedback hidden"></div>
+              <button class="btn" type="button" style="width:100%; margin-top:8px;" data-check="${c.id}">Check Answer</button>
+            </div>
+          </article>`;
+      }).join("");
+
+      $("challengesGrid").querySelectorAll("button[data-check]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          syncInputsToState();
+          const id = parseInt(btn.dataset.check, 10);
+          const ch = CHALLENGES.find(x => x.id === id);
+          const fb = $(`ch-fb-${id}`);
+          const result = ch.verify(state, state.lastRace);
+
+          if (result === true) {
+            state.completed.add(id);
+            renderChallenges();
+            const newFb = $(`ch-fb-${id}`);
+            newFb.textContent = ch.successMsg;
+            newFb.className = "challenge-feedback ok";
+            newFb.classList.remove("hidden");
+          } else {
+            fb.textContent = result;
+            fb.className = "challenge-feedback err";
+            fb.classList.remove("hidden");
+          }
+        });
+      });
+    }
+
+    function updateUI() {
+      syncInputsToState();
+      $("rangeInputs").classList.toggle("hidden", state.searchType !== "range");
+      $("customTargetField").classList.toggle("hidden", state.targetMode !== "custom");
+      updateNamePreview();
+      renderPredictButtons();
+    }
+
+    // Event Wiring
+    ["inputN", "inputQ", "selectMode", "selectType", "rangeMin", "rangeMax"].forEach(id => {
+      $(id).addEventListener("input", () => {
+        resetPrediction();
+        state.lastRace = null;
+        updateUI();
+      });
+    });
+
+    ["selectTargetMode", "inputTarget"].forEach(id => {
+      $(id).addEventListener("input", () => {
+        state.lastRace = null;
+        updateUI();
+      });
+    });
+
+    $("btnReset").addEventListener("click", () => {
+      $("inputN").value = "";
+      $("inputQ").value = "";
+      $("inputTarget").value = "";
+      state.lastRace = null;
+      resetPrediction();
+      $("raceOutput").classList.add("hidden");
+      $("raceWarn").classList.add("hidden");
+      updateUI();
+    });
+
+    $("btnRunRace").addEventListener("click", runLiveRace);
+
+    $("tabBtnExp").addEventListener("click", () => {
+      $("tabBtnExp").classList.add("active");
+      $("tabBtnRace").classList.remove("active");
+      $("tabExp").classList.remove("hidden");
+      $("tabRace").classList.add("hidden");
+    });
+
+    $("tabBtnRace").addEventListener("click", () => {
+      $("tabBtnRace").classList.add("active");
+      $("tabBtnExp").classList.remove("active");
+      $("tabRace").classList.remove("hidden");
+      $("tabExp").classList.add("hidden");
+      updateUI();
+    });
+
+    // Init
+    updateUI();
+    renderChallenges();
+  </script>
+</body>
+</html>
