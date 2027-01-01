@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Be the Computer — Guided Sorting Widget (Year 10 CS1)</title>
+  <style>
+    /* =========================================================
+       Design Tokens (Clean, Light Classroom Theme)
+       ========================================================= */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+
+      /* Feedback colours (Green = correct, Blue = hint, Amber = active, Red = error) */
+      --green: #10b981;
+      --green-soft: #d1fae5;
+      --green-text: #065f46;
+
+      --blue-hint: #3b82f6;
+      --blue-soft: #dbeafe;
+      --blue-text: #1e40af;
+
+      --amber: #f59e0b;
+      --amber-soft: #fef3c7;
+      --amber-text: #92400e;
+
+      --purple: #8b5cf6;
+      --purple-soft: #ede9fe;
+      --purple-text: #5b21b6;
+
+      --red: #ef4444;
+      --red-soft: #fee2e2;
+      --red-text: #991b1b;
+
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header & Algorithm Tabs */
+    header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .tab-btn {
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text-main); background: #e2e8f0; }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    /* Controls Card */
+    .controls {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    label.ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    select {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--bg-subtle); border-color: #94a3b8; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-hint {
+      background: var(--blue-soft);
+      border-color: #93c5fd;
+      color: var(--blue-text);
+    }
+    .btn-hint:hover:not(:disabled) { background: #bfdbfe; }
+
+    .btn-autorun {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+    .btn-autorun:hover:not(:disabled) { background: #1e293b; }
+
+    .hidden { display: none !important; }
+
+    /* Stats Strip */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .stat-box.green .stat-value { color: var(--green-text); }
+    .stat-box.blue .stat-value { color: var(--blue-text); }
+
+    /* Main Arena Card */
+    .arena {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .prompt-banner {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-left: 5px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--text-main);
+      transition: all 0.2s ease;
+    }
+
+    .prompt-banner.ok {
+      background: var(--green-soft);
+      border-left-color: var(--green);
+      color: var(--green-text);
+    }
+
+    .prompt-banner.hint {
+      background: var(--blue-soft);
+      border-left-color: var(--blue-hint);
+      color: var(--blue-text);
+    }
+
+    .prompt-banner.warn {
+      background: var(--red-soft);
+      border-left-color: var(--red);
+      color: var(--red-text);
+    }
+
+    /* Interactive Boxes Row */
+    .boxes-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      padding: 14px 8px;
+    }
+
+    .box-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .box-index {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .num-box {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      border: 3px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+
+    .num-box:hover:not(:disabled) {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+      box-shadow: 0 6px 12px rgba(37, 99, 235, 0.14);
+    }
+
+    .num-box.state-sorted {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-text);
+    }
+
+    .num-box.state-pivot {
+      background: var(--purple-soft);
+      border-color: var(--purple);
+      color: var(--purple-text);
+    }
+
+    .num-box.state-compare {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber-text);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+
+    .num-box.state-hint {
+      background: var(--blue-soft);
+      border-color: var(--blue-hint);
+      color: var(--blue-text);
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
+    }
+
+    .num-box.shake {
+      animation: shake 0.28s ease;
+      border-color: var(--red);
+      background: var(--red-soft);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .box-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      min-height: 16px;
+      color: var(--text-muted);
+    }
+
+    .box-tag.pivot { color: var(--purple-text); }
+    .box-tag.compare { color: var(--amber-text); }
+    .box-tag.sorted { color: var(--green-text); }
+
+    /* Decision Buttons Area */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      min-height: 44px;
+    }
+
+    .action-bar .btn {
+      font-size: 0.92rem;
+      padding: 10px 20px;
+    }
+
+    /* Completion Banner */
+    .done-banner {
+      background: var(--green-soft);
+      border: 2px solid var(--green);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      text-align: center;
+      color: var(--green-text);
+      font-weight: 700;
+    }
+
+    /* Trace Table Card */
+    .trace-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .trace-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .trace-header h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .trace-header p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .overkill-lock {
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--amber-text);
+      font-weight: 600;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    td code {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      background: var(--bg-page);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .badge-green { background: var(--green-soft); color: var(--green-text); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue-text); }
+
+    /* Quick Tip Callout */
+    .quick-tip {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      color: #1e40af;
+      font-weight: 600;
+    }
+
+    /* Quicksort Two-Bucket Partition View */
+    .qs-buckets {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+      margin-top: 4px;
+    }
+
+    .qs-bucket {
+      background: var(--bg-subtle);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      min-height: 82px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qs-bucket.pivot-slot {
+      border-style: solid;
+      border-color: var(--purple);
+      background: var(--purple-soft);
+      min-width: 110px;
+      justify-content: center;
+    }
+
+    .qs-bucket-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .qs-bucket-items {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .qs-chip {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .qs-chip.pivot {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #ffffff;
+      font-size: 1.15rem;
+      padding: 8px 14px;
+    }
+
+    /* Interactive Trace Inputs */
+    .trace-input {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .trace-input.ok {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-text);
+    }
+
+    .trace-input.hinted {
+      background: var(--blue-soft);
+      border-color: var(--blue-hint);
+      color: var(--blue-text);
+    }
+
+    .trace-input.wrong {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red-text);
+    }
+
+    .trace-actions {
+      display: inline-flex;
+      gap: 6px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .btn-sm {
+      font-size: 0.75rem;
+      padding: 4px 8px;
+    }
+
+    /* Spotlight Brackets (Quicksort Option 1) */
+    .qs-spotlight {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+    }
+
+    .qs-lane {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+    }
+
+    .qs-lane-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      min-width: 110px;
+    }
+
+    .qs-queue-pill {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-page);
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+    }
+
+    .qs-sorted-rail {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .qs-rail-slot {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 2px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: #f8fafc;
+    }
+
+    .qs-rail-slot.locked {
+      border-style: solid;
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green-text);
+    }
+
+    /* Trace Pause & Attention Cue */
+    .trace-card.needs-attention {
+      border: 2px solid var(--amber);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18);
+    }
+
+    .trace-toggle-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-toggle-on {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-text);
+    }
+
+    .frozen-arena {
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    /* Prominent Pre-Sort Trace Choice Banner (5–6 boxes) */
+    .trace-choice-banner {
+      background: var(--primary-soft);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-top: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .trace-choice-banner h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .trace-choice-banner p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      max-width: 640px;
+    }
+
+    .trace-choice-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .trace-choice-actions .btn {
+      font-size: 0.92rem;
+      padding: 11px 18px;
+    }
+
+    .trace-choice-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-page);
+      color: var(--text-muted);
+      border: 1px solid var(--border-light);
+    }
+
+    .trace-choice-pill.manual {
+      background: var(--green-soft);
+      color: var(--green-text);
+      border-color: var(--green);
+    }
+
+    .trace-choice-pill.auto {
+      background: #e2e8f0;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
+    .badge-slate {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    /* Summary View */
+    .summary-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .summary-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .num-box { width: 56px; height: 56px; font-size: 1.25rem; }
+      .qs-buckets { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <h1>Be the Computer: Guided Sorting</h1>
+        <p>Year 10 CS1 — Follow the algorithm step-by-step (no shortcuts allowed!)</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Algorithm mode">
+        <button class="tab-btn active" data-algo="selection">Selection Sort</button>
+        <button class="tab-btn" data-algo="quick">Quicksort</button>
+        <button class="tab-btn" data-algo="insertion">Insertion Sort</button>
+        <button class="tab-btn" data-algo="summary">Summary</button>
+      </div>
+    </header>
+
+    <div id="sortWorkspace">
+      <!-- Controls -->
+      <section class="controls" aria-label="Settings and controls">
+        <div class="control-group">
+          <label class="ctrl">
+            Boxes (n)
+            <select id="sizeSelect" aria-label="Number of boxes">
+              <option value="5">5 boxes</option>
+              <option value="6" selected>6 boxes</option>
+              <option value="7">7 boxes</option>
+              <option value="8">8 boxes</option>
+              <option value="9">9 boxes</option>
+              <option value="10">10 boxes</option>
+            </select>
+          </label>
+
+          <label class="ctrl">
+            Data
+            <select id="presetSelect" aria-label="Starting data order">
+              <option value="random">Random</option>
+              <option value="nearly">Nearly Sorted</option>
+              <option value="reversed">Reversed</option>
+            </select>
+          </label>
+
+          <button class="btn" id="newBtn">New Numbers</button>
+          <button class="btn" id="resetBtn">↺ Restart</button>
+        </div>
+
+        <div class="control-group">
+          <button class="btn btn-hint" id="hintBtn">💡 Hint</button>
+          <button class="btn btn-autorun hidden" id="autoRunBtn" title="Available for 9–10 boxes so you can see the full sort without clicking forever">
+            ⚡ Auto-Run
+          </button>
+        </div>
+      </section>
+
+      <!-- Live Counters -->
+      <section class="stats" aria-label="Live step counters" style="margin-top: 16px;">
+        <div class="stat-box">
+          <div class="stat-label">Progress</div>
+          <div class="stat-value" id="statProgress">0 / 0</div>
+        </div>
+        <div class="stat-box green">
+          <div class="stat-label">Correct Steps</div>
+          <div class="stat-value" id="statCorrect">0</div>
+        </div>
+        <div class="stat-box blue">
+          <div class="stat-label">Hints Used</div>
+          <div class="stat-value" id="statHints">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Comparisons</div>
+          <div class="stat-value" id="statComparisons">0</div>
+        </div>
+      </section>
+
+      <!-- Front-and-Center Pre-Sort Trace Choice (5–6 boxes) -->
+      <section class="trace-choice-banner hidden" id="traceChoiceBanner" aria-label="Trace table choice">
+        <h2>Are you completing the Trace Table yourself for this sort?</h2>
+        <p id="traceChoiceInitialText">Look at your Initial List below before you start.</p>
+        <div class="trace-choice-actions">
+          <button class="btn btn-primary" id="chooseTraceYesBtn">
+            📝 Yes — Trace Myself (pauses after each pass)
+          </button>
+          <button class="btn" id="chooseTraceNoBtn">
+            ⚡ No — Auto-fill Trace Table for me
+          </button>
+        </div>
+      </section>
+
+      <!-- Interactive Arena -->
+      <main class="arena" id="arenaCard" style="margin-top: 16px;">
+        <div class="quick-tip hidden" id="algoTip"></div>
+        <div class="prompt-banner" id="promptBanner">Loading...</div>
+        <div id="qsSpotlight" class="qs-spotlight hidden"></div>
+        <div class="boxes-row" id="boxesRow"></div>
+        <div class="qs-buckets hidden" id="qsBuckets"></div>
+        <div class="action-bar" id="actionBar"></div>
+        <div class="done-banner hidden" id="doneBanner"></div>
+      </main>
+
+      <!-- Pass-by-Pass Trace Table -->
+      <section class="trace-card" id="traceCard" aria-label="Pass-by-pass trace log" style="margin-top: 16px;">
+        <div class="trace-header">
+          <div>
+            <h2>Pass-by-Pass Trace</h2>
+            <p>Starts with the Initial List. Type numbers separated by commas or spaces (brackets optional) and press Enter to check!</p>
+          </div>
+          <div class="trace-toggle-bar">
+            <span class="trace-choice-pill hidden" id="traceChoicePill"></span>
+            <button class="btn hidden" id="changeTraceChoiceBtn">Change</button>
+            <button class="btn hidden" id="traceModeBtn">📝 Tracing myself: OFF</button>
+            <span class="badge badge-green" id="traceCountBadge">0 passes</span>
+          </div>
+        </div>
+
+        <!-- Locked by default for 7–10 boxes -->
+        <div class="overkill-lock hidden" id="overkillLock">
+          <span>Trace tables get huge for 7–10 boxes! Hidden to save you time.</span>
+          <button class="btn" id="unlockTraceBtn">Unlock | Overkill</button>
+        </div>
+
+        <div class="table-wrap" id="traceTableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 90px;">Pass</th>
+                <th>List After Pass</th>
+                <th style="width: 140px;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="traceBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Summary Tab View -->
+    <section class="summary-card hidden" id="summaryView" aria-label="Student progress summary">
+      <div class="summary-header">
+        <div>
+          <h2>Progress Summary</h2>
+          <p style="font-size:0.86rem;color:var(--text-muted);">Show this table to your teacher or click Copy Summary to paste into Google Classroom.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="copySummaryBtn">📋 Copy Summary</button>
+          <button class="btn" id="clearSummaryBtn">Clear History</button>
+        </div>
+      </div>
+      <div id="copyFeedback" class="hidden" style="font-size:0.85rem;font-weight:700;color:var(--green-text);"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Algorithm</th>
+              <th>Boxes</th>
+              <th>Data Preset</th>
+              <th>Comparisons</th>
+              <th>Hints Used</th>
+              <th>Trace Table</th>
+            </tr>
+          </thead>
+          <tbody id="summaryBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================
+       Step Generator — Builds exact deterministic algorithm steps
+       Each step tells the UI what the student MUST do next:
+         - type: 'decision' (binary choice buttons) OR 'click' (click a box)
+         - arr: snapshot before the step
+         - highlights: { sorted[], pivot[], compare[] }
+         - expectedChoice / expectedIdx: exact rule-enforced answer
+         - passAfter: optional snapshot when a pass completes
+       ========================================================= */
+
+    function buildSteps(algo, initialArr) {
+      const a = initialArr.slice();
+      const n = a.length;
+      const steps = [];
+      let comparisons = 0;
+      let writes = 0;
+
+      const make = (obj) => {
+        steps.push({
+          arr: a.slice(),
+          comparisons,
+          writes,
+          passAfter: null,
+          ...obj
+        });
+      };
+
+      if (algo === "selection") {
+        const sorted = [];
+        for (let i = 0; i < n - 1; i++) {
+          let minIdx = i;
+          for (let j = i + 1; j < n; j++) {
+            const isSmaller = a[j] < a[minIdx];
+            comparisons++;
+            make({
+              type: "decision",
+              prompt: `Pass ${i + 1}: Compare box ${j} (${a[j]}) with current smallest box ${minIdx} (${a[minIdx]}). Is ${a[j]} smaller?`,
+              hint: isSmaller
+                ? `Yes! ${a[j]} is less than ${a[minIdx]}, so click "Yes — New Smallest".`
+                : `No, ${a[j]} is NOT less than ${a[minIdx]}, so click "No — Keep ${a[minIdx]}".`,
+              choices: [
+                { label: `Yes — New Smallest (${a[j]})`, value: true },
+                { label: `No — Keep ${a[minIdx]}`, value: false }
+              ],
+              expectedChoice: isSmaller,
+              sorted: sorted.slice(),
+              pivot: [minIdx],
+              compare: [j],
+              tags: { [minIdx]: "Min", [j]: "Check" }
+            });
+            if (isSmaller) minIdx = j;
+          }
+
+          if (minIdx !== i) {
+            [a[i], a[minIdx]] = [a[minIdx], a[i]];
+            writes++;
+          }
+          sorted.push(i);
+          if (steps.length > 0) {
+            steps[steps.length - 1].passAfter = {
+              label: `Pass ${i + 1}`,
+              arr: a.slice(),
+              note: minIdx !== i ? `Auto-swapped smallest into slot ${i}` : `Already smallest at slot ${i}`
+            };
+          }
+        }
+      }
+
+      if (algo === "insertion") {
+        for (let i = 1; i < n; i++) {
+          const key = a[i];
+          let j = i - 1;
+          while (j >= 0) {
+            const shouldShift = a[j] > key;
+            comparisons++;
+            make({
+              type: "decision",
+              prompt: `Insert ${key}: Compare left neighbour ${a[j]} with key ${key}. Should ${a[j]} shift right?`,
+              hint: shouldShift
+                ? `Yes! ${a[j]} is bigger than ${key}, so shift ${a[j]} right.`
+                : `No, ${a[j]} is already ≤ ${key}, so stop shifting.`,
+              choices: [
+                { label: `Yes — Shift ${a[j]} Right`, value: true },
+                { label: `No — Stop Here`, value: false }
+              ],
+              expectedChoice: shouldShift,
+              sorted: Array.from({ length: i }, (_, k) => k),
+              pivot: [j + 1],
+              compare: [j],
+              tags: { [j + 1]: "Key", [j]: "Left" }
+            });
+            if (shouldShift) {
+              [a[j], a[j + 1]] = [a[j + 1], a[j]];
+              writes++;
+              j--;
+            } else {
+              break;
+            }
+          }
+          if (steps.length > 0) {
+            steps[steps.length - 1].passAfter = {
+              label: `Insert #${i}`,
+              arr: a.slice(),
+              note: `Placed ${key} into sorted left side`
+            };
+          }
+        }
+      }
+
+      if (algo === "quick") {
+        const sortedSet = new Set();
+        let partCount = 0;
+
+        function partition(low, high, waitingGroups) {
+          partCount++;
+          const pivotVal = a[high];
+          const leftBucket = [];
+          const rightBucket = [];
+          const activeGroupVals = a.slice(low, high + 1);
+
+          for (let j = low; j < high; j++) {
+            const val = a[j];
+            const goesLeft = val < pivotVal;
+            comparisons++;
+            make({
+              type: "decision",
+              prompt: `Split #${partCount}: Compare ${val} with pivot ${pivotVal}. Which bucket does ${val} go in?`,
+              hint: goesLeft
+                ? `${val} is smaller than ${pivotVal}, so put it in the LEFT bucket.`
+                : `${val} is larger than ${pivotVal}, so put it in the RIGHT bucket.`,
+              choices: [
+                { label: `⬅ Left Bucket (< ${pivotVal})`, value: true },
+                { label: `Right Bucket (> ${pivotVal}) ➡`, value: false }
+              ],
+              expectedChoice: goesLeft,
+              sorted: Array.from(sortedSet),
+              pivot: [high],
+              compare: [j],
+              tags: { [high]: "Pivot", [j]: "Sort Me" },
+              qsSpotlight: {
+                activeLow: low,
+                activeHigh: high,
+                activeVals: activeGroupVals.slice(),
+                waiting: waitingGroups.map(g => a.slice(g[0], g[1] + 1)),
+                sortedIndices: Array.from(sortedSet),
+                pivotVal,
+                left: leftBucket.slice(),
+                right: rightBucket.slice()
+              },
+              qsBuckets: {
+                pivotVal,
+                left: leftBucket.slice(),
+                right: rightBucket.slice()
+              }
+            });
+
+            if (goesLeft) leftBucket.push(val);
+            else rightBucket.push(val);
+          }
+
+          // Write partitioned order back into array
+          const newSlice = [...leftBucket, pivotVal, ...rightBucket];
+          for (let k = 0; k < newSlice.length; k++) {
+            a[low + k] = newSlice[k];
+          }
+          writes += newSlice.length;
+          const pivotFinalIdx = low + leftBucket.length;
+          sortedSet.add(pivotFinalIdx);
+
+          if (steps.length > 0) {
+            steps[steps.length - 1].passAfter = {
+              label: `Split #${partCount}`,
+              arr: a.slice(),
+              note: `Pivot ${pivotVal} locked at index ${pivotFinalIdx}`
+            };
+          }
+          return pivotFinalIdx;
+        }
+
+        // Iterative stack so we always know which sub-groups are waiting their turn
+        const stack = [[0, n - 1]];
+        while (stack.length > 0) {
+          const [low, high] = stack.pop();
+          if (low < high) {
+            const waitingNow = stack.filter(([l, h]) => l < h).reverse();
+            const pi = partition(low, high, waitingNow);
+            if (pi + 1 < high) stack.push([pi + 1, high]);
+            else if (pi + 1 === high) sortedSet.add(pi + 1);
+            if (low < pi - 1) stack.push([low, pi - 1]);
+            else if (low === pi - 1) sortedSet.add(low);
+          } else if (low === high) {
+            sortedSet.add(low);
+          }
+        }
+      }
+
+      return { steps, finalArr: a };
+    }
+
+    /* =========================================================
+       App State & DOM References
+       ========================================================= */
+    const state = {
+      algo: "selection",
+      activeTab: "selection",
+      size: 6,
+      preset: "random",
+      baseArr: [],
+      steps: [],
+      finalArr: [],
+      stepIdx: 0,
+      correctCount: 0,
+      hintsCount: 0,
+      usedHintThisStep: false,
+      traceLog: [],
+      traceUnlocked: false,
+      traceModeOn: false,
+      traceChoice: null, // null | 'manual' | 'auto' (for 5–6 boxes)
+      waitingForTrace: false,
+      autoRunning: false,
+      autoTimer: null,
+      roundRecorded: false,
+      summaryRecords: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const tabs = document.querySelectorAll(".tab-btn");
+    const sortWorkspace = $("sortWorkspace");
+    const summaryView = $("summaryView");
+    const summaryBody = $("summaryBody");
+    const copySummaryBtn = $("copySummaryBtn");
+    const clearSummaryBtn = $("clearSummaryBtn");
+    const copyFeedback = $("copyFeedback");
+    const sizeSelect = $("sizeSelect");
+    const presetSelect = $("presetSelect");
+    const newBtn = $("newBtn");
+    const resetBtn = $("resetBtn");
+    const hintBtn = $("hintBtn");
+    const autoRunBtn = $("autoRunBtn");
+    const statProgress = $("statProgress");
+    const statCorrect = $("statCorrect");
+    const statHints = $("statHints");
+    const statComparisons = $("statComparisons");
+    const arenaCard = $("arenaCard");
+    const algoTip = $("algoTip");
+    const promptBanner = $("promptBanner");
+    const qsSpotlight = $("qsSpotlight");
+    const boxesRow = $("boxesRow");
+    const qsBuckets = $("qsBuckets");
+    const actionBar = $("actionBar");
+    const doneBanner = $("doneBanner");
+    const traceCard = $("traceCard");
+    const traceChoiceBanner = $("traceChoiceBanner");
+    const traceChoiceInitialText = $("traceChoiceInitialText");
+    const chooseTraceYesBtn = $("chooseTraceYesBtn");
+    const chooseTraceNoBtn = $("chooseTraceNoBtn");
+    const traceChoicePill = $("traceChoicePill");
+    const changeTraceChoiceBtn = $("changeTraceChoiceBtn");
+    const traceModeBtn = $("traceModeBtn");
+    const overkillLock = $("overkillLock");
+    const unlockTraceBtn = $("unlockTraceBtn");
+    const traceTableWrap = $("traceTableWrap");
+    const traceBody = $("traceBody");
+    const traceCountBadge = $("traceCountBadge");
+
+    /* =========================================================
+       Dataset & Round Setup
+       ========================================================= */
+    function generateData(n, preset) {
+      // Guarantee unique numbers between 10 and 99 (no duplicate confusion!)
+      const pool = Array.from({ length: 90 }, (_, i) => i + 10);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const arr = pool.slice(0, n);
+      if (preset === "nearly") {
+        arr.sort((x, y) => x - y);
+        const i = Math.floor(Math.random() * (n - 1));
+        [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
+      } else if (preset === "reversed") {
+        arr.sort((x, y) => y - x);
+      }
+      return arr;
+    }
+
+    function stopAutoRun() {
+      state.autoRunning = false;
+      if (state.autoTimer) {
+        clearTimeout(state.autoTimer);
+        state.autoTimer = null;
+      }
+      autoRunBtn.textContent = "⚡ Auto-Run";
+    }
+
+    function initRound(keepNumbers = false) {
+      stopAutoRun();
+      if (!keepNumbers) {
+        state.baseArr = generateData(state.size, state.preset);
+      }
+      const built = buildSteps(state.algo, state.baseArr);
+      state.steps = built.steps;
+      state.finalArr = built.finalArr;
+      state.stepIdx = 0;
+      state.correctCount = 0;
+      state.hintsCount = 0;
+      state.usedHintThisStep = false;
+      state.traceLog = [];
+      state.traceUnlocked = false;
+      state.traceChoice = null;
+      state.traceModeOn = false;
+      state.waitingForTrace = false;
+      state.roundRecorded = false;
+
+      // Auto-Run is only visible/available for 9–10 boxes
+      autoRunBtn.classList.toggle("hidden", state.size < 9);
+      // Keep the compact toggle button hidden in favour of the front-and-center banner for 5–6 boxes
+      traceModeBtn.classList.add("hidden");
+
+      render();
+    }
+
+    function parseTraceList(raw) {
+      // Strip leading/trailing whitespace and optional surrounding square brackets
+      const cleaned = (raw || "").trim().replace(/^\[|\]$/g, "").trim();
+      if (!cleaned) return [];
+      return cleaned.split(/[\s,]+/).filter(Boolean).map(Number);
+    }
+
+    function recordRoundSummary() {
+      if (state.roundRecorded) return;
+      state.roundRecorded = true;
+      const totalPasses = state.traceLog.length;
+      const okPasses = state.traceLog.filter(r => r.status === "ok").length;
+      const hintedPasses = state.traceLog.filter(r => r.status === "hint").length;
+      let traceSummary = "Not used";
+
+      if (state.size <= 6 && state.traceChoice === "auto") {
+        traceSummary = "Auto-filled (not traced by student)";
+      } else if (state.size >= 7 && !state.traceUnlocked) {
+        traceSummary = "Hidden (Overkill)";
+      } else if (totalPasses > 0 && (state.traceModeOn || state.traceUnlocked || okPasses > 0 || hintedPasses > 0)) {
+        const doneCount = okPasses + hintedPasses;
+        traceSummary = hintedPasses > 0
+          ? `${doneCount}/${totalPasses} passes (${hintedPasses} ${hintedPasses === 1 ? "hint" : "hints"} used)`
+          : `${doneCount}/${totalPasses} passes`;
+      } else if (state.size <= 6 && state.traceChoice === "manual") {
+        traceSummary = `${okPasses + hintedPasses}/${totalPasses} passes`;
+      }
+
+      const algoNames = { selection: "Selection Sort", quick: "Quicksort", insertion: "Insertion Sort" };
+      const presetNames = { random: "Random", nearly: "Nearly Sorted", reversed: "Reversed" };
+      const totalSteps = state.steps.length;
+      const comparisons = totalSteps > 0 ? state.steps[totalSteps - 1].comparisons : 0;
+
+      state.summaryRecords.push({
+        algo: algoNames[state.algo] || state.algo,
+        size: state.size,
+        preset: presetNames[state.preset] || state.preset,
+        comparisons,
+        hints: state.hintsCount,
+        trace: traceSummary
+      });
+    }
+
+    function renderSummary() {
+      if (state.summaryRecords.length === 0) {
+        summaryBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:18px;">Complete a sort in any tab to see your progress appear here.</td></tr>`;
+        return;
+      }
+      summaryBody.innerHTML = state.summaryRecords.map(r => `
+        <tr>
+          <td><strong>${r.algo}</strong></td>
+          <td>${r.size}</td>
+          <td>${r.preset}</td>
+          <td><code>${r.comparisons}</code></td>
+          <td>${r.hints}</td>
+          <td>${r.trace}</td>
+        </tr>
+      `).join("");
+    }
+
+    /* =========================================================
+       Rendering
+       ========================================================= */
+    function render() {
+      // Toggle workspace vs summary tab
+      const isSummary = state.activeTab === "summary";
+      sortWorkspace.classList.toggle("hidden", isSummary);
+      summaryView.classList.toggle("hidden", !isSummary);
+      if (isSummary) {
+        renderSummary();
+        return;
+      }
+
+      const total = state.steps.length;
+      const done = state.stepIdx >= total;
+      const current = done ? null : state.steps[state.stepIdx];
+
+      // Update live counters
+      statProgress.textContent = `${Math.min(state.stepIdx, total)} / ${total}`;
+      statCorrect.textContent = state.correctCount;
+      statHints.textContent = state.hintsCount;
+      const cmp = done
+        ? (total > 0 ? state.steps[total - 1].comparisons : 0)
+        : (state.stepIdx > 0 ? state.steps[state.stepIdx - 1].comparisons : 0);
+      statComparisons.textContent = cmp;
+
+      // Only record the summary once the student has also finished any final trace row
+      const hasPendingTrace = state.waitingForTrace && state.traceLog.some(r => r.status === "pending" || r.status === "wrong");
+      if (done && !hasPendingTrace) {
+        recordRoundSummary();
+      }
+
+      const needsTraceChoice = state.size <= 6 && state.traceChoice === null && !done;
+      const isFrozen = state.waitingForTrace || needsTraceChoice;
+
+      // Prominent pre-sort banner for 5–6 boxes
+      traceChoiceBanner.classList.toggle("hidden", !needsTraceChoice);
+      if (needsTraceChoice) {
+        traceChoiceInitialText.textContent = `Initial List: [${state.baseArr.join(", ")}] — choose how you'd like to use the Trace Table before you begin.`;
+      }
+
+      // Compact status pill showing active choice once selected
+      if (state.size <= 6 && state.traceChoice !== null) {
+        traceChoicePill.classList.remove("hidden");
+        changeTraceChoiceBtn.classList.toggle("hidden", done);
+        if (state.traceChoice === "manual") {
+          traceChoicePill.textContent = "Trace Table: Tracing myself";
+          traceChoicePill.className = "trace-choice-pill manual";
+        } else {
+          traceChoicePill.textContent = "Trace Table: Auto-fill";
+          traceChoicePill.className = "trace-choice-pill auto";
+        }
+      } else {
+        traceChoicePill.classList.add("hidden");
+        changeTraceChoiceBtn.classList.add("hidden");
+      }
+
+      hintBtn.disabled = done || state.autoRunning || isFrozen;
+      autoRunBtn.disabled = done;
+
+      // Visual cue when frozen waiting for trace row completion or pre-sort choice
+      arenaCard.classList.toggle("frozen-arena", isFrozen);
+      traceCard.classList.toggle("needs-attention", state.waitingForTrace);
+
+      // Render Boxes
+      const displayArr = done ? state.finalArr : current.arr;
+      boxesRow.innerHTML = displayArr.map((val, idx) => {
+        let cls = "num-box";
+        let tag = "";
+        let tagCls = "box-tag";
+
+        if (done) {
+          cls += " state-sorted";
+          tag = "Sorted";
+          tagCls += " sorted";
+        } else {
+          if (current.sorted.includes(idx)) {
+            cls += " state-sorted";
+            tag = "Sorted";
+            tagCls += " sorted";
+          }
+          if (current.pivot.includes(idx)) {
+            cls += " state-pivot";
+            tag = current.tags[idx] || "Pivot";
+            tagCls += " pivot";
+          }
+          if (current.compare.includes(idx)) {
+            cls += " state-compare";
+            tag = current.tags[idx] || "Check";
+            tagCls += " compare";
+          }
+          if (state.usedHintThisStep && current.type === "click" && idx === current.expectedIdx) {
+            cls += " state-hint";
+          }
+        }
+
+        return `
+          <div class="box-slot">
+            <span class="box-index">[${idx}]</span>
+            <button class="${cls}" data-idx="${idx}" ${done || state.autoRunning || isFrozen ? "disabled" : ""}>${val}</button>
+            <span class="${tagCls}">${tag}</span>
+          </div>
+        `;
+      }).join("");
+
+      // Box click handlers
+      boxesRow.querySelectorAll(".num-box").forEach(btn => {
+        btn.addEventListener("click", () => handleBoxClick(Number(btn.dataset.idx), btn));
+      });
+
+      // Algorithm quick tip
+      if (state.algo === "insertion") {
+        algoTip.classList.remove("hidden");
+        algoTip.textContent = "💡 Quick tip: Watch the yellow box! Ask yourself: does it need to shift right to make room for the purple Key?";
+      } else if (state.algo === "quick") {
+        algoTip.classList.remove("hidden");
+        algoTip.textContent = "💡 Quick tip: Only look at the Active Group in the middle—other groups wait in the top queue until it's their turn.";
+      } else {
+        algoTip.classList.remove("hidden");
+        algoTip.textContent = "💡 Quick tip: Scan every box to find the smallest. At the end of each pass, it automatically swaps to the front!";
+      }
+
+      // Quicksort Option 1: Spotlight Brackets (Waiting Queue + Active Group + Sorted Rail)
+      if (state.algo === "quick" && !done && current.qsSpotlight) {
+        const sp = current.qsSpotlight;
+        qsSpotlight.classList.remove("hidden");
+        qsSpotlight.innerHTML = `
+          <div class="qs-lane">
+            <span class="qs-lane-label">Waiting Queue</span>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${sp.waiting.length
+                ? sp.waiting.map(g => `<span class="qs-queue-pill">[${g.join(", ")}]</span>`).join("")
+                : `<span style="font-size:0.82rem;color:var(--text-muted);">None — this is the last group!</span>`}
+            </div>
+          </div>
+          <div class="qs-lane" style="border:2px solid var(--primary);background:var(--primary-soft);">
+            <span class="qs-lane-label" style="color:var(--primary);">Active Group</span>
+            <span style="font-family:var(--font-mono);font-weight:800;font-size:0.95rem;">[${sp.activeVals.join(", ")}]</span>
+            <span style="font-size:0.8rem;color:var(--text-muted);margin-left:auto;">(Indices ${sp.activeLow}–${sp.activeHigh})</span>
+          </div>
+          <div class="qs-lane">
+            <span class="qs-lane-label" style="color:var(--green-text);">Sorted Rail</span>
+            <div class="qs-sorted-rail">
+              ${current.arr.map((v, i) => {
+                const locked = sp.sortedIndices.includes(i);
+                return `<div class="qs-rail-slot ${locked ? "locked" : ""}">${locked ? v : "—"}</div>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      } else {
+        qsSpotlight.classList.add("hidden");
+      }
+
+      // Quicksort Two-Bucket Visual
+      if (state.algo === "quick" && !done && current.qsBuckets) {
+        const b = current.qsBuckets;
+        qsBuckets.classList.remove("hidden");
+        qsBuckets.innerHTML = `
+          <div class="qs-bucket">
+            <span class="qs-bucket-title">⬅ Left Bucket (&lt; ${b.pivotVal})</span>
+            <div class="qs-bucket-items">
+              ${b.left.length ? b.left.map(v => `<span class="qs-chip">${v}</span>`).join("") : `<span style="font-size:0.8rem;color:var(--text-muted);">Empty</span>`}
+            </div>
+          </div>
+          <div class="qs-bucket pivot-slot">
+            <span class="qs-bucket-title" style="color:var(--purple-text);">Pivot</span>
+            <span class="qs-chip pivot">${b.pivotVal}</span>
+          </div>
+          <div class="qs-bucket">
+            <span class="qs-bucket-title">Right Bucket (&gt; ${b.pivotVal}) ➡</span>
+            <div class="qs-bucket-items">
+              ${b.right.length ? b.right.map(v => `<span class="qs-chip">${v}</span>`).join("") : `<span style="font-size:0.8rem;color:var(--text-muted);">Empty</span>`}
+            </div>
+          </div>
+        `;
+      } else {
+        qsBuckets.classList.add("hidden");
+      }
+
+      // Prompt & Action Bar
+      if (done && !state.waitingForTrace) {
+        promptBanner.className = "prompt-banner ok";
+        promptBanner.textContent = "Sorted! You followed every step of the algorithm correctly.";
+        actionBar.innerHTML = "";
+        doneBanner.classList.remove("hidden");
+        const finalCmp = total > 0 ? state.steps[total - 1].comparisons : 0;
+        doneBanner.textContent = `Complete! ${state.size} boxes sorted in ${finalCmp} comparisons (${state.correctCount} right, ${state.hintsCount} hints). Check the Summary tab to show your teacher!`;
+      } else if (needsTraceChoice) {
+        doneBanner.classList.add("hidden");
+        promptBanner.className = "prompt-banner hint";
+        promptBanner.textContent = "👆 Choose whether you are completing the Trace Table yourself above to unlock the sorting area.";
+        actionBar.innerHTML = "";
+      } else if (state.waitingForTrace) {
+        doneBanner.classList.add("hidden");
+        promptBanner.className = "prompt-banner hint";
+        promptBanner.textContent = "⏸ Pass finished! Fill in the new row in the Pass-by-Pass Trace table below (Check or Hint) to keep sorting.";
+        actionBar.innerHTML = "";
+      } else {
+        doneBanner.classList.add("hidden");
+        promptBanner.className = state.usedHintThisStep ? "prompt-banner hint" : "prompt-banner";
+        promptBanner.textContent = state.usedHintThisStep
+          ? `💡 Hint: ${current.hint}`
+          : current.prompt;
+
+        if (current.type === "decision") {
+          actionBar.innerHTML = current.choices.map((c, i) => `
+            <button class="btn ${state.usedHintThisStep && c.value === current.expectedChoice ? "btn-hint" : "btn-primary"}"
+                    data-choice="${i}" ${state.autoRunning ? "disabled" : ""}>
+              ${c.label}
+            </button>
+          `).join("");
+          actionBar.querySelectorAll("button").forEach(b => {
+            b.addEventListener("click", () => handleDecision(current.choices[Number(b.dataset.choice)].value));
+          });
+        } else {
+          actionBar.innerHTML = `<span style="font-size:0.88rem;color:var(--text-muted);font-weight:600;">Click the highlighted box above to continue.</span>`;
+        }
+      }
+
+      // Trace Table visibility (hidden behind 'Unlock | Overkill' for 7–10 boxes)
+      const isOverkill = state.size >= 7 && !state.traceUnlocked;
+      overkillLock.classList.toggle("hidden", !isOverkill);
+      traceTableWrap.classList.toggle("hidden", isOverkill);
+
+      traceCountBadge.textContent = `${state.traceLog.length} ${state.traceLog.length === 1 ? "pass" : "passes"}`;
+      const initialRow = `
+        <tr>
+          <td><strong>Initial List</strong></td>
+          <td><code>[${state.baseArr.join(", ")}]</code></td>
+          <td><span class="badge" style="background:var(--bg-page);color:var(--text-muted);">Start</span></td>
+        </tr>
+      `;
+      if (state.traceLog.length === 0) {
+        traceBody.innerHTML = initialRow + `<tr><td colspan="3" style="color:var(--text-muted);text-align:center;">Complete Pass 1 above to unlock your first trace row.</td></tr>`;
+      } else {
+        const passRows = state.traceLog.map((row, idx) => {
+          const isVerified = row.status === "ok" || row.status === "hint" || row.status === "auto";
+          const inputCls = row.status === "ok"
+            ? "trace-input ok"
+            : row.status === "hint"
+              ? "trace-input hinted"
+              : row.status === "wrong"
+                ? "trace-input wrong"
+                : "trace-input";
+          const badgeHtml = row.status === "ok"
+            ? `<span class="badge badge-green">Correct</span>`
+            : row.status === "hint"
+              ? `<span class="badge badge-blue">Hint used</span>`
+              : row.status === "auto"
+                ? `<span class="badge badge-slate">Auto-filled</span>`
+                : `<span class="badge" style="background:var(--amber-soft);color:var(--amber-text);">Fill in</span>`;
+
+          return `
+            <tr>
+              <td><strong>${row.label}</strong></td>
+              <td>
+                <input type="text" class="${inputCls}" data-trace-idx="${idx}" value="${row.userInput || ""}" placeholder="e.g. ${state.baseArr.slice(0, 3).join(", ")}..." ${isVerified ? "disabled" : ""} />
+                ${!isVerified ? `
+                  <span class="trace-actions">
+                    <button class="btn btn-sm" data-copy-idx="${idx}" title="Copy the previous row">Copy Previous</button>
+                    <button class="btn btn-sm btn-primary" data-check-idx="${idx}">Check</button>
+                    <button class="btn btn-sm btn-hint" data-hint-idx="${idx}">Hint</button>
+                  </span>
+                ` : ""}
+              </td>
+              <td>${badgeHtml}</td>
+            </tr>
+          `;
+        }).join("");
+        traceBody.innerHTML = initialRow + passRows;
+
+        traceBody.querySelectorAll("[data-trace-idx]").forEach(inp => {
+          inp.addEventListener("input", () => {
+            state.traceLog[Number(inp.dataset.traceIdx)].userInput = inp.value;
+          });
+          inp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              checkTraceRow(Number(inp.dataset.traceIdx));
+            }
+          });
+        });
+
+        traceBody.querySelectorAll("[data-copy-idx]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.copyIdx);
+            const prevArr = idx === 0 ? state.baseArr : state.traceLog[idx - 1].arr;
+            state.traceLog[idx].userInput = prevArr.join(", ");
+            render();
+          });
+        });
+
+        traceBody.querySelectorAll("[data-check-idx]").forEach(btn => {
+          btn.addEventListener("click", () => checkTraceRow(Number(btn.dataset.checkIdx)));
+        });
+
+        traceBody.querySelectorAll("[data-hint-idx]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.hintIdx);
+            const row = state.traceLog[idx];
+            row.userInput = row.arr.join(", ");
+            row.status = "hint";
+            state.hintsCount++;
+            state.waitingForTrace = state.traceModeOn && state.traceLog.some(r => r.status === "pending" || r.status === "wrong");
+            render();
+          });
+        });
+      }
+    }
+
+    function checkTraceRow(idx) {
+      const row = state.traceLog[idx];
+      if (!row) return;
+      const parsed = parseTraceList(row.userInput);
+      const expected = row.arr;
+      const match = parsed.length === expected.length && parsed.every((v, k) => v === expected[k]);
+      row.status = match ? "ok" : "wrong";
+      if (match) {
+        state.waitingForTrace = state.traceModeOn && state.traceLog.some(r => r.status === "pending" || r.status === "wrong");
+      }
+      render();
+    }
+
+    /* =========================================================
+       Step Validation & Rule Enforcement
+       ========================================================= */
+    function advanceStep(wasAuto = false) {
+      const step = state.steps[state.stepIdx];
+      if (!wasAuto && !state.usedHintThisStep) {
+        state.correctCount++;
+      }
+      if (step.passAfter) {
+        const shouldAutoFill = wasAuto || (state.size <= 6 && state.traceChoice === "auto");
+        state.traceLog.push({
+          ...step.passAfter,
+          userInput: shouldAutoFill ? step.passAfter.arr.join(", ") : "",
+          status: wasAuto ? "hint" : shouldAutoFill ? "auto" : "pending"
+        });
+        if (!wasAuto && state.traceModeOn) {
+          state.waitingForTrace = true;
+        }
+      }
+      state.stepIdx++;
+      state.usedHintThisStep = false;
+      render();
+    }
+
+    function handleDecision(choiceVal) {
+      const current = state.steps[state.stepIdx];
+      if (!current || current.type !== "decision") return;
+      if (choiceVal === current.expectedChoice) {
+        advanceStep(false);
+      } else {
+        promptBanner.className = "prompt-banner warn";
+        promptBanner.textContent = "Not quite — check the numbers closely and follow the algorithm rule, or click Hint!";
+      }
+    }
+
+    function handleBoxClick(idx, el) {
+      const current = state.steps[state.stepIdx];
+      if (!current || current.type !== "click") return;
+      if (idx === current.expectedIdx) {
+        advanceStep(false);
+      } else {
+        el.classList.add("shake");
+        setTimeout(() => el.classList.remove("shake"), 300);
+        promptBanner.className = "prompt-banner warn";
+        promptBanner.textContent = "Hold on — no shortcuts! Click the exact box this algorithm needs next.";
+      }
+    }
+
+    /* =========================================================
+       Event Listeners
+       ========================================================= */
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        tabs.forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const target = tab.dataset.algo;
+        state.activeTab = target;
+        if (target !== "summary") {
+          state.algo = target;
+          initRound(true);
+        } else {
+          render();
+        }
+      });
+    });
+
+    chooseTraceYesBtn.addEventListener("click", () => {
+      state.traceChoice = "manual";
+      state.traceModeOn = true;
+      state.waitingForTrace = state.traceLog.some(r => r.status === "pending" || r.status === "wrong");
+      render();
+    });
+
+    chooseTraceNoBtn.addEventListener("click", () => {
+      state.traceChoice = "auto";
+      state.traceModeOn = false;
+      state.waitingForTrace = false;
+      // Auto-fill any existing pending rows if the student switches mid-round
+      state.traceLog.forEach(r => {
+        if (r.status === "pending" || r.status === "wrong") {
+          r.userInput = r.arr.join(", ");
+          r.status = "auto";
+        }
+      });
+      render();
+    });
+
+    changeTraceChoiceBtn.addEventListener("click", () => {
+      if (state.stepIdx > 0) {
+        initRound(true);
+      } else {
+        state.traceChoice = null;
+        state.traceModeOn = false;
+        state.waitingForTrace = false;
+        render();
+      }
+    });
+
+    traceModeBtn.addEventListener("click", () => {
+      state.traceModeOn = !state.traceModeOn;
+      if (!state.traceModeOn) {
+        state.waitingForTrace = false;
+      } else {
+        state.waitingForTrace = state.traceLog.some(r => r.status === "pending" || r.status === "wrong");
+      }
+      render();
+    });
+
+    copySummaryBtn.addEventListener("click", () => {
+      if (state.summaryRecords.length === 0) return;
+      const header = "Algorithm\tBoxes\tPreset\tComparisons\tHints Used\tTrace Table";
+      const lines = state.summaryRecords.map(r => `${r.algo}\t${r.size}\t${r.preset}\t${r.comparisons}\t${r.hints}\t${r.trace}`);
+      const text = [header, ...lines].join("\n");
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      copyFeedback.textContent = "✓ Summary copied! Paste it straight into Google Classroom or a doc.";
+      copyFeedback.classList.remove("hidden");
+      setTimeout(() => copyFeedback.classList.add("hidden"), 3000);
+    });
+
+    clearSummaryBtn.addEventListener("click", () => {
+      state.summaryRecords = [];
+      renderSummary();
+    });
+
+    sizeSelect.addEventListener("change", () => {
+      state.size = Number(sizeSelect.value);
+      initRound(false);
+    });
+
+    presetSelect.addEventListener("change", () => {
+      state.preset = presetSelect.value;
+      initRound(false);
+    });
+
+    newBtn.addEventListener("click", () => initRound(false));
+    resetBtn.addEventListener("click", () => initRound(true));
+
+    hintBtn.addEventListener("click", () => {
+      if (!state.usedHintThisStep) {
+        state.usedHintThisStep = true;
+        state.hintsCount++;
+      }
+      render();
+    });
+
+    autoRunBtn.addEventListener("click", () => {
+      if (state.autoRunning) {
+        stopAutoRun();
+        render();
+        return;
+      }
+      state.autoRunning = true;
+      autoRunBtn.textContent = "⏸ Pause Auto-Run";
+      const tick = () => {
+        if (!state.autoRunning || state.stepIdx >= state.steps.length) {
+          stopAutoRun();
+          render();
+          return;
+        }
+        advanceStep(true);
+        state.autoTimer = setTimeout(tick, 180);
+      };
+      tick();
+    });
+
+    unlockTraceBtn.addEventListener("click", () => {
+      state.traceUnlocked = true;
+      render();
+    });
+
+    /* =========================================================
+       Boot
+       ========================================================= */
+    initRound(false);
+  </script>
+</body>
+</html>
